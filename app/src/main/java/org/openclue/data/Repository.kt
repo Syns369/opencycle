@@ -29,9 +29,13 @@ class Repository(private val db: Db, private val vault: Vault) {
     private val _settings = MutableStateFlow(Settings())
     private val _unreadable = MutableStateFlow(0)
     private val _loadError = MutableStateFlow(false)
+    private val _ready = MutableStateFlow(false)
     private val lock = Mutex()
     private val loaded = CompletableDeferred<Unit>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** False until the first load has finished (entries are empty until then). */
+    val isLoaded: StateFlow<Boolean> = _ready
 
     val entries: StateFlow<Map<Long, DayEntry>> = _entries
     val settings: StateFlow<Settings> = _settings
@@ -48,6 +52,7 @@ class Repository(private val db: Db, private val vault: Vault) {
                 lock.withLock { loadLocked() }
             } finally {
                 loaded.complete(Unit)
+                _ready.value = true
             }
         }
     }

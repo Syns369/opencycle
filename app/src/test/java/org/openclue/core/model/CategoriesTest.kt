@@ -26,4 +26,12 @@ class CategoriesTest {
             }
         }
     }
+
+    @Test
+    fun staticLabelTableCoversEveryCategoryAndOption() {
+        for (c in defaultCategories) {
+            assertTrue("no label for ${c.id}", c.id in org.openclue.ui.log.categoryLabels)
+            for (o in c.options) assertTrue("no label for ${c.id}/$o", (c.id to o) in org.openclue.ui.log.optionLabels)
+        }
+    }
 }

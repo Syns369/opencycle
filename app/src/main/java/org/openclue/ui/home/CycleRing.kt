@@ -46,7 +46,7 @@ data class RingSegments(
     val cycleDay: Int,
 )
 
-/** Drawn length is max(usedLength, cycleDay) so a late cycle fills the ring. Ranges are clipped to it. */
+/** No predicted arc while late. Drawn length is max(usedLength, cycleDay) so a late cycle fills the ring. Ranges are clipped to it. */
 fun ringSegments(f: Prediction.Forecast, entries: Collection<DayEntry>): RingSegments {
     val start = cycleStarts(entries).last()
     val length = max(f.usedLength, f.cycleDay)
@@ -68,7 +68,7 @@ fun ringSegments(f: Prediction.Forecast, entries: Collection<DayEntry>): RingSeg
         length = length,
         period = runs,
         fertile = clip(off(f.fertile.start), off(f.fertile.end)),
-        predicted = clip(off(f.next.start), off(f.next.end)),
+        predicted = if (f.lateDays > 0) null else clip(off(f.next.start), off(f.next.end)),
         cycleDay = f.cycleDay,
     )
 }

@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.core.model
 
-/** A group of symptom options. Ids are stable (they are stored in entries); labels come from string resources. */
+/**
+ * A group of symptom options (ids are stable; labels come from string resources).
+ *
+ * Custom categories (Settings.customCategories) are stored as label -> option labels, and an entry's
+ * tags use the label as category id and the option labels as option ids. A custom label therefore must
+ * not equal a default category id or another custom label (the UI that adds them enforces this).
+ */
 data class Category(val id: String, val options: List<String>)
 
 /** Option ids reuse Clue's ids so imports map 1:1. */

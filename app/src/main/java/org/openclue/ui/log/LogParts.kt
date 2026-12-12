@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -33,14 +32,6 @@ import org.openclue.R
 import org.openclue.core.model.Flow
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
-
-/** Resource string looked up by key (`cat_<id>`, `opt_<id>_<option>`); falls back to the key text. */
-@Composable
-fun stringByKey(key: String): String {
-    val context = LocalContext.current
-    val id = context.resources.getIdentifier(key, "string", context.packageName)
-    return if (id != 0) context.getString(id) else key
-}
 
 private class FlowChoice(val flow: Flow, val label: Int, val dot: Dp)
 

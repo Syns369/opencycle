@@ -94,7 +94,7 @@
 
     <!-- Home -->
     <string name="home_day">Day</string>
-    <string name="home_status_fertile">Fertile window</string>
+    <string name="home_status_fertile">Estimated fertile window</string>
     <string name="home_status_period">Period</string>
     <string name="home_ring_description">Cycle day %1$d of about %2$d</string>
     <string name="home_no_data">Log your first period to see predictions</string>

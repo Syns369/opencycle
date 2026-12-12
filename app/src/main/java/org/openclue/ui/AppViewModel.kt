@@ -25,6 +25,8 @@ import org.openclue.R
 import org.openclue.backup.BadBackupException
 import org.openclue.backup.WrongPhraseException
 import org.openclue.core.model.DayEntry
+import org.openclue.core.model.LogEdit
+import org.openclue.core.model.applyEdit
 import org.openclue.core.predict.Prediction
 import org.openclue.core.predict.predict
 import org.openclue.core.stats.Alert
@@ -96,9 +98,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         viewModelScope.launch {
-            for (entry in saves) {
+            for ((day, edit) in saves) {
                 try {
-                    repo.save(entry)
+                    repo.save(applyEdit(repo.entries.value[day], day, edit))
                     _saveFailed.value = false
                     _saveTick.value++
                 } catch (e: CancellationException) {
@@ -186,7 +188,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (_restore.value is RestoreState.Failed) _restore.value = RestoreState.Idle
     }
 
-    private val saves = kotlinx.coroutines.channels.Channel<DayEntry>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+    private val saves = kotlinx.coroutines.channels.Channel<Pair<Long, LogEdit>>(kotlinx.coroutines.channels.Channel.UNLIMITED)
     private val _saveTick = MutableStateFlow(0)
 
     /** Increments after each successful entry save (drives the "Saved" confirmation). */
@@ -194,9 +196,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _saveFailed = MutableStateFlow(false)
     val saveFailed: StateFlow<Boolean> = _saveFailed
 
-    /** Queues a save; entries are written in call order, and the write outlives the screen. */
-    fun saveEntry(entry: DayEntry) {
-        saves.trySend(entry)
+    /** True once the stored entries have been read; the log form must not be shown before. */
+    val loaded: StateFlow<Boolean> = repo.isLoaded
+
+    /** Queues an edit; each is applied to the latest stored entry when written, in call order. */
+    fun edit(day: Long, edit: LogEdit) {
+        saves.trySend(day to edit)
+    }
+
+    fun clearSaveFailed() {
+        _saveFailed.value = false
     }
 
     /** "No, it was real": the cycle starting on [startEpochDay] counts in the statistics. */

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -23,10 +24,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -59,6 +64,17 @@ fun HomeScreen(vm: AppViewModel, onLog: (Long) -> Unit, onSettings: () -> Unit) 
     val today by vm.today.collectAsState()
     val forecast = prediction as? Prediction.Forecast
 
+    val failed by vm.saveFailed.collectAsState()
+    val snackbar = remember { SnackbarHostState() }
+    val failedText = stringResource(R.string.log_save_failed)
+    LaunchedEffect(failed) {
+        if (failed) {
+            vm.clearSaveFailed()
+            snackbar.showSnackbar(failedText)
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -108,6 +124,8 @@ fun HomeScreen(vm: AppViewModel, onLog: (Long) -> Unit, onSettings: () -> Unit) 
             Text(stringResource(R.string.home_log_today), fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
         BackupLink(settings.lastBackupOk, onSettings)
+    }
+    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
 

@@ -3,8 +3,10 @@ package org.openclue.ui.home
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openclue.core.model.Flow
+import org.openclue.core.predict.DateRange
 import org.openclue.core.predict.Prediction
 import org.openclue.core.predict.d
 import org.openclue.core.predict.entriesFor
@@ -34,5 +36,19 @@ class CycleRingTest {
         val f = forecast("2026-05-20")
         val seg = ringSegments(f, entries)
         assertEquals(f.cycleDay, seg.length)
+        assertNull(seg.predicted)
+    }
+
+    @Test
+    fun rangesEntirelyOutsideTheRingAreDropped() {
+        val f = forecast("2026-04-05")
+        val before = DateRange(d("2026-01-01"), d("2026-01-05"))
+        val after = DateRange(d("2026-06-01"), d("2026-06-05"))
+        val seg = ringSegments(f.copy(fertile = before, next = after), entries)
+        assertNull(seg.fertile)
+        assertNull(seg.predicted)
+        val seg2 = ringSegments(f.copy(fertile = after, next = before), entries)
+        assertNull(seg2.fertile)
+        assertNull(seg2.predicted)
     }
 }

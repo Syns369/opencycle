@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -44,9 +45,8 @@ import java.time.LocalDate
 import kotlinx.coroutines.delay
 import org.openclue.R
 import org.openclue.core.model.DayEntry
+import org.openclue.core.model.LogEdit
 import org.openclue.core.model.defaultCategories
-import org.openclue.core.model.categoryStringKey
-import org.openclue.core.model.optionStringKey
 import org.openclue.core.predict.cycleStarts
 import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
@@ -63,6 +63,7 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onBack: () -> Unit, onSettings: 
     val entries by vm.entries.collectAsState()
     val tick by vm.saveTick.collectAsState()
     val failed by vm.saveFailed.collectAsState()
+    val loaded by vm.loaded.collectAsState()
     val initialTick = remember { tick }
     var showSaved by remember { mutableStateOf(false) }
     LaunchedEffect(tick) {
@@ -100,7 +101,13 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onBack: () -> Unit, onSettings: 
             )
         } else {
             // key(day): stepping to another day disposes the form, which flushes a pending note.
-            key(day) { LogForm(vm, day, entries[day] ?: DayEntry(day), onSettings) }
+            key(day) {
+                if (loaded) {
+                    LogForm(vm, day, onSettings)
+                } else {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Palette.Accent) }
+                }
+            }
         }
     }
 }
@@ -129,24 +136,23 @@ private fun IconTap(icon: ImageVector, description: String, enabled: Boolean, on
 }
 
 @Composable
-private fun LogForm(vm: AppViewModel, day: Long, initial: DayEntry, onSettings: () -> Unit) {
+private fun LogForm(vm: AppViewModel, day: Long, onSettings: () -> Unit) {
     val settings by vm.settings.collectAsState()
-    var draft by remember { mutableStateOf(initial) }
-    var note by remember { mutableStateOf(initial.note) }
-
-    fun commit(next: DayEntry) {
-        draft = next
-        vm.saveEntry(next)
-    }
+    val entries by vm.entries.collectAsState()
+    // The form mirrors the stored entry; only the note being typed is local (and survives rotation).
+    val stored = entries[day] ?: DayEntry(day)
+    var note by rememberSaveable(day) { mutableStateOf(stored.note) }
 
     LaunchedEffect(note) {
-        if (note != draft.note) {
+        if (note != (vm.entries.value[day]?.note ?: "")) {
             delay(NOTE_DEBOUNCE_MS)
-            commit(draft.copy(note = note))
+            vm.edit(day, LogEdit.SetNote(note))
         }
     }
-    DisposableEffect(Unit) {
-        onDispose { if (note != draft.note) vm.saveEntry(draft.copy(note = note)) }
+    DisposableEffect(day) {
+        onDispose {
+            if (note != (vm.entries.value[day]?.note ?: "")) vm.edit(day, LogEdit.SetNote(note))
+        }
     }
 
     Column(
@@ -154,17 +160,18 @@ private fun LogForm(vm: AppViewModel, day: Long, initial: DayEntry, onSettings: 
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Section(stringResource(R.string.log_flow)) {
-            FlowButtons(draft.flow) { commit(draft.copy(flow = it, note = note)) }
+            FlowButtons(stored.flow) { vm.edit(day, LogEdit.SetFlow(it)) }
         }
-        val shown = defaultCategories.filter { it.id !in settings.hiddenCategories }
-        for (c in shown) {
-            Section(stringByKey(categoryStringKey(c.id))) {
-                CategoryChips(c.id, c.options, { stringByKey(optionStringKey(c.id, it)) }, draft) { commit(it.copy(note = note)) }
+        for (c in defaultCategories.filter { it.id !in settings.hiddenCategories }) {
+            Section(categoryLabel(c.id)) {
+                TagChips(c.options, { optionLabel(c.id, it) }, stored.tags[c.id].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(c.id, it)) }
             }
         }
         // Custom categories: the stored label is the category id and each option shows as stored.
         for ((label, options) in settings.customCategories) {
-            Section(label) { CategoryChips(label, options, { it }, draft) { commit(it.copy(note = note)) } }
+            Section(label) {
+                TagChips(options, { it }, stored.tags[label].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(label, it)) }
+            }
         }
         Section(stringResource(R.string.log_note)) {
             OutlinedTextField(
@@ -185,15 +192,6 @@ private fun LogForm(vm: AppViewModel, day: Long, initial: DayEntry, onSettings: 
         Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onSettings), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.log_categories_link), color = Palette.AccentText, fontFamily = BodyFont, fontSize = 14.sp)
         }
-    }
-}
-
-@Composable
-private fun CategoryChips(id: String, options: List<String>, label: @Composable (String) -> String, draft: DayEntry, onChange: (DayEntry) -> Unit) {
-    TagChips(options, label, draft.tags[id].orEmpty()) { option ->
-        val cur = draft.tags[id].orEmpty()
-        val next = if (option in cur) cur - option else cur + option
-        onChange(draft.copy(tags = if (next.isEmpty()) draft.tags - id else draft.tags + (id to next)))
     }
 }
 
