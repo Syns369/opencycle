@@ -64,14 +64,10 @@ fun HomeScreen(vm: AppViewModel, onLog: (Long) -> Unit, onSettings: () -> Unit) 
     val today by vm.today.collectAsState()
     val forecast = prediction as? Prediction.Forecast
 
-    val failed by vm.saveFailed.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val failedText = stringResource(R.string.log_save_failed)
-    LaunchedEffect(failed) {
-        if (failed) {
-            vm.clearSaveFailed()
-            snackbar.showSnackbar(failedText)
-        }
+    LaunchedEffect(Unit) {
+        vm.saveFailedEvents.collect { snackbar.showSnackbar(failedText) }
     }
 
     Box(Modifier.fillMaxSize()) {

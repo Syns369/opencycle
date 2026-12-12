@@ -142,17 +142,19 @@ private fun LogForm(vm: AppViewModel, day: Long, onSettings: () -> Unit) {
     // The form mirrors the stored entry; only the note being typed is local (and survives rotation).
     val stored = entries[day] ?: DayEntry(day)
     var note by rememberSaveable(day) { mutableStateOf(stored.note) }
+    // Only user typing makes the note dirty; a clean note follows the stored one.
+    var dirty by rememberSaveable(day) { mutableStateOf(false) }
+    LaunchedEffect(stored.note) { if (!dirty) note = stored.note }
 
-    LaunchedEffect(note) {
-        if (note != (vm.entries.value[day]?.note ?: "")) {
+    LaunchedEffect(note, dirty) {
+        if (dirty) {
             delay(NOTE_DEBOUNCE_MS)
             vm.edit(day, LogEdit.SetNote(note))
+            dirty = false
         }
     }
     DisposableEffect(day) {
-        onDispose {
-            if (note != (vm.entries.value[day]?.note ?: "")) vm.edit(day, LogEdit.SetNote(note))
-        }
+        onDispose { if (dirty) vm.edit(day, LogEdit.SetNote(note)) }
     }
 
     Column(
@@ -176,7 +178,7 @@ private fun LogForm(vm: AppViewModel, day: Long, onSettings: () -> Unit) {
         Section(stringResource(R.string.log_note)) {
             OutlinedTextField(
                 value = note,
-                onValueChange = { note = it },
+                onValueChange = { note = it; dirty = true },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
                 placeholder = { Text(stringResource(R.string.log_note_hint), fontFamily = BodyFont) },

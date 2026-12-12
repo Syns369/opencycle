@@ -107,6 +107,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     throw e
                 } catch (e: Exception) {
                     _saveFailed.value = true
+                    failEvents.trySend(Unit)
                 }
             }
         }
@@ -204,9 +205,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         saves.trySend(day to edit)
     }
 
-    fun clearSaveFailed() {
-        _saveFailed.value = false
-    }
+    private val failEvents = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
+
+    /** One-shot: emits once per failed write (Home shows a snackbar). */
+    val saveFailedEvents = failEvents.receiveAsFlow()
 
     /** "No, it was real": the cycle starting on [startEpochDay] counts in the statistics. */
     fun confirmCycle(startEpochDay: Long) {
@@ -217,6 +219,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (e: Exception) {
                 _saveFailed.value = true
+                failEvents.trySend(Unit)
             }
         }
     }
