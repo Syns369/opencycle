@@ -30,6 +30,15 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "openclue.db",
         db.transaction { for ((k, v) in pairs) insertWithOnConflict("kv", null, kvValues(k, v), SQLiteDatabase.CONFLICT_REPLACE) }
     }
 
+    /** @throws IllegalStateException if a vault already exists. */
+    fun insertNewVault(kv: Map<String, ByteArray>) {
+        writableDatabase.transaction {
+            val exists = query("kv", arrayOf("k"), "k = ?", arrayOf(MASTER_WRAPPED), null, null, null).use { it.moveToFirst() }
+            if (exists) throw IllegalStateException("vault already exists")
+            for ((k, v) in kv) insertOrThrow("kv", null, kvValues(k, v))
+        }
+    }
+
     fun allDays(): List<SealedRecord> =
         readableDatabase.query("days", arrayOf("date", "updated", "blob"), null, null, null, null, "date").use {
             buildList { while (it.moveToNext()) add(SealedRecord(it.getLong(0), it.getLong(1), it.getBlob(2))) }

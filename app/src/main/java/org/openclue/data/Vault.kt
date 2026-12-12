@@ -2,13 +2,11 @@
 package org.openclue.data
 
 import android.content.Context
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.DataInputStream
-import java.io.DataOutputStream
 import java.io.InputStream
 import java.security.SecureRandom
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.openclue.backup.BackupFormat
 import org.openclue.backup.PhraseEnvelope
 import org.openclue.backup.WrongPhraseException
@@ -26,21 +24,26 @@ internal val PHRASE_AAD = "phrase".toByteArray(Charsets.UTF_8)
 class Vault(private val ctx: Context, private val db: Db, private val keystore: KeystoreWrap) {
     val isInitialized: Boolean get() = db.getKv(Db.MASTER_WRAPPED) != null
 
-    /** First run: new master, new phrase. Returns the 6 words to show once. */
-    fun create(): List<String> {
+    /**
+     * First run: new master, new phrase. Returns the 6 words to show once.
+     * Use through [Repository.createVault] so state is reloaded under the repository lock.
+     * @throws IllegalStateException if a vault already exists.
+     */
+    internal suspend fun create(): List<String> = withContext(Dispatchers.IO) {
+        if (isInitialized) throw IllegalStateException("vault already exists")
         val master = ByteArray(32).also { SecureRandom().nextBytes(it) }
         try {
             val words = newPhrase()
             val normalized = words.joinToString(" ")
-            db.putKvs(
+            db.insertNewVault(
                 mapOf(
                     Db.MASTER_WRAPPED to keystore.wrap(master),
-                    Db.PHRASE_ENVELOPE to encodeEnvelope(PhraseEnvelope.create(master, normalized)),
+                    Db.PHRASE_ENVELOPE to EnvelopeCodec.encode(PhraseEnvelope.create(master, normalized)),
                     Db.PHRASE_SEALED to sealPhrase(master, normalized),
                     Db.SETTINGS_SEALED to sealSettings(master, settingsToBytes(Settings())),
                 ),
             )
-            return words
+            words
         } finally {
             master.fill(0)
         }
@@ -49,9 +52,10 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
     /**
      * Replaces all data with the backup. Nothing is written unless the phrase opens the file;
      * then every row of `days` and `kv` is replaced in one transaction.
+     * Use through [Repository.restore].
      * @throws WrongPhraseException, org.openclue.backup.BadBackupException
      */
-    fun restore(file: InputStream, phrase: String) {
+    internal suspend fun restore(file: InputStream, phrase: String) = withContext(Dispatchers.IO) {
         val normalized = Phrase.normalize(phrase)
         if (normalized.isEmpty() || normalized.split(" ").size != Phrase.WORD_COUNT) throw WrongPhraseException()
         val contents = BackupFormat.read(file)
@@ -59,7 +63,7 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
         try {
             val kv = mapOf(
                 Db.MASTER_WRAPPED to keystore.wrap(master),
-                Db.PHRASE_ENVELOPE to encodeEnvelope(contents.envelope),
+                Db.PHRASE_ENVELOPE to EnvelopeCodec.encode(contents.envelope),
                 Db.PHRASE_SEALED to sealPhrase(master, normalized),
                 Db.SETTINGS_SEALED to (contents.settings ?: sealSettings(master, settingsToBytes(Settings()))),
             )
@@ -69,22 +73,26 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
         }
     }
 
-    fun phrase(): List<String> = withMaster { master ->
-        val sealed = db.getKv(Db.PHRASE_SEALED) ?: error("no phrase stored")
-        String(BlockCipher(master, PHRASE_INFO).open(sealed, PHRASE_AAD), Charsets.UTF_8).split(" ")
+    suspend fun phrase(): List<String> = withContext(Dispatchers.IO) {
+        withMaster { master ->
+            val sealed = db.getKv(Db.PHRASE_SEALED) ?: error("no phrase stored")
+            String(BlockCipher(master, PHRASE_INFO).open(sealed, PHRASE_AAD), Charsets.UTF_8).split(" ")
+        }
     }
 
     /** New phrase for the SAME master; old backups keep their old phrase. */
-    fun changePhrase(): List<String> = withMaster { master ->
-        val words = newPhrase()
-        val normalized = words.joinToString(" ")
-        db.putKvs(
-            mapOf(
-                Db.PHRASE_ENVELOPE to encodeEnvelope(PhraseEnvelope.create(master, normalized)),
-                Db.PHRASE_SEALED to sealPhrase(master, normalized),
-            ),
-        )
-        words
+    internal suspend fun changePhrase(): List<String> = withContext(Dispatchers.IO) {
+        withMaster { master ->
+            val words = newPhrase()
+            val normalized = words.joinToString(" ")
+            db.putKvs(
+                mapOf(
+                    Db.PHRASE_ENVELOPE to EnvelopeCodec.encode(PhraseEnvelope.create(master, normalized)),
+                    Db.PHRASE_SEALED to sealPhrase(master, normalized),
+                ),
+            )
+            words
+        }
     }
 
     /** Unwraps the master for one operation and zeroes it afterwards. */
@@ -98,7 +106,7 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
         }
     }
 
-    fun loadEnvelope(): PhraseEnvelope = decodeEnvelope(db.getKv(Db.PHRASE_ENVELOPE) ?: error("no envelope"))
+    fun loadEnvelope(): PhraseEnvelope = EnvelopeCodec.decode(db.getKv(Db.PHRASE_ENVELOPE) ?: error("no envelope"))
 
     private fun newPhrase(): List<String> {
         val lang = if (Locale.getDefault().language == "fr") "fr" else "en"
@@ -112,24 +120,5 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
     companion object {
         fun sealSettings(master: ByteArray, json: ByteArray): ByteArray =
             BlockCipher(master, SETTINGS_INFO).seal(json, SETTINGS_AAD)
-
-        /** salt length, salt, iterations, wrapped length, wrapped. */
-        fun encodeEnvelope(e: PhraseEnvelope): ByteArray {
-            val bo = ByteArrayOutputStream()
-            DataOutputStream(bo).use {
-                it.writeInt(e.salt.size); it.write(e.salt)
-                it.writeInt(e.iterations)
-                it.writeInt(e.wrappedMaster.size); it.write(e.wrappedMaster)
-            }
-            return bo.toByteArray()
-        }
-
-        fun decodeEnvelope(b: ByteArray): PhraseEnvelope {
-            val d = DataInputStream(ByteArrayInputStream(b))
-            val salt = ByteArray(d.readInt().also { require(it in 0..1024) }).also { d.readFully(it) }
-            val iterations = d.readInt()
-            val wrapped = ByteArray(d.readInt().also { require(it in 0..1024) }).also { d.readFully(it) }
-            return PhraseEnvelope(salt, iterations, wrapped)
-        }
     }
 }

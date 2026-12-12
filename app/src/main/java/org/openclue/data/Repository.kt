@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.data
 
+import java.io.InputStream
 import java.io.OutputStream
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,16 +15,22 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import org.openclue.backup.BackupFormat
-import org.openclue.backup.SealedRecord
 import org.openclue.core.model.DayEntry
 import org.openclue.crypto.BlockCipher
 import org.openclue.crypto.dayAad
 
+/**
+ * All state changes go through one mutex. Everything waits for the first load, and vault
+ * create / restore / change-phrase run under the same mutex followed by a reload, so no save
+ * or backup can interleave with them.
+ */
 class Repository(private val db: Db, private val vault: Vault) {
     private val _entries = MutableStateFlow<Map<Long, DayEntry>>(emptyMap())
     private val _settings = MutableStateFlow(Settings())
     private val _unreadable = MutableStateFlow(0)
+    private val _loadError = MutableStateFlow(false)
     private val lock = Mutex()
+    private val loaded = CompletableDeferred<Unit>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val entries: StateFlow<Map<Long, DayEntry>> = _entries
@@ -31,28 +39,110 @@ class Repository(private val db: Db, private val vault: Vault) {
     /** Day rows (and a settings blob) that failed to decrypt at the last load. */
     val unreadableDays: StateFlow<Int> = _unreadable
 
+    /** True when the database itself could not be read; writes are refused until a reload works. */
+    val loadError: StateFlow<Boolean> = _loadError
+
     init {
-        if (vault.isInitialized) scope.launch { reload() }
+        scope.launch {
+            try {
+                lock.withLock { loadLocked() }
+            } finally {
+                loaded.complete(Unit)
+            }
+        }
     }
 
-    /** Reloads everything from disk (after create or restore). */
-    suspend fun reload() = withContext(Dispatchers.IO) {
-        lock.withLock {
+    /** Reloads everything from disk. */
+    suspend fun reload() {
+        loaded.await()
+        withContext(Dispatchers.IO) { lock.withLock { loadLocked() } }
+    }
+
+    suspend fun createVault(): List<String> = guarded { vault.create().also { loadLocked() } }
+
+    /** Replaces all data with the backup file. @throws org.openclue.backup.WrongPhraseException, org.openclue.backup.BadBackupException */
+    suspend fun restore(file: InputStream, phrase: String) = guarded { vault.restore(file, phrase); loadLocked() }
+
+    suspend fun changePhrase(): List<String> = guarded { vault.changePhrase() }
+
+    suspend fun phrase(): List<String> = guarded { vault.phrase() }
+
+    suspend fun save(entry: DayEntry) = guarded {
+        checkWritable()
+        if (isEmptyEntry(entry)) {
+            db.deleteDay(entry.date)
+            _entries.value = _entries.value - entry.date
+        } else {
+            val blob = vault.withMaster { master ->
+                BlockCipher(master, DAY_INFO)
+                    .seal(AppJson.encodeToString(entry).toByteArray(Charsets.UTF_8), dayAad(entry.date))
+            }
+            db.putDay(entry.date, blob, System.currentTimeMillis())
+            _entries.value = _entries.value + (entry.date to entry)
+        }
+    }
+
+    suspend fun updateSettings(f: (Settings) -> Settings) = guarded {
+        checkWritable()
+        val next = f(_settings.value)
+        val sealed = vault.withMaster { Vault.sealSettings(it, settingsToBytes(next)) }
+        db.putKv(Db.SETTINGS_SEALED, sealed)
+        _settings.value = next
+    }
+
+    /** Snapshots the sealed rows under the lock, then writes the stream outside it. */
+    suspend fun writeBackup(out: OutputStream) {
+        val snapshot = guarded {
+            Triple(db.allDays(), vault.loadEnvelope(), db.getKv(Db.SETTINGS_SEALED))
+        }
+        withContext(Dispatchers.IO) { BackupFormat.write(out, snapshot.second, snapshot.third, snapshot.first) }
+    }
+
+    suspend fun exportJson(out: OutputStream) {
+        loaded.await()
+        withContext(Dispatchers.IO) {
+            val clean = _settings.value.copy(backupTreeUri = null, lastBackupOk = null)
+            out.write(exportToJson(_entries.value.values.sortedBy { it.date }, clean).toByteArray(Charsets.UTF_8))
+            out.flush()
+        }
+    }
+
+    suspend fun exportCsv(out: OutputStream) {
+        loaded.await()
+        withContext(Dispatchers.IO) {
+            out.write(entriesToCsv(_entries.value.values.sortedBy { it.date }).toByteArray(Charsets.UTF_8))
+            out.flush()
+        }
+    }
+
+    private suspend fun <T> guarded(body: suspend () -> T): T {
+        loaded.await()
+        return withContext(Dispatchers.IO) { lock.withLock { body() } }
+    }
+
+    private fun checkWritable() {
+        if (_loadError.value) throw IllegalStateException("storage could not be read")
+    }
+
+    /** Caller holds [lock]. Never throws: a database failure sets [loadError]. */
+    private fun loadLocked() {
+        try {
             if (!vault.isInitialized) {
                 _entries.value = emptyMap(); _settings.value = Settings(); _unreadable.value = 0
-                return@withLock
+                _loadError.value = false
+                return
             }
             val rows = db.allDays()
             val settingsBlob = db.getKv(Db.SETTINGS_SEALED)
             var bad = 0
-            val loaded = HashMap<Long, DayEntry>()
+            val loadedDays = HashMap<Long, DayEntry>()
             var settings = Settings()
             try {
                 vault.withMaster { master ->
                     val dayCipher = BlockCipher(master, DAY_INFO)
                     for (r in rows) {
                         try {
-                            loaded[r.epochDay] = AppJson.decodeFromString<DayEntry>(
+                            loadedDays[r.epochDay] = AppJson.decodeFromString<DayEntry>(
                                 String(dayCipher.open(r.blob, dayAad(r.epochDay)), Charsets.UTF_8),
                             )
                         } catch (_: Exception) {
@@ -70,53 +160,14 @@ class Repository(private val db: Db, private val vault: Vault) {
             } catch (_: Exception) {
                 // Keystore key lost or unusable: everything is unreadable, never a crash.
                 bad = rows.size + (if (settingsBlob != null) 1 else 0)
-                loaded.clear()
+                loadedDays.clear()
             }
             _unreadable.value = bad
-            _entries.value = loaded
+            _entries.value = loadedDays
             _settings.value = settings
+            _loadError.value = false
+        } catch (_: Exception) {
+            _loadError.value = true
         }
-    }
-
-    suspend fun save(entry: DayEntry) = withContext(Dispatchers.IO) {
-        lock.withLock {
-            if (entry.flow == null && entry.tags.values.all { it.isEmpty() } && entry.note.isBlank()) {
-                db.deleteDay(entry.date)
-                _entries.value = _entries.value - entry.date
-            } else {
-                val blob = vault.withMaster { master ->
-                    BlockCipher(master, DAY_INFO)
-                        .seal(AppJson.encodeToString(entry).toByteArray(Charsets.UTF_8), dayAad(entry.date))
-                }
-                db.putDay(entry.date, blob, System.currentTimeMillis())
-                _entries.value = _entries.value + (entry.date to entry)
-            }
-        }
-    }
-
-    suspend fun updateSettings(f: (Settings) -> Settings) = withContext(Dispatchers.IO) {
-        lock.withLock {
-            val next = f(_settings.value)
-            val sealed = vault.withMaster { Vault.sealSettings(it, settingsToBytes(next)) }
-            db.putKv(Db.SETTINGS_SEALED, sealed)
-            _settings.value = next
-        }
-    }
-
-    /** Writes the sealed rows as they are; the phrase envelope is the current one. */
-    suspend fun writeBackup(out: OutputStream) = withContext(Dispatchers.IO) {
-        lock.withLock {
-            val days: List<SealedRecord> = db.allDays()
-            BackupFormat.write(out, vault.loadEnvelope(), db.getKv(Db.SETTINGS_SEALED), days)
-        }
-    }
-
-    fun exportJson(out: OutputStream) {
-        val text = exportToJson(_entries.value.values.sortedBy { it.date }, _settings.value)
-        out.write(text.toByteArray(Charsets.UTF_8)); out.flush()
-    }
-
-    fun exportCsv(out: OutputStream) {
-        out.write(entriesToCsv(_entries.value.values.sortedBy { it.date }).toByteArray(Charsets.UTF_8)); out.flush()
     }
 }
