@@ -1,13 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.ui.onboarding
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import android.os.PersistableBundle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -170,7 +163,7 @@ private fun PhraseBlock(words: List<String>) {
         }
         OutlinedButton(
             onClick = {
-                copySensitive(context, label, words.joinToString(" "))
+                SensitiveClipboard.copy(context, label, words.joinToString(" "))
                 copied = true
             },
             modifier = Modifier.weight(1f).height(44.dp),
@@ -187,25 +180,6 @@ private fun PhraseBlock(words: List<String>) {
         }
     }
 }
-
-private const val IS_SENSITIVE_KEY = "android.content.extra.IS_SENSITIVE"
-
-private fun copySensitive(context: Context, label: String, text: String) {
-    val clip = ClipData.newPlainText(label, text)
-    val key = if (Build.VERSION.SDK_INT >= 33) android.content.ClipDescription.EXTRA_IS_SENSITIVE else IS_SENSITIVE_KEY
-    clip.description.extras = PersistableBundle().apply { putBoolean(key, true) }
-    val cm = context.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.setPrimaryClip(clip)
-    // Clear after 60 s, but only if the clipboard still holds our phrase.
-    Handler(Looper.getMainLooper()).postDelayed({
-        val held = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
-        if (held == text) {
-            if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip() else cm.setPrimaryClip(ClipData.newPlainText("", ""))
-        }
-    }, CLIP_CLEAR_MS)
-}
-
-private const val CLIP_CLEAR_MS = 60_000L
 
 @Composable
 private fun Logo() {

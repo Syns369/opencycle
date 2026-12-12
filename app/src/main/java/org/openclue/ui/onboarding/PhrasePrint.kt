@@ -73,20 +73,20 @@ class PhrasePrintAdapter(
     }
 
     private fun draw(canvas: Canvas) {
+        val scale = minOf(pageW / A4_WIDTH.toFloat(), pageH / A4_HEIGHT.toFloat())
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = INK; textSize = 26f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            color = INK; textSize = 26f * scale; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MUTED; textSize = 14f }
+        val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MUTED; textSize = 14f * scale }
         val wordPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = INK; textSize = 26f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            color = INK; textSize = 26f * scale; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        val left = 64f
-        canvas.drawText(title, left, 110f, titlePaint)
-        var y = 200f
+        val left = pageW * PAGE_MARGIN
+        val ys = phraseLayout(pageW, pageH, words.size + 1)
+        canvas.drawText(title, left, ys[0], titlePaint)
         words.forEachIndexed { i, w ->
-            canvas.drawText("${i + 1}", left, y, numberPaint)
-            canvas.drawText(w, left + 40f, y + 2f, wordPaint)
-            y += 56f
+            canvas.drawText("${i + 1}", left, ys[i + 1], numberPaint)
+            canvas.drawText(w, left + 40f * scale, ys[i + 1], wordPaint)
         }
     }
 

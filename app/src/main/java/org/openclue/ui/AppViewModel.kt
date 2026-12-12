@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -42,7 +43,6 @@ sealed interface RestoreState {
     data object Idle : RestoreState
     data object Working : RestoreState
     data class Failed(@StringRes val message: Int) : RestoreState
-    data object Done : RestoreState
 }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -138,7 +138,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val input = withContext(Dispatchers.IO) { getApplication<Application>().contentResolver.openInputStream(uri) }
                     ?: throw java.io.IOException("no stream")
                 input.use { repo.restore(it, phrase) }
-                RestoreState.Done
+                restoreDone.trySend(Unit)
+                RestoreState.Idle
             } catch (e: CancellationException) {
                 throw e
             } catch (e: WrongPhraseException) {
@@ -158,7 +159,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private val restoreDone = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.BUFFERED)
+
+    /** One-shot: emits once per successful restore. */
+    val restoreDoneEvents = restoreDone.receiveAsFlow()
+
     fun resetRestore() {
+        while (restoreDone.tryReceive().isSuccess) { /* drop stale events */ }
         if (_restore.value != RestoreState.Working) _restore.value = RestoreState.Idle
     }
 

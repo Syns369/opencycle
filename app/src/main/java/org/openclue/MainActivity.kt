@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import org.openclue.ui.AppViewModel
 import org.openclue.ui.OpenClueNav
+import org.openclue.ui.onboarding.SensitiveClipboard
 import org.openclue.ui.theme.OpenClueTheme
 
 class MainActivity : ComponentActivity() {
@@ -34,5 +35,11 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.refreshToday()
+        SensitiveClipboard.onResume(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        SensitiveClipboard.onPause()
     }
 }

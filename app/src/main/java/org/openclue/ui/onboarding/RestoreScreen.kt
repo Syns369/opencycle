@@ -68,8 +68,8 @@ fun RestoreScreen(vm: AppViewModel, onBack: () -> Unit, onDone: () -> Unit) {
     }
     val fileName = remember(uriText) { uri?.let { displayName(context, it) } }
     LaunchedEffect(Unit) { vm.resetRestore() }
-    LaunchedEffect(state) {
-        if (state is RestoreState.Done) {
+    LaunchedEffect(Unit) {
+        vm.restoreDoneEvents.collect {
             phrase = ""
             onDone()
         }
