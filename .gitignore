@@ -5,3 +5,6 @@
 local.properties
 .gradle/
 build/
+ClueData*/
+ClueDataDownload*
+*.openclue
