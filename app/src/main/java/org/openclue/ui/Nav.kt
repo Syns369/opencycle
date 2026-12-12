@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.ui
 
+import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,12 +25,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -71,15 +80,25 @@ fun OpenClueNav(vm: AppViewModel) {
         Box(Modifier.fillMaxSize().background(Palette.Background))
         return
     }
+    val context = LocalContext.current
     val nav = rememberNavController()
+    // Home is always the start destination; first launch puts welcome on top (restored by the
+    // NavController itself after process death, so only navigate when home is still current).
+    LaunchedEffect(startRoute) {
+        if (startRoute == Routes.WELCOME && nav.currentDestination?.route == Routes.HOME) nav.navigate(Routes.WELCOME)
+    }
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination?.route
+    // Insets: the Scaffold consumes none. The bottom bar pads for the navigation bar itself, tab
+    // screens pad for the status bar, and screens without a bottom bar pad for both bars.
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         containerColor = Palette.Background,
         bottomBar = { if (Tabs.any { it.route == current }) BottomBar(nav, current) },
     ) { padding ->
-        NavHost(nav, startDestination = startRoute, modifier = Modifier.padding(padding)) {
+        NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.padding(padding)) {
             composable(Routes.WELCOME) {
+                BackHandler { (context as? Activity)?.finish() }
                 WelcomeScreen(
                     vm,
                     onContinue = {
@@ -97,12 +116,12 @@ fun OpenClueNav(vm: AppViewModel) {
                     },
                 )
             }
-            composable(Routes.HOME) { Placeholder(R.string.nav_today) }
-            composable(Routes.CALENDAR) { Placeholder(R.string.nav_calendar) }
-            composable(Routes.STATS) { Placeholder(R.string.nav_stats) }
-            composable(Routes.SETTINGS) { Placeholder(R.string.nav_settings) }
+            composable(Routes.HOME) { Placeholder(R.string.nav_today, true) }
+            composable(Routes.CALENDAR) { Placeholder(R.string.nav_calendar, true) }
+            composable(Routes.STATS) { Placeholder(R.string.nav_stats, true) }
+            composable(Routes.SETTINGS) { Placeholder(R.string.nav_settings, true) }
             composable(Routes.LOG, arguments = listOf(navArgument("epochDay") { type = NavType.LongType })) {
-                Placeholder(R.string.log_title)
+                Placeholder(R.string.log_title, false)
             }
         }
     }
@@ -128,15 +147,15 @@ private fun BottomBar(nav: NavHostController, current: String?) {
                             }
                         },
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 ) {
                     Icon(tab.icon, null, Modifier.size(22.dp), tint = tint)
                     Text(
                         stringResource(tab.label),
                         color = tint,
                         fontFamily = BodyFont,
-                        fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp),
-                        fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal,
+                        fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                     )
                 }
             }
@@ -146,8 +165,8 @@ private fun BottomBar(nav: NavHostController, current: String?) {
 
 /** Stands in until the real screens of Tasks 8-10 replace it. */
 @Composable
-private fun Placeholder(title: Int) {
-    Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.Center) {
+private fun Placeholder(title: Int, hasBottomBar: Boolean) {
+    Box(Modifier.fillMaxSize().then(if (hasBottomBar) Modifier.statusBarsPadding() else Modifier.systemBarsPadding()), contentAlignment = Alignment.Center) {
         Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
     }
 }

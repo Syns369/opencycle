@@ -5,6 +5,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PersistableBundle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -192,8 +194,18 @@ private fun copySensitive(context: Context, label: String, text: String) {
     val clip = ClipData.newPlainText(label, text)
     val key = if (Build.VERSION.SDK_INT >= 33) android.content.ClipDescription.EXTRA_IS_SENSITIVE else IS_SENSITIVE_KEY
     clip.description.extras = PersistableBundle().apply { putBoolean(key, true) }
-    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
+    val cm = context.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    cm.setPrimaryClip(clip)
+    // Clear after 60 s, but only if the clipboard still holds our phrase.
+    Handler(Looper.getMainLooper()).postDelayed({
+        val held = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+        if (held == text) {
+            if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip() else cm.setPrimaryClip(ClipData.newPlainText("", ""))
+        }
+    }, CLIP_CLEAR_MS)
 }
+
+private const val CLIP_CLEAR_MS = 60_000L
 
 @Composable
 private fun Logo() {

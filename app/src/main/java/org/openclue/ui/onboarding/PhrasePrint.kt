@@ -16,11 +16,15 @@ import android.print.PrintDocumentInfo
 import android.print.PrintManager
 import java.io.FileOutputStream
 
-/** Draws the title and the numbered words on one A4 page with android.graphics (no WebView). */
+/** Draws the title and the numbered words on one page (A4 by default, else the chosen media size) with android.graphics (no WebView). */
 class PhrasePrintAdapter(
     private val title: String,
     private val words: List<String>,
 ) : PrintDocumentAdapter() {
+
+    // Page size in points from the chosen media (mils = 1/1000 inch); A4 until known.
+    private var pageW = A4_WIDTH
+    private var pageH = A4_HEIGHT
 
     override fun onLayout(
         oldAttributes: PrintAttributes?,
@@ -32,6 +36,10 @@ class PhrasePrintAdapter(
         if (cancellationSignal.isCanceled) {
             callback.onLayoutCancelled()
             return
+        }
+        newAttributes.mediaSize?.let {
+            pageW = (it.widthMils * 72 / 1000).coerceAtLeast(200)
+            pageH = (it.heightMils * 72 / 1000).coerceAtLeast(200)
         }
         val info = PrintDocumentInfo.Builder("openclue-recovery-phrase.pdf")
             .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
@@ -48,7 +56,7 @@ class PhrasePrintAdapter(
     ) {
         val pdf = PdfDocument()
         try {
-            val page = pdf.startPage(PdfDocument.PageInfo.Builder(A4_WIDTH, A4_HEIGHT, 1).create())
+            val page = pdf.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, 1).create())
             draw(page.canvas)
             pdf.finishPage(page)
             if (cancellationSignal.isCanceled) {

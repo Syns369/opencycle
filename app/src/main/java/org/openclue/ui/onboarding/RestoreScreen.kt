@@ -17,7 +17,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -51,9 +55,10 @@ import org.openclue.ui.theme.Palette
 @Composable
 fun RestoreScreen(vm: AppViewModel, onBack: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
+    val focus = LocalFocusManager.current
     val state by vm.restoreState.collectAsState()
     var uriText by rememberSaveable { mutableStateOf<String?>(null) }
-    var phrase by rememberSaveable { mutableStateOf("") }
+    var phrase by remember { mutableStateOf("") }
     val uri = uriText?.let(Uri::parse)
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { picked ->
         if (picked != null) {
@@ -62,7 +67,13 @@ fun RestoreScreen(vm: AppViewModel, onBack: () -> Unit, onDone: () -> Unit) {
         }
     }
     val fileName = remember(uriText) { uri?.let { displayName(context, it) } }
-    LaunchedEffect(state) { if (state is RestoreState.Done) onDone() }
+    LaunchedEffect(Unit) { vm.resetRestore() }
+    LaunchedEffect(state) {
+        if (state is RestoreState.Done) {
+            phrase = ""
+            onDone()
+        }
+    }
     val working = state is RestoreState.Working
 
     Column(
@@ -99,8 +110,9 @@ fun RestoreScreen(vm: AppViewModel, onBack: () -> Unit, onDone: () -> Unit) {
             label = { Text(stringResource(R.string.restore_phrase_label)) },
             enabled = !working,
             modifier = Modifier.fillMaxWidth(),
-            minLines = 2,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, keyboardType = KeyboardType.Text, autoCorrectEnabled = false),
+            visualTransformation = VisualTransformation.None,
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
         )
         (state as? RestoreState.Failed)?.let {
             Text(stringResource(it.message), color = Palette.Error, style = MaterialTheme.typography.bodyMedium)

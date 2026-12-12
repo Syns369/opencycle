@@ -7,7 +7,10 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.time.LocalDate
+import java.time.ZoneId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -53,18 +56,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val entries: StateFlow<Map<Long, DayEntry>> = repo.entries
     val settings: StateFlow<Settings> = repo.settings
 
-    val prediction: StateFlow<Prediction> = combine(entries, settings) { e, s ->
-        predict(e.values, LocalDate.now(), s.confirmedCycles.toDates())
+    private val _today = MutableStateFlow(LocalDate.now())
+
+    /** Local date; refreshed at local midnight and on resume. */
+    val today: StateFlow<LocalDate> = _today
+
+    fun refreshToday() {
+        _today.value = LocalDate.now()
+    }
+
+    val prediction: StateFlow<Prediction> = combine(entries, settings, today) { e, s, t ->
+        predict(e.values, t, s.confirmedCycles.toDates())
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Prediction.NoData)
 
-    val stats: StateFlow<CycleStats> = combine(entries, settings) { e, s ->
-        cycleStats(e.values, LocalDate.now(), s.confirmedCycles.toDates())
+    val stats: StateFlow<CycleStats> = combine(entries, settings, today) { e, s, t ->
+        cycleStats(e.values, t, s.confirmedCycles.toDates())
     }.flowOn(Dispatchers.Default).stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), cycleStats(emptyList(), LocalDate.now()),
     )
 
-    val alerts: StateFlow<Set<Alert>> = combine(entries, settings) { e, s ->
-        alerts(e.values, LocalDate.now(), s.alertsDisabled, s.confirmedCycles.toDates())
+    val alerts: StateFlow<Set<Alert>> = combine(entries, settings, today) { e, s, t ->
+        alerts(e.values, t, s.alertsDisabled, s.confirmedCycles.toDates())
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
     private val _welcome = MutableStateFlow<WelcomeState>(WelcomeState.Creating)
@@ -75,6 +87,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val restoreState: StateFlow<RestoreState> = _restore
 
     init {
+        viewModelScope.launch {
+            while (true) {
+                val now = java.time.ZonedDateTime.now()
+                val next = now.toLocalDate().plusDays(1).atStartOfDay(ZoneId.systemDefault())
+                delay(maxOf(1000L, java.time.Duration.between(now, next).toMillis() + 500))
+                refreshToday()
+            }
+        }
         viewModelScope.launch {
             val initialized = withContext(Dispatchers.IO) { clue.vault.isInitialized }
             _start.value = if (initialized) ROUTE_HOME else ROUTE_WELCOME
@@ -88,7 +108,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _welcome.value = WelcomeState.Creating
         viewModelScope.launch {
             try {
-                _welcome.value = WelcomeState.Ready(repo.createVault())
+                // After process death the vault may already exist: show its words instead of creating.
+                val exists = withContext(Dispatchers.IO) { clue.vault.isInitialized }
+                _welcome.value = WelcomeState.Ready(if (exists) repo.phrase() else repo.createVault())
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _welcome.value = WelcomeState.Failed
             } finally {
@@ -115,6 +139,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     ?: throw java.io.IOException("no stream")
                 input.use { repo.restore(it, phrase) }
                 RestoreState.Done
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: WrongPhraseException) {
                 RestoreState.Failed(R.string.restore_err_wrong_phrase)
             } catch (e: BadBackupException) {
@@ -130,6 +156,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 RestoreState.Failed(R.string.restore_err_generic)
             }
         }
+    }
+
+    fun resetRestore() {
+        if (_restore.value != RestoreState.Working) _restore.value = RestoreState.Idle
     }
 
     fun clearRestoreError() {
