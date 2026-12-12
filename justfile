@@ -1,7 +1,8 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # OpenClue tooling. Run `just --list`.
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
-export JAVA_HOME := "C:/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot"
+export JAVA_HOME := `(Get-ChildItem "C:/Program Files/Eclipse Adoptium/jdk-17*" | Select-Object -First 1).FullName`
 export ANDROID_HOME := "C:/Users/Syns/AppData/Local/Android/Sdk"
 
 adb := ANDROID_HOME + "/platform-tools/adb.exe"
