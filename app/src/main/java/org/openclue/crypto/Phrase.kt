@@ -10,6 +10,9 @@ import javax.crypto.spec.PBEKeySpec
 object Phrase {
     const val WORD_COUNT = 6
 
+    // whitespace, commas, hyphen-minus, U+2010..U+2014 dashes, U+2212 minus
+    private val SEPARATORS = Regex("[\\s,\\-\u2010-\u2014\u2212]+")
+
     /** Six words, each drawn uniformly (and independently) from [words]. */
     fun generate(words: List<String>, random: SecureRandom = SecureRandom()): List<String> =
         List(WORD_COUNT) { words[random.nextInt(words.size)] }
@@ -19,7 +22,10 @@ object Phrase {
         Normalizer.normalize(input, Normalizer.Form.NFKD)
             .replace(Regex("\\p{M}+"), "")
             .lowercase(Locale.ROOT)
-            .split(Regex("[\\s,\\-]+"))
+            .replace("\u0153", "oe")
+            .replace("\u00e6", "ae")
+            .replace("\u00df", "ss")
+            .split(SEPARATORS)
             .filter { it.isNotEmpty() }
             .joinToString(" ")
 

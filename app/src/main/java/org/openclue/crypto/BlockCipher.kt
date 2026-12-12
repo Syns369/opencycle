@@ -8,9 +8,9 @@ import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
-private const val NONCE_LEN = 12
-private const val TAG_BITS = 128
-private const val TAG_LEN = TAG_BITS / 8
+internal const val NONCE_LEN = 12
+internal const val TAG_BITS = 128
+internal const val TAG_LEN = TAG_BITS / 8
 
 /**
  * AES-256-GCM under a key derived from [master] with HKDF-SHA256 and [info].

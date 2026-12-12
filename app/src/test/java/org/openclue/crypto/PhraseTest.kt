@@ -41,6 +41,7 @@ class PhraseTest {
             assertEquals(lang, 7776, w.toSet().size)
             for (x in w) {
                 assertEquals("$lang: $x", x, Phrase.normalize(x))
+                assertTrue("$lang: $x", Regex("^[a-z]+$").matches(x))
                 assertFalse("$lang: $x", x.contains(' ') || x.contains('-'))
             }
         }
@@ -52,6 +53,17 @@ class PhraseTest {
             "girafe lanterne moulin cerise brume tilleul",
             Phrase.normalize("  Girafe  LANTERNE,moulin cerise brûme tilleul "),
         )
+    }
+
+    @Test
+    fun normalizeFoldsLigatures() {
+        assertEquals("coeur soeur ae strasse", Phrase.normalize("Cœur SŒUR æ Straße"))
+    }
+
+    @Test
+    fun normalizeSplitsOnUnicodeDashes() {
+        assertEquals("a b c d", Phrase.normalize("a\u2010b\u2011c\u2013d"))
+        assertEquals("a b", Phrase.normalize("a\u2212b"))
     }
 
     @Test

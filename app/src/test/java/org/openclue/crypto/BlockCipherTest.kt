@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.crypto
 
-import java.security.GeneralSecurityException
 import javax.crypto.AEADBadTagException
 import org.junit.Test
 import org.junit.Assert.assertArrayEquals
@@ -36,14 +35,16 @@ class BlockCipherTest {
 
     @Test
     fun tamperedFails() {
-        val sealed = cipher.seal(byteArrayOf(1, 2, 3), dayAad(20_000))
-        sealed[sealed.size - 1] = (sealed[sealed.size - 1].toInt() xor 1).toByte()
-        assertThrows(AEADBadTagException::class.java) { cipher.open(sealed, dayAad(20_000)) }
+        for (i in listOf(0, 12, 14, 12 + 3 + 16 - 1)) { // nonce, ciphertext, tag
+            val sealed = cipher.seal(byteArrayOf(1, 2, 3), dayAad(20_000))
+            sealed[i] = (sealed[i].toInt() xor 1).toByte()
+            assertThrows(AEADBadTagException::class.java) { cipher.open(sealed, dayAad(20_000)) }
+        }
     }
 
     @Test
     fun truncatedFailsCleanly() {
-        assertThrows(GeneralSecurityException::class.java) { cipher.open(ByteArray(5), dayAad(1)) }
+        assertThrows(AEADBadTagException::class.java) { cipher.open(ByteArray(5), dayAad(1)) }
     }
 
     @Test
