@@ -33,13 +33,18 @@ private const val WRAPPED_LEN = NONCE_LEN + MASTER_LEN + TAG_LEN
 private const val SALT_LEN = 16
 private const val VERSION = 1
 private const val MAX_BLOB = 16 * 1024 * 1024
+private const val MAX_FILE = 64 * 1024 * 1024
+private const val MAX_ITERATIONS = 10_000_000
 private const val MIN_DAY_BYTES = 8 + 8 + 4
 private val MAGIC = "OPENCLUE".toByteArray(Charsets.US_ASCII)
 
 /** The recovery-phrase wrapping of the master key, as stored in the backup header. */
 class PhraseEnvelope(val salt: ByteArray, val iterations: Int, val wrappedMaster: ByteArray) {
     /** @throws WrongPhraseException on empty/not-6-word phrase or failed decryption. */
-    fun open(normalizedPhrase: String): ByteArray {
+    fun open(normalizedPhrase: String): ByteArray = open(normalizedPhrase, headerAad(salt, iterations))
+
+    internal fun open(normalizedPhrase: String, aad: ByteArray): ByteArray {
+        if (iterations !in 1..MAX_ITERATIONS) throw WrongPhraseException()
         if (normalizedPhrase.isEmpty() || normalizedPhrase.split(" ").size != Phrase.WORD_COUNT) {
             throw WrongPhraseException()
         }
@@ -51,7 +56,7 @@ class PhraseEnvelope(val salt: ByteArray, val iterations: Int, val wrappedMaster
                 Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"),
                 GCMParameterSpec(TAG_BITS, wrappedMaster.copyOfRange(0, NONCE_LEN)),
             )
-            c.updateAAD(headerAad(salt, iterations))
+            c.updateAAD(aad)
             return c.doFinal(wrappedMaster, NONCE_LEN, WRAPPED_LEN - NONCE_LEN)
         } catch (_: AEADBadTagException) {
             throw WrongPhraseException()
@@ -63,6 +68,7 @@ class PhraseEnvelope(val salt: ByteArray, val iterations: Int, val wrappedMaster
     companion object {
         fun create(master: ByteArray, normalizedPhrase: String, iterations: Int = 600_000): PhraseEnvelope {
             require(master.size == MASTER_LEN) { "master must be 32 bytes" }
+            require(iterations in 1..MAX_ITERATIONS) { "iterations out of range" }
             val random = SecureRandom()
             val salt = ByteArray(SALT_LEN).also { random.nextBytes(it) }
             val nonce = ByteArray(NONCE_LEN).also { random.nextBytes(it) }
@@ -87,6 +93,9 @@ private fun headerAad(salt: ByteArray, iterations: Int): ByteArray =
 object BackupFormat {
     fun write(out: OutputStream, envelope: PhraseEnvelope, settings: ByteArray?, days: List<SealedRecord>) {
         require(envelope.salt.size == SALT_LEN && envelope.wrappedMaster.size == WRAPPED_LEN)
+        require(envelope.iterations in 1..MAX_ITERATIONS) { "iterations out of range" }
+        require((settings?.size ?: 0) <= MAX_BLOB) { "settings too large" }
+        require(days.all { it.blob.size <= MAX_BLOB }) { "blob too large" }
         val d = DataOutputStream(out)
         d.write(MAGIC)
         d.writeByte(VERSION)
@@ -109,7 +118,9 @@ object BackupFormat {
 
     /** @throws BadBackupException; never allocates from an unchecked length. */
     fun read(input: InputStream): BackupContents {
-        val bytes = ByteArrayInputStream(input.readBytes())
+        val raw = input.readNBytes(MAX_FILE + 1)
+        if (raw.size > MAX_FILE) throw BadBackupException(BadBackupException.Reason.CORRUPT)
+        val bytes = ByteArrayInputStream(raw)
         val d = DataInputStream(bytes)
         try {
             val magic = ByteArray(MAGIC.size).also { d.readFully(it) }
@@ -119,7 +130,7 @@ object BackupFormat {
             if (version < 1) throw BadBackupException(BadBackupException.Reason.CORRUPT)
             val salt = ByteArray(SALT_LEN).also { d.readFully(it) }
             val iterations = d.readInt()
-            if (iterations < 1) throw BadBackupException(BadBackupException.Reason.CORRUPT)
+            if (iterations !in 1..MAX_ITERATIONS) throw BadBackupException(BadBackupException.Reason.CORRUPT)
             val wrapped = ByteArray(WRAPPED_LEN).also { d.readFully(it) }
 
             val settingsLen = d.readInt()
@@ -137,6 +148,7 @@ object BackupFormat {
                 val blob = ByteArray(checkLen(d.readInt(), bytes)).also { d.readFully(it) }
                 days.add(SealedRecord(epochDay, updatedAt, blob))
             }
+            if (bytes.available() > 0) throw BadBackupException(BadBackupException.Reason.CORRUPT)
             return BackupContents(PhraseEnvelope(salt, iterations, wrapped), settings, days)
         } catch (_: EOFException) {
             throw BadBackupException(BadBackupException.Reason.TRUNCATED)

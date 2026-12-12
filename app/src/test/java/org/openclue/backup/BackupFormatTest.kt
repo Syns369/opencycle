@@ -104,4 +104,56 @@ class BackupFormatTest {
         } catch (_: WrongPhraseException) {
         }
     }
+
+    @Test fun aadIsBound() {
+        val aad = byteArrayOf(0) // altered AAD, correct key and phrase
+        try {
+            envelope.open(phrase, aad)
+            fail()
+        } catch (_: WrongPhraseException) {
+        }
+    }
+
+    @Test fun trailingBytesRejected() {
+        assertEquals(BadBackupException.Reason.CORRUPT, reason(bytes() + byteArrayOf(0)))
+    }
+
+    @Test fun oversizedFileRejected() {
+        val endless = object : java.io.InputStream() {
+            var served = 0L
+            override fun read(): Int = 0.also { served++ }
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                served += len
+                if (served > 200L * 1024 * 1024) return -1
+                return len
+            }
+        }
+        try {
+            BackupFormat.read(endless)
+            fail()
+        } catch (e: BadBackupException) {
+            assertEquals(BadBackupException.Reason.CORRUPT, e.reason)
+        }
+    }
+
+    @Test fun hugeIterationsRejected() {
+        val b = bytes()
+        b[25] = 0x77 // ~2e9
+        assertEquals(BadBackupException.Reason.CORRUPT, reason(b))
+        val e = PhraseEnvelope(envelope.salt, 2_000_000_000, envelope.wrappedMaster)
+        try {
+            e.open(phrase)
+            fail()
+        } catch (_: WrongPhraseException) {
+        }
+    }
+
+    @Test fun writeAndCreateRefuseWhatReadRejects() {
+        for (it in listOf(0, 10_000_001)) {
+            try { PhraseEnvelope.create(master, phrase, it); fail() } catch (_: IllegalArgumentException) {}
+        }
+        val big = ByteArray(16 * 1024 * 1024 + 1)
+        try { BackupFormat.write(ByteArrayOutputStream(), envelope, big, days); fail() } catch (_: IllegalArgumentException) {}
+        try { BackupFormat.write(ByteArrayOutputStream(), envelope, null, listOf(SealedRecord(1, 1, big))); fail() } catch (_: IllegalArgumentException) {}
+    }
 }
