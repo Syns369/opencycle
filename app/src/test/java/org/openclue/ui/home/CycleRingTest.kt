@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package org.openclue.ui.home
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+import org.openclue.core.model.Flow
+import org.openclue.core.predict.Prediction
+import org.openclue.core.predict.d
+import org.openclue.core.predict.entriesFor
+import org.openclue.core.predict.flowOn
+import org.openclue.core.predict.predict
+import org.openclue.core.predict.startsFrom
+
+class CycleRingTest {
+    private val entries = entriesFor(startsFrom("2026-01-01", 28, 28, 28)) +
+        listOf(flowOn("2026-03-30"), flowOn("2026-03-31", Flow.LIGHT))
+
+    private fun forecast(today: String) = predict(entries, d(today)) as Prediction.Forecast
+
+    @Test
+    fun periodRunsAndMarkerFromEntries() {
+        // Last start 2026-03-26 (3 x 28 days after 01-01), flow on day 0, day 4 and day 5.
+        val f = forecast("2026-04-05")
+        val seg = ringSegments(f, entries)
+        assertEquals(listOf(0..0, 4..5), seg.period)
+        assertEquals(11, seg.cycleDay)
+        assertEquals(f.usedLength, seg.length)
+        assertNotNull(seg.fertile)
+    }
+
+    @Test
+    fun lateCycleFillsTheRing() {
+        val f = forecast("2026-05-20")
+        val seg = ringSegments(f, entries)
+        assertEquals(f.cycleDay, seg.length)
+    }
+}

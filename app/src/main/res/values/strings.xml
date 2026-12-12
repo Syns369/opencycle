@@ -41,4 +41,96 @@
     <string name="restore_err_truncated">This backup file is incomplete.</string>
     <string name="restore_err_corrupt">This backup file is damaged.</string>
     <string name="restore_err_generic">The backup could not be restored. Nothing was changed.</string>
+
+    <!-- Daily log categories -->
+    <string name="cat_pain">Pain</string>
+    <string name="opt_pain_period_cramps">Cramps</string>
+    <string name="opt_pain_headache">Headache</string>
+    <string name="opt_pain_migraine">Migraine</string>
+    <string name="opt_pain_breast_tenderness">Breast tenderness</string>
+    <string name="opt_pain_lower_back">Lower back</string>
+    <string name="opt_pain_leg">Leg pain</string>
+    <string name="opt_pain_joint">Joint pain</string>
+    <string name="opt_pain_ovulation">Ovulation pain</string>
+    <string name="opt_pain_pain_free">Pain-free</string>
+    <string name="cat_mood">Mood</string>
+    <string name="opt_mood_happy">Happy</string>
+    <string name="opt_mood_fine">Fine</string>
+    <string name="opt_mood_sensitive">Sensitive</string>
+    <string name="opt_mood_sad">Sad</string>
+    <string name="opt_mood_mood_swings">Mood swings</string>
+    <string name="opt_mood_irritable">Irritable</string>
+    <string name="opt_mood_angry">Angry</string>
+    <string name="opt_mood_anxious">Anxious</string>
+    <string name="opt_mood_insecure">Insecure</string>
+    <string name="opt_mood_indifferent">Indifferent</string>
+    <string name="cat_energy">Energy</string>
+    <string name="opt_energy_exhausted">Exhausted</string>
+    <string name="opt_energy_tired">Tired</string>
+    <string name="opt_energy_ok">Normal</string>
+    <string name="opt_energy_energetic">Energetic</string>
+    <string name="cat_sleep">Sleep</string>
+    <string name="opt_sleep_lt6h">Under 6 h</string>
+    <string name="opt_sleep_6to7h">6 to 7 h</string>
+    <string name="opt_sleep_7to8h">7 to 8 h</string>
+    <string name="opt_sleep_8to9h">8 to 9 h</string>
+    <string name="opt_sleep_gt9h">Over 9 h</string>
+    <string name="cat_skin">Skin</string>
+    <string name="opt_skin_acne">Acne</string>
+    <string name="opt_skin_oily">Oily</string>
+    <string name="opt_skin_dry">Dry</string>
+    <string name="opt_skin_itchy">Itchy</string>
+    <string name="opt_skin_ok">Normal</string>
+    <string name="opt_skin_good">Clear</string>
+    <string name="cat_libido">Libido</string>
+    <string name="opt_libido_low">Low</string>
+    <string name="opt_libido_normal">Normal</string>
+    <string name="opt_libido_high_sex_drive">High</string>
+    <string name="cat_discharge">Discharge</string>
+    <string name="opt_discharge_none">None</string>
+    <string name="opt_discharge_sticky">Sticky</string>
+    <string name="opt_discharge_creamy">Creamy</string>
+    <string name="opt_discharge_egg_white">Egg white</string>
+
+    <!-- Home -->
+    <string name="home_day">Day</string>
+    <string name="home_status_fertile">Fertile window</string>
+    <string name="home_status_period">Period</string>
+    <string name="home_ring_description">Cycle day %1$d of about %2$d</string>
+    <string name="home_no_data">Log your first period to see predictions</string>
+    <string name="home_next_period">Next period</string>
+    <string name="home_next_period_provisional">Next period (provisional)</string>
+    <string name="home_fertile">Estimated fertile window</string>
+    <string name="home_range">between %1$s and %2$s</string>
+    <string name="home_disclaimer">Estimates, not a contraceptive method.</string>
+    <plurals name="home_late_days">
+        <item quantity="one">%d day late</item>
+        <item quantity="other">%d days late</item>
+    </plurals>
+    <string name="home_forgot_period">Did you forget to log a period?</string>
+    <string name="home_log_period">Log a period</string>
+    <string name="home_log_today">Log today</string>
+    <string name="home_backed_up">Backed up %1$s</string>
+    <string name="home_not_backed_up">Not backed up yet</string>
+    <string name="flagged_question">A %1$d-day cycle starting %2$s. Did you forget to log a period?</string>
+    <string name="flagged_fix">Yes, I\'ll fix it</string>
+    <string name="flagged_real">No, it was real</string>
+
+    <!-- Daily log -->
+    <string name="log_back">Back</string>
+    <string name="log_prev_day">Previous day</string>
+    <string name="log_next_day">Next day</string>
+    <string name="log_day_number">Day %1$d</string>
+    <string name="log_flow">Flow</string>
+    <string name="log_flow_none">None</string>
+    <string name="log_flow_spotting">Spotting</string>
+    <string name="log_flow_light">Light</string>
+    <string name="log_flow_medium">Medium</string>
+    <string name="log_flow_heavy">Heavy</string>
+    <string name="log_note">Note</string>
+    <string name="log_note_hint">Anything worth remembering</string>
+    <string name="log_saved">Saved</string>
+    <string name="log_save_failed">Could not save</string>
+    <string name="log_categories_link">Show, hide or add categories</string>
+    <string name="log_future">This day has not come yet. You can log it once it does.</string>
 </resources>

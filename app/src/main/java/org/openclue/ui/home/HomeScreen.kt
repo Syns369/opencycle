@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package org.openclue.ui.home
+
+import android.text.format.DateUtils
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.time.LocalDate
+import org.openclue.R
+import org.openclue.core.model.Flow
+import org.openclue.core.predict.Cycle
+import org.openclue.core.predict.DateRange
+import org.openclue.core.predict.Prediction
+import org.openclue.ui.AppIcons
+import org.openclue.ui.AppViewModel
+import org.openclue.ui.formatDayMonth
+import org.openclue.ui.formatLong
+import org.openclue.ui.theme.BodyFont
+import org.openclue.ui.theme.Palette
+
+@Composable
+fun HomeScreen(vm: AppViewModel, onLog: (Long) -> Unit, onSettings: () -> Unit) {
+    val prediction by vm.prediction.collectAsState()
+    val entries by vm.entries.collectAsState()
+    val settings by vm.settings.collectAsState()
+    val stats by vm.stats.collectAsState()
+    val today by vm.today.collectAsState()
+    val forecast = prediction as? Prediction.Forecast
+
+    Column(
+        Modifier.fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        if (forecast == null) {
+            CycleRing(null, "", null, Color.Unspecified, stringResource(R.string.home_no_data))
+            Text(
+                stringResource(R.string.home_no_data),
+                color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 16.sp,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            val seg = ringSegments(forecast, entries.values)
+            val todayFlow = entries[today.toEpochDay()]?.flow ?: Flow.NONE
+            val inFertile = !today.isBefore(forecast.fertile.start) && !today.isAfter(forecast.fertile.end)
+            val status = when {
+                todayFlow >= Flow.LIGHT -> stringResource(R.string.home_status_period) to Palette.AccentText
+                inFertile -> stringResource(R.string.home_status_fertile) to Palette.FertileDark
+                else -> null
+            }
+            CycleRing(
+                seg, stringResource(R.string.home_day), status?.first, status?.second ?: Color.Unspecified,
+                stringResource(R.string.home_ring_description, seg.cycleDay, seg.length),
+            )
+            forecast.flagged.lastOrNull()?.let { cycle ->
+                FlaggedCard(
+                    cycle,
+                    onFix = {
+                        val len = stats.medianCycle ?: forecast.usedLength
+                        onLog(cycle.start.plusDays(len.toLong()).toEpochDay())
+                    },
+                    onReal = { vm.confirmCycle(cycle.start.toEpochDay()) },
+                )
+            }
+            ForecastCard(forecast, today) { onLog(today.toEpochDay()) }
+        }
+        Button(
+            onClick = { onLog(today.toEpochDay()) },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(28.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Palette.Accent, contentColor = Color.White),
+        ) {
+            Icon(AppIcons.Plus, null, Modifier.size(20.dp))
+            Box(Modifier.size(10.dp))
+            Text(stringResource(R.string.home_log_today), fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+        }
+        BackupLink(settings.lastBackupOk, onSettings)
+    }
+}
+
+@Composable
+private fun Card(color: Color = Palette.Card, content: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(color, RoundedCornerShape(18.dp)).padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) { content() }
+}
+
+@Composable
+private fun ForecastCard(f: Prediction.Forecast, today: LocalDate, onLogToday: () -> Unit) {
+    Card {
+        if (f.lateDays > 0) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    pluralStringResource(R.plurals.home_late_days, f.lateDays, f.lateDays),
+                    color = Palette.AccentText, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+                )
+                Text(stringResource(R.string.home_forgot_period), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 15.sp)
+                OutlinedButton(onClick = onLogToday, border = BorderStroke(1.dp, Palette.Accent)) {
+                    Text(stringResource(R.string.home_log_period), color = Palette.AccentText, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        RangeRow(
+            Palette.Accent,
+            stringResource(if (f.provisional) R.string.home_next_period_provisional else R.string.home_next_period),
+            f.next,
+        )
+        RangeRow(Palette.Fertile, stringResource(R.string.home_fertile), f.fertile)
+        Text(
+            stringResource(R.string.home_disclaimer),
+            color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 12.sp,
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+        )
+    }
+}
+
+@Composable
+private fun RangeRow(dot: Color, title: String, range: DateRange) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.padding(top = 6.dp).size(10.dp).background(dot, CircleShape))
+        Column {
+            Text(title, color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Text(
+                stringResource(R.string.home_range, formatDayMonth(range.start), formatDayMonth(range.end)),
+                color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 15.sp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FlaggedCard(cycle: Cycle, onFix: () -> Unit, onReal: () -> Unit) {
+    Card(Palette.AccentTint) {
+        Text(
+            stringResource(R.string.flagged_question, cycle.length ?: 0, formatLong(cycle.start)),
+            color = Palette.Ink, fontFamily = BodyFont, fontSize = 15.sp,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = onFix,
+                colors = ButtonDefaults.buttonColors(containerColor = Palette.Accent, contentColor = Color.White),
+            ) { Text(stringResource(R.string.flagged_fix), fontFamily = BodyFont, fontWeight = FontWeight.SemiBold) }
+            OutlinedButton(onClick = onReal, border = BorderStroke(1.dp, Palette.Accent)) {
+                Text(stringResource(R.string.flagged_real), color = Palette.AccentText, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackupLink(lastOk: Long?, onClick: () -> Unit) {
+    val text = if (lastOk == null) {
+        stringResource(R.string.home_not_backed_up)
+    } else {
+        val rel = DateUtils.getRelativeTimeSpanString(lastOk, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
+        stringResource(R.string.home_backed_up, rel.toString())
+    }
+    Box(
+        Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = Palette.AccentText, fontFamily = BodyFont, fontSize = 14.sp)
+    }
+}

@@ -49,4 +49,6 @@ object AppIcons {
         "M6 14h12v7H6z",
     )
     val Back = stroked("back", "M15 5l-7 7l7 7")
+    val Forward = stroked("forward", "M9 5l7 7l-7 7")
+    val Plus = stroked("plus", "M12 5v14", "M5 12h14")
 }

@@ -45,6 +45,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import org.openclue.R
+import org.openclue.ui.home.HomeScreen
+import org.openclue.ui.log.LogScreen
 import org.openclue.ui.onboarding.RestoreScreen
 import org.openclue.ui.onboarding.WelcomeScreen
 import org.openclue.ui.theme.BodyFont
@@ -116,14 +118,25 @@ fun OpenClueNav(vm: AppViewModel) {
                     },
                 )
             }
-            composable(Routes.HOME) { Placeholder(R.string.nav_today, true) }
+            composable(Routes.HOME) {
+                HomeScreen(vm, onLog = { nav.navigate(Routes.log(it)) }, onSettings = { nav.openTab(Routes.SETTINGS) })
+            }
             composable(Routes.CALENDAR) { Placeholder(R.string.nav_calendar, true) }
             composable(Routes.STATS) { Placeholder(R.string.nav_stats, true) }
             composable(Routes.SETTINGS) { Placeholder(R.string.nav_settings, true) }
             composable(Routes.LOG, arguments = listOf(navArgument("epochDay") { type = NavType.LongType })) {
-                Placeholder(R.string.log_title, false)
+                val day = it.arguments?.getLong("epochDay") ?: vm.today.value.toEpochDay()
+                LogScreen(vm, day, onBack = { nav.popBackStack() }, onSettings = { nav.openTab(Routes.SETTINGS) })
             }
         }
+    }
+}
+
+private fun NavHostController.openTab(route: String) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 
@@ -139,13 +152,7 @@ private fun BottomBar(nav: NavHostController, current: String?) {
                     Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .selectable(selected = selected, role = Role.Tab) {
-                            nav.navigate(tab.route) {
-                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        .selectable(selected = selected, role = Role.Tab) { nav.openTab(tab.route) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 ) {

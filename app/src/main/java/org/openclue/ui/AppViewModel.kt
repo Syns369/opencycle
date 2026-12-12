@@ -96,6 +96,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         viewModelScope.launch {
+            for (entry in saves) {
+                try {
+                    repo.save(entry)
+                    _saveFailed.value = false
+                    _saveTick.value++
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    _saveFailed.value = true
+                }
+            }
+        }
+        viewModelScope.launch {
             val initialized = withContext(Dispatchers.IO) { clue.vault.isInitialized }
             _start.value = if (initialized) ROUTE_HOME else ROUTE_WELCOME
         }
@@ -171,6 +184,32 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearRestoreError() {
         if (_restore.value is RestoreState.Failed) _restore.value = RestoreState.Idle
+    }
+
+    private val saves = kotlinx.coroutines.channels.Channel<DayEntry>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+    private val _saveTick = MutableStateFlow(0)
+
+    /** Increments after each successful entry save (drives the "Saved" confirmation). */
+    val saveTick: StateFlow<Int> = _saveTick
+    private val _saveFailed = MutableStateFlow(false)
+    val saveFailed: StateFlow<Boolean> = _saveFailed
+
+    /** Queues a save; entries are written in call order, and the write outlives the screen. */
+    fun saveEntry(entry: DayEntry) {
+        saves.trySend(entry)
+    }
+
+    /** "No, it was real": the cycle starting on [startEpochDay] counts in the statistics. */
+    fun confirmCycle(startEpochDay: Long) {
+        viewModelScope.launch {
+            try {
+                repo.updateSettings { it.copy(confirmedCycles = it.confirmedCycles + startEpochDay) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _saveFailed.value = true
+            }
+        }
     }
 
     private fun Set<Long>.toDates(): Set<LocalDate> = mapTo(HashSet()) { LocalDate.ofEpochDay(it) }
