@@ -61,7 +61,7 @@ OpenClue uses published, verifiable methods:
 - cycles where you probably forgot to log a period are detected, and the app asks you about them instead of silently counting them;
 - a margin of at least ± 2 days is always shown.
 
-Details and sources are in [docs/](docs/) (currently in French).
+Details and sources are in [docs/design.md](docs/design.md) and the [research report](reports/cycle-prediction-algorithms.md).
 
 ## Contributing
 

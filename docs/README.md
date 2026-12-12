@@ -1,20 +1,21 @@
-# suivi-cycle
+# OpenClue — project status
 
-**OpenClue** : appli Android native de suivi de cycle (d'abord pour un usage personnel, publiable pour d'autres). Données uniquement sur le téléphone, chiffrées ; sauvegardes chiffrées vers l'endroit choisi (modèle de Signal, sans serveur). Remplace Clue.
+**OpenClue**: a native Android menstrual cycle tracker (first for personal use, to be published for others). Data lives only on the phone, encrypted; encrypted backups go wherever the user chooses (Signal-like model, no server). Meant to replace Clue.
 
-## État (2026-12-12)
+The root [README](../README.md) is the public page for future users. This file is the project status for development.
 
-- Téléphone de l'utilisatrice test : Android (confirmé 2026-12-12).
-- **Conception Android validée** (2026-12-12) : [conception.md](conception.md). L'appli web hébergée est abandonnée. Rien n'est codé ni installé.
-- **Maquettes v2 Android** (2026-12-12), à valider : https://claude.ai/artifact/FmZUiBHqo8nT9Nj6tzXoZB (6 écrans : accueil, saisie, calendrier, statistiques, première ouverture avec 6 mots, réglages et sauvegardes ; données d'exemple). Polices Bricolage Grotesque + DM Sans : dans l'appli, embarquées dans l'APK (licence OFL).
-- Prochaines étapes : 1) validation des maquettes v2 (développeur + utilisatrice test) ; 2) plan d’implémentation, puis code.
-- Nom : **OpenClue**. Licence : **AGPL-3.0-or-later**. Dépôt : https://github.com/Syns369/openclue (privé, branche `main`).
-- À trancher : destination de la sauvegarde automatique de l'utilisatrice test (Syncthing → PC proposé), nom à vérifier (marque Clue) avant publication.
-- Recherche sur les algorithmes de prévision : [rapport](../reports/Algorithmes%20prévision%20cycle%20menstruel.md), reporté dans la conception (Prévisions, Statistiques, Alertes).
-- Pour l'import Clue : obtenir un vrai fichier d'export réel.
+## Status (2026-12-12)
 
-- README racine = page en anglais pour les futures utilisatrices (GitHub) ; ce fichier = état du projet pour le développement. Projet public en anglais, appli FR + EN (voir conception, « Langues »).
+- **Android design approved**: [design.md](design.md). The earlier hosted web-app plan was dropped. Nothing is coded or installed yet.
+- **Mockups v2 (Android)**, to be approved: https://claude.ai/artifact/FmZUiBHqo8nT9Nj6tzXoZB (6 screens: home, daily log, calendar, statistics, first launch with the 6-word phrase, settings and backups; sample data). Fonts Bricolage Grotesque + DM Sans: bundled in the APK (OFL license).
+- Test user's phone: Android (confirmed 2026-12-12).
+- Next steps: 1) approve mockups v2 (developer + test user); 2) implementation plan, then code.
+- Name: **OpenClue**. License: **AGPL-3.0-or-later**. Repository: https://github.com/Syns369/openclue (private, branch `main`).
+- Language: public project in English; app in English and French (see design, "Languages").
+- Open questions: destination of the test user's automatic backup (Syncthing → PC proposed); check the name (Clue trademark) before publishing.
+- Research on prediction algorithms: [report](../reports/cycle-prediction-algorithms.md), applied in the design (Predictions, Statistics, Alerts). Raw research notes in `research_notes/` are in French.
+- Clue import: get a real Clue export file before coding the importer.
 
-## Contexte utile
+## Development context
 
-- Pour développer : Android Studio (SDK + émulateur) sur le PC du développeur, téléphone en débogage USB pour tester.
+- Android Studio (SDK + emulator) on the developer's PC; a phone in USB debugging mode for testing.
