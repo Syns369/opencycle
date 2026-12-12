@@ -19,3 +19,7 @@ The root [README](../README.md) is the public page for future users. This file i
 ## Development context
 
 - Android Studio (SDK + emulator) on the developer's PC; a phone in USB debugging mode for testing.
+
+## Build versions (2026-12-12)
+
+Gradle 9.9.4, AGP 9.5.3 (built-in Kotlin), Kotlin 2.5.0, JDK 17, compileSdk 36. Compose BOM 2026.12.00, navigation-compose 2.10.2 and lifecycle 2.11.1 require compileSdk 37+ (not installable here), so the build pins Compose BOM 2026.02.01, navigation-compose 2.9.8, lifecycle 2.10.0. Other pins: activity-compose 1.13.0, work-runtime-ktx 2.12.0, kotlinx-serialization-json 1.13.0. Raise them together with compileSdk. Commands: `just --list` (`just gate` = test + build + no-INTERNET manifest check).

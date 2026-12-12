@@ -1,0 +1,28 @@
+# OpenClue tooling. Run `just --list`.
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
+
+export JAVA_HOME := "C:/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot"
+export ANDROID_HOME := "C:/Users/Syns/AppData/Local/Android/Sdk"
+
+adb := ANDROID_HOME + "/platform-tools/adb.exe"
+apk := "app/build/outputs/apk/debug/app-debug.apk"
+
+# Build the debug APK
+build:
+    ./gradlew.bat assembleDebug
+
+# Run JVM unit tests
+test:
+    ./gradlew.bat testDebugUnitTest
+
+# Install the debug APK on the connected phone
+install: build
+    & "{{adb}}" install -r {{apk}}
+
+# Tests + build + check the merged manifest has no INTERNET permission
+gate: test build check-manifest
+
+# Fail if the merged debug manifest requests INTERNET
+check-manifest:
+    ./gradlew.bat processDebugMainManifest
+    $m = Get-ChildItem app/build -Recurse -Filter AndroidManifest.xml | Where-Object { $_.FullName -match 'merged_manifests.debug' } | Select-Object -First 1; if (-not $m) { throw 'merged manifest not found' }; if (Select-String -Path $m.FullName -SimpleMatch 'android.permission.INTERNET' -Quiet) { throw 'INTERNET permission found in merged manifest' }; Write-Host "OK: no INTERNET in $($m.FullName)"

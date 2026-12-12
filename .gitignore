@@ -8,3 +8,6 @@ build/
 ClueData*/
 ClueDataDownload*
 *.openclue
+.kotlin/
+*.iml
+.idea/
