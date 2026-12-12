@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package org.openclue.ui.theme
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+
+object Palette {
+    val Background = Color(0xFFFBF7F3)
+    val Ink = Color(0xFF231B22)
+    val InkSoft = Color(0xFF4A3F47)
+    val InkMuted = Color(0xFF6B5E66)
+    val Accent = Color(0xFFB23A5B)
+    val AccentText = Color(0xFF9E2F4F)
+    val AccentDeep = Color(0xFF7A1F3B)
+    val AccentTint = Color(0xFFF8E4EA)
+    val Fertile = Color(0xFF6FA493)
+    val FertileDark = Color(0xFF4E6B5E)
+    val Card = Color.White
+    val Chip = Color(0xFFF6EFEA)
+    val Line = Color(0xFFEDE4DE)
+    val Outline = Color(0xFFDCCFC8)
+    val Error = Color(0xFF9E2F4F)
+}
+
+private val Scheme = lightColorScheme(
+    primary = Palette.Accent,
+    onPrimary = Color.White,
+    secondary = Palette.Fertile,
+    onSecondary = Palette.Ink,
+    background = Palette.Background,
+    onBackground = Palette.Ink,
+    surface = Palette.Card,
+    onSurface = Palette.Ink,
+    surfaceVariant = Palette.Chip,
+    onSurfaceVariant = Palette.InkMuted,
+    outline = Palette.Outline,
+    outlineVariant = Palette.Line,
+    error = Palette.Error,
+)
+
+@Composable
+fun OpenClueTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = Scheme, typography = AppTypography, content = content)
+}

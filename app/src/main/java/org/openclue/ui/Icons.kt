@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package org.openclue.ui
+
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.unit.dp
+
+private fun stroked(name: String, vararg paths: String): ImageVector {
+    val b = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
+    for (d in paths) {
+        b.addPath(
+            pathData = PathParser().parsePathString(d).toNodes(),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+    }
+    return b.build()
+}
+
+object AppIcons {
+    val Today = stroked("today", "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16", "M15 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0")
+    val Calendar = stroked(
+        "calendar",
+        "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
+        "M4 10h16", "M9 3v4", "M15 3v4",
+    )
+    val Stats = stroked("stats", "M5 20V11", "M12 20V5", "M19 20v-6")
+    val Settings = stroked(
+        "settings",
+        "M15 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0",
+        "M12 3v3", "M12 18v3", "M3 12h3", "M18 12h3",
+        "M5.6 5.6l2.1 2.1", "M16.3 16.3l2.1 2.1", "M5.6 18.4l2.1-2.1", "M16.3 7.7l2.1-2.1",
+    )
+    val Copy = stroked(
+        "copy",
+        "M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z",
+        "M5 15V5a1 1 0 0 1 1-1h10",
+    )
+    val Print = stroked(
+        "print",
+        "M6 9V3h12v6",
+        "M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2",
+        "M6 14h12v7H6z",
+    )
+    val Back = stroked("back", "M15 5l-7 7l7 7")
+}

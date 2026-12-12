@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package org.openclue.ui
+
+import android.app.Application
+import android.net.Uri
+import androidx.annotation.StringRes
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.openclue.OpenClueApp
+import org.openclue.R
+import org.openclue.backup.BadBackupException
+import org.openclue.backup.WrongPhraseException
+import org.openclue.core.model.DayEntry
+import org.openclue.core.predict.Prediction
+import org.openclue.core.predict.predict
+import org.openclue.core.stats.Alert
+import org.openclue.core.stats.CycleStats
+import org.openclue.core.stats.alerts
+import org.openclue.core.stats.cycleStats
+import org.openclue.data.Settings
+
+sealed interface WelcomeState {
+    data object Creating : WelcomeState
+    data class Ready(val words: List<String>) : WelcomeState
+    data object Failed : WelcomeState
+}
+
+sealed interface RestoreState {
+    data object Idle : RestoreState
+    data object Working : RestoreState
+    data class Failed(@StringRes val message: Int) : RestoreState
+    data object Done : RestoreState
+}
+
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    private val clue = app as OpenClueApp
+    private val repo = clue.repository
+
+    /** Null until known (the vault check is a blocking read, done off the main thread). */
+    private val _start = MutableStateFlow<String?>(null)
+    val startDestination: StateFlow<String?> = _start
+
+    val entries: StateFlow<Map<Long, DayEntry>> = repo.entries
+    val settings: StateFlow<Settings> = repo.settings
+
+    val prediction: StateFlow<Prediction> = combine(entries, settings) { e, s ->
+        predict(e.values, LocalDate.now(), s.confirmedCycles.toDates())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Prediction.NoData)
+
+    val stats: StateFlow<CycleStats> = combine(entries, settings) { e, s ->
+        cycleStats(e.values, LocalDate.now(), s.confirmedCycles.toDates())
+    }.flowOn(Dispatchers.Default).stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), cycleStats(emptyList(), LocalDate.now()),
+    )
+
+    val alerts: StateFlow<Set<Alert>> = combine(entries, settings) { e, s ->
+        alerts(e.values, LocalDate.now(), s.alertsDisabled, s.confirmedCycles.toDates())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+    private val _welcome = MutableStateFlow<WelcomeState>(WelcomeState.Creating)
+    val welcome: StateFlow<WelcomeState> = _welcome
+    private var creating = false
+
+    private val _restore = MutableStateFlow<RestoreState>(RestoreState.Idle)
+    val restoreState: StateFlow<RestoreState> = _restore
+
+    init {
+        viewModelScope.launch {
+            val initialized = withContext(Dispatchers.IO) { clue.vault.isInitialized }
+            _start.value = if (initialized) ROUTE_HOME else ROUTE_WELCOME
+        }
+    }
+
+    /** Creates the vault once; safe to call on every composition or double tap. */
+    fun ensureVault() {
+        if (creating || _welcome.value is WelcomeState.Ready) return
+        creating = true
+        _welcome.value = WelcomeState.Creating
+        viewModelScope.launch {
+            try {
+                _welcome.value = WelcomeState.Ready(repo.createVault())
+            } catch (e: Exception) {
+                _welcome.value = WelcomeState.Failed
+            } finally {
+                creating = false
+            }
+        }
+    }
+
+    /** The words must not outlive the welcome screen in memory. */
+    fun forgetWords() {
+        if (_welcome.value is WelcomeState.Ready) _welcome.value = WelcomeState.Creating
+    }
+
+    fun restore(uri: Uri?, phrase: String) {
+        if (_restore.value == RestoreState.Working) return
+        if (uri == null) {
+            _restore.value = RestoreState.Failed(R.string.restore_err_no_file)
+            return
+        }
+        _restore.value = RestoreState.Working
+        viewModelScope.launch {
+            _restore.value = try {
+                val input = withContext(Dispatchers.IO) { getApplication<Application>().contentResolver.openInputStream(uri) }
+                    ?: throw java.io.IOException("no stream")
+                input.use { repo.restore(it, phrase) }
+                RestoreState.Done
+            } catch (e: WrongPhraseException) {
+                RestoreState.Failed(R.string.restore_err_wrong_phrase)
+            } catch (e: BadBackupException) {
+                RestoreState.Failed(
+                    when (e.reason) {
+                        BadBackupException.Reason.NOT_OPENCLUE -> R.string.restore_err_not_openclue
+                        BadBackupException.Reason.NEWER_VERSION -> R.string.restore_err_newer
+                        BadBackupException.Reason.TRUNCATED -> R.string.restore_err_truncated
+                        BadBackupException.Reason.CORRUPT -> R.string.restore_err_corrupt
+                    },
+                )
+            } catch (e: Exception) {
+                RestoreState.Failed(R.string.restore_err_generic)
+            }
+        }
+    }
+
+    fun clearRestoreError() {
+        if (_restore.value is RestoreState.Failed) _restore.value = RestoreState.Idle
+    }
+
+    private fun Set<Long>.toDates(): Set<LocalDate> = mapTo(HashSet()) { LocalDate.ofEpochDay(it) }
+
+    companion object {
+        const val ROUTE_HOME = "home"
+        const val ROUTE_WELCOME = "welcome"
+    }
+}

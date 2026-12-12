@@ -2,4 +2,43 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources>
     <string name="app_name">OpenClue</string>
+
+    <string name="nav_today">Today</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_stats">Statistics</string>
+    <string name="nav_settings">Settings</string>
+    <string name="log_title">Log a day</string>
+
+    <string name="welcome_title">Your data stays yours</string>
+    <string name="welcome_intro">Everything stays on this phone, encrypted. OpenClue has no internet access.</string>
+    <string name="welcome_phrase_title">Your recovery phrase</string>
+    <string name="welcome_word_description">Word %1$d: %2$s</string>
+    <string name="welcome_print">Print</string>
+    <string name="welcome_copy">Copy</string>
+    <string name="welcome_copied">Copied</string>
+    <string name="welcome_note">Store it in a password manager or on paper. Only this phrase opens your backups, here or on another phone.</string>
+    <string name="welcome_continue">Continue</string>
+    <string name="welcome_restore">Restore a backup</string>
+    <string name="welcome_creating">Creating your encrypted storage…</string>
+    <string name="welcome_error">Could not create the encrypted storage.</string>
+    <string name="welcome_retry">Try again</string>
+    <string name="print_job_name">OpenClue recovery phrase</string>
+    <string name="print_title">OpenClue recovery phrase</string>
+    <string name="clip_label">OpenClue recovery phrase</string>
+
+    <string name="restore_title">Restore a backup</string>
+    <string name="restore_intro">Choose your .openclue backup file and type its recovery phrase. This replaces all data on this phone.</string>
+    <string name="restore_pick_file">Choose backup file</string>
+    <string name="restore_file_chosen">File: %1$s</string>
+    <string name="restore_phrase_label">Recovery phrase (6 words)</string>
+    <string name="restore_button">Restore</string>
+    <string name="restore_working">Restoring…</string>
+    <string name="restore_back">Back</string>
+    <string name="restore_err_no_file">Choose a backup file first.</string>
+    <string name="restore_err_wrong_phrase">Wrong recovery phrase</string>
+    <string name="restore_err_not_openclue">This file is not an OpenClue backup.</string>
+    <string name="restore_err_newer">This backup was made by a newer version of OpenClue. Update the app and try again.</string>
+    <string name="restore_err_truncated">This backup file is incomplete.</string>
+    <string name="restore_err_corrupt">This backup file is damaged.</string>
+    <string name="restore_err_generic">The backup could not be restored. Nothing was changed.</string>
 </resources>

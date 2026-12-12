@@ -27,3 +27,16 @@ Both lists have 7,776 unique words, one per line, lowercase, no accents, no spac
   `dattier`, `ottoman`, `biographe`, `caban`, `houlette`: the next most frequent singular
   nouns/adjectives of Lexique 3.83 under the same filters (4 to 9 letters, `a-z` only) that are
   not vulgar; then sorted.
+
+## Fonts (`app/src/main/res/font/`)
+
+Both are variable fonts from the Google Fonts repository (https://github.com/google/fonts, `ofl/`),
+used unmodified under the SIL Open Font License 1.1 (https://openfontlicense.org).
+
+### `bricolage_grotesque.ttf`: Bricolage Grotesque
+- Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+- Source: `ofl/bricolagegrotesque/BricolageGrotesque[opsz,wdth,wght].ttf`
+
+### `dm_sans.ttf`: DM Sans
+- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+- Source: `ofl/dmsans/DMSans[opsz,wght].ttf`
