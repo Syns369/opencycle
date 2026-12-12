@@ -14,6 +14,7 @@ class PredictorTest {
         val f = forecast(predict(e, d("2026-12-12")))
         assertEquals(17, f.cycleDay)
         assertEquals(DateRange(d("2026-12-23"), d("2026-12-27")), f.next)
+        assertEquals(DateRange(d("2026-12-10"), d("2026-12-14")), f.ovulation)
         assertEquals(DateRange(d("2026-12-05"), d("2026-12-15")), f.fertile)
         assertFalse(f.provisional)
     }
@@ -47,16 +48,30 @@ class PredictorTest {
     }
 
     @Test fun missedPeriodIsFlaggedAndNotUsed() {
-        val starts = startsFrom("2026-01-01", 28, 29, 28, 57, 28)
+        val starts = startsFrom("2026-01-01", 28, 30, 57, 28)
         val today = starts.last().plusDays(5)
         val f = forecast(predict(entriesFor(starts), today))
-        assertEquals(listOf(starts[3]), f.flagged.map { it.start })
-        // used = 28, 29, 28, 28 -> median 28, n = 4 -> round((112 + 58) / 6) = 28
+        assertEquals(listOf(starts[2]), f.flagged.map { it.start })
+        // used = 28, 30, 28 -> median 28, n = 3 -> round(142 / 5) = 28
         assertEquals(28, f.usedLength)
-        val c = forecast(predict(entriesFor(starts), today, setOf(starts[3])))
+        val c = forecast(predict(entriesFor(starts), today, setOf(starts[2])))
         assertTrue(c.flagged.isEmpty())
-        // used = 28, 29, 28, 57, 28 -> median 28, n = 5 -> round((140 + 58) / 7) = 28
-        assertEquals(28, c.usedLength)
+        // used = 28, 30, 57, 28 -> median 29, n = 4 -> round(174 / 6) = 29
+        assertEquals(29, c.usedLength)
+    }
+
+    @Test fun lateReEstimatesFromLongerCycles() {
+        val starts = startsFrom("2026-01-01", 25, 25, 25, 35, 35)
+        val last = starts.last()
+        val e = entriesFor(starts)
+        // used median 25, n = 5 -> usedLength 26, margin 2 -> next.end = last + 28
+        val onTime = forecast(predict(e, last.plusDays(10)))
+        assertEquals(last.plusDays(26), onTime.nextCenter)
+        val f = forecast(predict(e, last.plusDays(30)))
+        assertEquals(4, f.lateDays) // from the original center (+26)
+        assertEquals(last.plusDays(35), f.nextCenter) // median of used lengths > 30
+        assertEquals(DateRange(last.plusDays(33), last.plusDays(37)), f.next)
+        assertEquals(DateRange(last.plusDays(20), last.plusDays(24)), f.ovulation)
     }
 
     @Test fun lateState() {
