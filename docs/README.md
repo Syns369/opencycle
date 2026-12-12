@@ -13,6 +13,8 @@
 - Recherche sur les algorithmes de prévision : [rapport](../reports/Algorithmes%20prévision%20cycle%20menstruel.md), reporté dans la conception (Prévisions, Statistiques, Alertes).
 - Pour l'import Clue : obtenir un vrai fichier d'export réel.
 
+- README racine = page pour les futures utilisatrices (GitHub) ; ce fichier = état du projet pour le développement.
+
 ## Contexte utile
 
 - Pour développer : Android Studio (SDK + émulateur) sur le PC du développeur, téléphone en débogage USB pour tester.
