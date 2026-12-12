@@ -1,70 +1,72 @@
 # OpenClue
 
-**Suivi de cycle menstruel pour Android, où tes données restent à toi.**
+**A menstrual cycle tracker for Android where your data stays yours.**
 
-OpenClue sert à noter tes règles et ce que tu ressens au jour le jour. Il prévoit tes prochaines règles et te montre tes tendances. Tout reste sur ton téléphone, chiffré. L'appli n'a même pas accès à Internet.
+OpenClue lets you log your period and how you feel each day. It predicts your next period and shows you your patterns. Everything stays on your phone, encrypted. The app doesn't even have internet access.
 
-> **État : en développement.** Il n'y a pas encore d'APK à télécharger. Cette page décrit ce que fera la première version.
+> **Status: in development.** There is no APK to download yet. This page describes what the first version will do.
 
-## Pourquoi OpenClue
+*Available in English and French.*
 
-Beaucoup d'applis de règles envoient tes données sur leurs serveurs. Plusieurs études ont montré que la majorité de ces applis les partagent avec des tiers : publicitaires, courtiers en données, parfois d'autres encore. Ce sont pourtant des données de santé parmi les plus intimes.
+## Why OpenClue
 
-OpenClue fait l'inverse :
+Many period apps send your data to their servers. Several studies have found that most of them share it with third parties: advertisers, data brokers, sometimes others. Yet this is some of the most intimate health data there is.
 
-- **Aucun accès à Internet.** L'appli ne demande pas la permission Internet. Tu peux le vérifier sur sa fiche Play Store ou F-Droid.
-- **Aucun compte, aucun serveur, aucun traceur.** Pas de publicité, pas de statistiques d'usage, pas de services Google.
-- **Données chiffrées sur ton téléphone.** Elles ne sont pas non plus copiées par la sauvegarde automatique de Google.
-- **Libre et ouvert** (licence AGPL-3.0). Tout le monde peut lire le code et vérifier ce qu'il fait.
+OpenClue does the opposite:
 
-## Ce que tu peux faire
+- **No internet access.** The app does not request the Internet permission. You can check this on its Play Store or F-Droid listing.
+- **No account, no server, no trackers.** No ads, no usage analytics, no Google services.
+- **Encrypted data on your phone.** It is not copied by Google's automatic backup either.
+- **Free and open source** (AGPL-3.0). Anyone can read the code and check what it does.
 
-- **Noter ta journée en quelques touches** : flux (aucun, spotting, léger, moyen, abondant), douleurs, humeur, énergie, sommeil, peau, libido, pertes, note libre. Tu peux masquer des catégories ou ajouter les tiennes. Tout est enregistré tout de suite, sans bouton « Envoyer ».
-- **Voir où tu en es** : un cercle du cycle avec « Jour N », tes prochaines règles prévues sous forme de plage (« entre le 23 et le 27 »), ta fenêtre fertile estimée.
-- **Calendrier** : règles passées et prévues, fenêtre fertile. Touche un jour pour le compléter, même dans le passé.
-- **Statistiques** : durée habituelle de ton cycle et de tes règles, régularité, symptômes qui reviennent selon la phase du cycle.
-- **Alertes discrètes** : si tes cycles deviennent très irréguliers, ou si tes règles durent souvent très longtemps, l'appli te le signale et te conseille d'en parler à un·e professionnel·le de santé. Elle ne pose jamais de diagnostic.
-- **Importer ton historique Clue** et **exporter tes données** en JSON ou CSV, quand tu veux.
+## What you can do
 
-## Sauvegarde et changement de téléphone
+- **Log your day in a few taps**: flow (none, spotting, light, medium, heavy), pain, mood, energy, sleep, skin, libido, discharge, free note. Hide categories or add your own. Everything is saved right away, with no "Send" button.
+- **See where you are**: a cycle ring with "Day N", your next period predicted as a range ("between the 23rd and the 27th"), and your estimated fertile window.
+- **Calendar**: past and predicted periods, fertile window. Tap any day to fill it in, past days included.
+- **Statistics**: your usual cycle and period length, regularity, symptoms that come back at the same point in your cycle.
+- **Gentle alerts**: if your cycles become very irregular, or your periods often last very long, the app lets you know and suggests talking to a health professional. It never makes a diagnosis.
+- **Import your Clue history** and **export your data** as JSON or CSV, whenever you want.
 
-Comme rien ne part sur un serveur, c'est toi qui choisis où vont tes sauvegardes.
+## Backups and switching phones
 
-1. **Au premier lancement**, l'appli te donne une **phrase de récupération de 6 mots**. Imprime-la ou range-la dans un gestionnaire de mots de passe. C'est la seule clé de tes sauvegardes : sans elle, personne ne peut les ouvrir, toi non plus.
-2. **Choisis un dossier de sauvegarde** : ton téléphone, une clé USB, Nextcloud, Google Drive, ou un dossier Syncthing qui se copie sur ton ordinateur sans passer par aucun serveur. Le fichier est chiffré, donc il ne révèle rien, même stocké dans un cloud.
-3. **Active la sauvegarde automatique** (une fois par jour) ou utilise « Sauvegarder maintenant ». L'appli te prévient si la dernière sauvegarde date de plus de 7 jours.
-4. **Sur un nouveau téléphone** : installe OpenClue, choisis « Restaurer une sauvegarde », sélectionne le fichier `.openclue` et tape tes 6 mots. Tout ton historique revient.
+Since nothing goes to a server, you choose where your backups go.
+
+1. **On first launch**, the app gives you a **6-word recovery phrase**. Print it or store it in a password manager. It is the only key to your backups: without it, nobody can open them, including you.
+2. **Choose a backup folder**: your phone, a USB drive, Nextcloud, Google Drive, or a Syncthing folder that copies itself to your computer without going through any server. The file is encrypted, so it reveals nothing, even when stored in the cloud.
+3. **Turn on automatic backup** (once a day) or tap "Back up now". The app warns you if your last backup is more than 7 days old.
+4. **On a new phone**: install OpenClue, choose "Restore a backup", pick the `.openclue` file and type your 6 words. Your whole history comes back.
 
 ## Installation
 
-Quand la première version sortira, elle sera disponible :
+When the first version is released, it will be available:
 
-- sur le **Google Play Store** ;
-- en **APK** dans les [versions GitHub](../../releases) ;
-- sur **F-Droid**.
+- on the **Google Play Store**;
+- as an **APK** in the [GitHub releases](../../releases);
+- on **F-Droid**.
 
-Il faudra Android 8.0 ou plus récent.
+Requires Android 8.0 or later.
 
-## À savoir
+## Good to know
 
-- **OpenClue n'est pas un contraceptif.** Les prévisions et la fenêtre fertile sont des estimations calculées à partir de tes cycles passés. Elles peuvent se tromper de plusieurs jours.
-- **OpenClue n'est pas un dispositif médical.** Des règles très douloureuses, très abondantes, ou une humeur qui s'effondre chaque mois ne sont pas « juste les hormones » : parles-en à un·e médecin, gynécologue ou sage-femme.
-- **Perdre ta phrase de récupération = perdre l'accès à tes sauvegardes.** Personne ne peut la retrouver à ta place, puisque personne d'autre ne l'a.
+- **OpenClue is not a contraceptive.** Predictions and the fertile window are estimates based on your past cycles. They can be off by several days.
+- **OpenClue is not a medical device.** Very painful or very heavy periods, or a mood that collapses every month, are not "just hormones": talk to a doctor, gynecologist or midwife.
+- **Losing your recovery phrase means losing access to your backups.** Nobody can recover it for you, because nobody else has it.
 
-## Comment sont faites les prévisions
+## How predictions work
 
-OpenClue utilise des méthodes publiées et vérifiables :
+OpenClue uses published, verifiable methods:
 
-- la durée prévue du cycle est la médiane de tes 6 derniers cycles ;
-- les cycles où tu as probablement oublié de noter des règles sont repérés, et l'appli te pose la question au lieu de les compter en silence ;
-- une marge d'au moins ± 2 jours est toujours affichée.
+- the predicted cycle length is the median of your last 6 cycles;
+- cycles where you probably forgot to log a period are detected, and the app asks you about them instead of silently counting them;
+- a margin of at least ± 2 days is always shown.
 
-Le détail et les sources sont dans [docs/conception.md](docs/conception.md) et dans le [rapport de recherche](reports/).
+Details and sources are in [docs/](docs/) (currently in French).
 
-## Contribuer
+## Contributing
 
-Le projet est en phase de conception. Le fonctionnement prévu et les décisions sont dans [docs/](docs/). Les questions et suggestions sont bienvenues dans les *issues*.
+The project is in the design phase. The planned behaviour and decisions are in [docs/](docs/). Questions and suggestions are welcome in the issues.
 
-## Licence
+## License
 
-[AGPL-3.0-or-later](https://www.gnu.org/licenses/agpl-3.0.html). Tu peux utiliser, modifier et redistribuer OpenClue. Toute version modifiée doit rester libre, avec son code source publié, y compris quand elle est proposée en ligne.
+[AGPL-3.0-or-later](https://www.gnu.org/licenses/agpl-3.0.html). You can use, modify and redistribute OpenClue. Any modified version must stay free, with its source code published, including when it is offered as an online service.

@@ -60,6 +60,11 @@ L'utilisatrice de départ suit ses règles avec Clue. Ses données de santé par
 - **Changer de phrase** : nouvelle enveloppe du secret maître ; les anciennes sauvegardes restent ouvrables avec l'ancienne phrase (à signaler à l'écran).
 - **Phrase compromise** : nouveau secret maître, tout est rechiffré, anciennes sauvegardes à supprimer.
 
+### Langues
+- **Projet public en anglais** (décidé 2026-12-12) : README, code, commentaires, messages de commit, issues, fiche Play Store principale. Les échanges avec Claude restent en français.
+- **Appli en anglais et en français** dès la v1 : une seule appli, textes traduits avec les ressources Android (`values/strings.xml` en anglais, `values-fr/strings.xml` en français), langue suivant celle du téléphone. Sur le Play Store : une seule fiche, traduite en deux langues (pas deux applis).
+- `docs/` (conception, état) reste en français pour l'instant ; à traduire avant la publication.
+
 ### Saisie
 - Enregistrement automatique en local à chaque touche ; « Enregistré » s'affiche. Pas de bouton « Envoyer ».
 
