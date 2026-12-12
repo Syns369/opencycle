@@ -83,4 +83,21 @@ class AlertsTest {
         val e = entriesFromStarts("2026-11-01")
         assertEquals(emptySet<Alert>(), alerts(e, today, true))
     }
+
+    @Test fun confirmedLongCycleRaisesIrregular() {
+        val e = entriesFor(startsFrom("2026-07-01", 28, 28, 28, 45))
+        assertEquals(emptySet<Alert>(), alerts(e, today, false))
+        assertEquals(setOf(Alert.IRREGULAR), alerts(e, today, false, setOf(d("2026-09-23"))))
+    }
+
+    @Test fun threeStartsIsNotFewPeriods() {
+        val e = entriesFromStarts("2026-09-01", "2026-09-30", "2026-10-29")
+        assertEquals(emptySet<Alert>(), alerts(e, today, false))
+    }
+
+    @Test fun twoNineDayPeriodsAreNotProlonged() {
+        val e = entriesFor(regular).filter { it.date != regular[1].toEpochDay() && it.date != regular[2].toEpochDay() } +
+            flowDays(regular[1], 9) + flowDays(regular[2], 9)
+        assertEquals(emptySet<Alert>(), alerts(e, today, false))
+    }
 }

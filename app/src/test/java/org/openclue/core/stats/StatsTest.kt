@@ -76,15 +76,6 @@ class StatsTest {
 
     // ---- symptomsByPhase ----
 
-    private fun withCramps(starts: List<String>, offsets: List<Int>): List<DayEntry> =
-        starts.flatMap { s ->
-            val day = d(s)
-            listOf(DayEntry(day.toEpochDay(), Flow.MEDIUM)) +
-                offsets.filter { it > 0 }.map {
-                    DayEntry(day.plusDays(it.toLong()).toEpochDay(), tags = mapOf("symptoms" to listOf("cramps")))
-                }
-        }
-
     @Test fun symptomsNeed3Cycles() {
         val e = entriesFor(startsFrom("2026-09-01", 28, 28)).map {
             it.copy(tags = mapOf("symptoms" to listOf("cramps")))
@@ -119,5 +110,17 @@ class StatsTest {
         val r = symptomsByPhase(e, today)
         val hit = r.single { it.value == "irritable" && it.fromNext && it.dayOffset == 1 }
         assertEquals(1.0, hit.frequency, 1e-9)
+    }
+
+    @Test fun twoDayGapEndsThePeriod() {
+        val e = entriesFromStarts("2026-10-01") +
+            listOf("2026-10-02", "2026-10-05").map { DayEntry(d(it).toEpochDay(), Flow.LIGHT) }
+        assertEquals(2, cycleStats(e, today).medianPeriod)
+    }
+
+    @Test fun confirmedLongCycleCountsInStats() {
+        val e = entriesFor(startsFrom("2026-07-01", 28, 28, 28, 45))
+        assertEquals(28, cycleStats(e, today).maxCycle)
+        assertEquals(45, cycleStats(e, today, setOf(d("2026-09-23"))).maxCycle)
     }
 }

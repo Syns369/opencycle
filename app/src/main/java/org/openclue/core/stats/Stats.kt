@@ -43,9 +43,11 @@ internal data class Period(val start: LocalDate, val length: Int)
 internal fun periods(entries: Collection<DayEntry>): List<Period> {
     val flowDays = entries.filter { (it.flow ?: Flow.NONE) >= Flow.SPOTTING }
         .map { LocalDate.ofEpochDay(it.date) }.distinct().sorted()
-    return cycleStarts(entries).map { start ->
+    val starts = cycleStarts(entries)
+    return starts.mapIndexed { i, start ->
+        val next = starts.getOrNull(i + 1)
         var end = start
-        for (day in flowDays.filter { it > start }) {
+        for (day in flowDays.filter { it > start && (next == null || it < next) }) {
             if (ChronoUnit.DAYS.between(end, day) <= 2) end = day else break
         }
         Period(start, ChronoUnit.DAYS.between(start, end).toInt() + 1)
@@ -53,8 +55,8 @@ internal fun periods(entries: Collection<DayEntry>): List<Period> {
 }
 
 /** Complete cycles usable for statistics (status OK or CONFIRMED). */
-internal fun statCycles(entries: Collection<DayEntry>): List<Cycle> =
-    cycles(cycleStarts(entries), emptySet()).filter {
+internal fun statCycles(entries: Collection<DayEntry>, confirmed: Set<LocalDate> = emptySet()): List<Cycle> =
+    cycles(cycleStarts(entries), confirmed).filter {
         it.length != null && (it.status == CycleStatus.OK || it.status == CycleStatus.CONFIRMED)
     }
 
@@ -66,8 +68,12 @@ internal fun spread(cycles: List<Cycle>, from: LocalDate, to: LocalDate): Int? {
 private fun roundedMedian(values: List<Int>): Int? =
     if (values.isEmpty()) null else median(values.map { it.toDouble() }).roundToInt()
 
-fun cycleStats(entries: Collection<DayEntry>, today: LocalDate): CycleStats {
-    val complete = statCycles(entries)
+fun cycleStats(
+    entries: Collection<DayEntry>,
+    today: LocalDate,
+    confirmed: Set<LocalDate> = emptySet(),
+): CycleStats {
+    val complete = statCycles(entries, confirmed)
     val lengths = complete.mapNotNull { it.length }
     val clds = lengths.zipWithNext { a, b -> abs(b - a) }
     val medianCld = roundedMedian(clds)
@@ -89,8 +95,13 @@ fun cycleStats(entries: Collection<DayEntry>, today: LocalDate): CycleStats {
  * Symptom frequency by cycle phase, over complete cycles (known length).
  * Empty below 3 complete cycles. frequency = days with the symptom / days with any log at that offset.
  */
-fun symptomsByPhase(entries: Collection<DayEntry>, today: LocalDate): List<PhaseSymptom> {
-    val complete = cycles(cycleStarts(entries), emptySet()).filter { it.length != null }
+@Suppress("UNUSED_PARAMETER") // `today` kept for the public contract
+fun symptomsByPhase(
+    entries: Collection<DayEntry>,
+    today: LocalDate,
+    confirmed: Set<LocalDate> = emptySet(),
+): List<PhaseSymptom> {
+    val complete = cycles(cycleStarts(entries), confirmed).filter { it.length != null }
     if (complete.size < 3) return emptyList()
     val byDay = entries.associateBy { it.date }
     // key: (fromNext, offset) -> logged day count / symptom counts
