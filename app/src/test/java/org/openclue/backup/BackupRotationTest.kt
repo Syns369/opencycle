@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package org.openclue.backup
+
+import java.time.LocalDateTime
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class BackupRotationTest {
+    private fun name(d: Int) = "openclue-2026-12-%02d-0312.openclue".format(d)
+
+    @Test fun fileName() {
+        assertEquals("openclue-2026-12-12-0312.openclue", backupFileName(LocalDateTime.of(2026, 12, 12, 3, 12, 45)))
+    }
+
+    @Test fun rotationKeepsTen() {
+        val all = (1..13).map { name(it) }.shuffled()
+        assertEquals((1..3).map { name(it) }, filesToDelete(all))
+        assertEquals(emptyList<String>(), filesToDelete(all.take(10)))
+    }
+
+    @Test fun rotationIgnoresOtherFiles() {
+        val junk = listOf("notes.txt", "openclue-2026-12-01-0312.openclue.bak", "openclue-26-12-01-0312.openclue", "photo.jpg")
+        val all = junk + (1..12).map { name(it) }
+        assertEquals(listOf(name(1), name(2)), filesToDelete(all))
+    }
+}
