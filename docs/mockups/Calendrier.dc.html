@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OpenClue – Calendrier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9E2F4F}a:hover{color:#7A1F3B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FBF7F3; font-family: 'DM Sans', sans-serif; color: #231B22; display: flex; flex-direction: column">
+  <main style="flex: 1; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 16px">
+    <header style="display: flex; align-items: center; justify-content: space-between">
+      <button aria-label="Mois précédent" style="width: 44px; height: 44px; border: none; background: none; color: #231B22; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 22px">Décembre 2026</h1>
+      <button aria-label="Mois suivant" style="width: 44px; height: 44px; border: none; background: none; color: #231B22; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </header>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 12px; color: #6B5E66; text-align: center">
+      <div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div><div>D</div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 6px">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+        <div style="height: 44px; display: flex; align-items: center; justify-content: center; background: {{d.band}}">
+          <button aria-label="{{d.label}}" style="{{d.style}}">{{d.n}}<span style="{{d.dot}}"></span></button>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: 12px; color: #4A3F47">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 7px; background: #B23A5B"></span>Règles</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px dashed #B23A5B"></span>Règles prévues</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #DCEBE4"></span>Fenêtre fertile estimée</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 5px; height: 5px; border-radius: 3px; background: #6B5E66"></span>Jour noté</span>
+    </div>
+    <section style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Samedi 12 décembre</h2>
+        <span style="font-size: 13px; color: #6B5E66">Jour 17</span>
+      </div>
+      <div style="font-size: 14px; color: #4A3F47; line-height: 1.5">Douleurs : crampes, dos · Humeur : calme · Énergie : basse</div>
+      <a href="Saisie.dc.html" style="align-self: flex-start; font-size: 14px; font-weight: 600; padding: 8px 0">Modifier ce jour</a>
+    </section>
+  </main>
+  <nav aria-label="Navigation principale" style="height: 72px; border-top: 1px solid #EDE4DE; background: #FFFFFF; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #6B5E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Aujourd'hui</a>
+    <a href="Calendrier.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600; text-decoration: none; color: #9E2F4F">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendrier</a>
+    <a href="Stats.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #6B5E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistiques</a>
+    <a href="Reglages.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #6B5E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const days = [];
+    const base = 'position: relative; width: 40px; height: 40px; border-radius: 20px; font: 500 14px DM Sans, sans-serif; color: #231B22; background: transparent; border: none; display: flex; align-items: center; justify-content: center;';
+    // 30 nov (lundi) : dernier jour de règles du mois précédent
+    days.push({ n: 30, label: '30 novembre, règles', band: 'transparent', style: base + 'background: #B23A5B; color: #FFFFFF; opacity: 0.45;', dot: 'display: none' });
+    for (let n = 1; n <= 31; n++) {
+      const fertile = n >= 5 && n <= 15;
+      const predicted = n >= 23 && n <= 27;
+      const today = n === 12;
+      const logged = n <= 12 && n % 3 !== 1;
+      let style = base;
+      if (predicted) style += 'border: 2px dashed #B23A5B; color: #7A1F3B;';
+      if (today) style += 'border: 2px solid #231B22; font-weight: 700;';
+      if (n > 12 && !predicted) style += 'color: #6B5E66;';
+      const band = fertile ? '#DCEBE4' : 'transparent';
+      const dot = logged ? 'position: absolute; bottom: ' + (today ? 5 : 4) + 'px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 2px; background: #6B5E66' : 'display: none';
+      let label = n + ' décembre';
+      if (today) label += ", aujourd'hui";
+      if (fertile) label += ', fenêtre fertile estimée';
+      if (predicted) label += ', règles prévues';
+      days.push({ n, label, band, style, dot });
+    }
+    days.push({ n: 1, label: '1er janvier', band: 'transparent', style: base + 'color: #B9A9A2;', dot: 'display: none' });
+    days.push({ n: 2, label: '2 janvier', band: 'transparent', style: base + 'color: #B9A9A2;', dot: 'display: none' });
+    days.push({ n: 3, label: '3 janvier', band: 'transparent', style: base + 'color: #B9A9A2;', dot: 'display: none' });
+    return { days };
+  }
+}
+</script>
+</body>
+</html>

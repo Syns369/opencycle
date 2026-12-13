@@ -1,0 +1,87 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Bienvenue.dc.html": {
+      "h": 844,
+      "title": "Première ouverture",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Calendrier.dc.html": {
+      "h": 844,
+      "title": "Calendrier",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "title": "Accueil",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Reglages.dc.html": {
+      "h": 1200,
+      "title": "Réglages et sauvegardes",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Saisie.dc.html": {
+      "h": 1340,
+      "title": "Saisie du jour",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Stats.dc.html": {
+      "h": 1220,
+      "title": "Statistiques",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-12T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "titre",
+    "exemple"
+  ],
+  "notes": {
+    "exemple": {
+      "fill": "orange",
+      "text": "Données d'exemple : cycle commencé le 26 nov., médiane 29 j, aujourd'hui samedi 12 déc. (jour 17). Les chiffres ne sont pas réels.",
+      "w": 300,
+      "x": 2820,
+      "y": 0
+    },
+    "titre": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "OpenClue — maquettes v2 (Android)",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Saisie.dc.html",
+    "Calendrier.dc.html",
+    "Stats.dc.html",
+    "Bienvenue.dc.html",
+    "Reglages.dc.html"
+  ],
+  "pages": [],
+  "title": "OpenClue maquettes"
+}
