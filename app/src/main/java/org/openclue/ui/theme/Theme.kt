@@ -22,6 +22,11 @@ object Palette {
     val Line = Color(0xFFEDE4DE)
     val Outline = Color(0xFFDCCFC8)
     val Error = Color(0xFF9E2F4F)
+    /** Daily log: "Saved" pill, empty flow dot, text on the selected (Ink) chip. */
+    val SavedBg = Color(0xFFE6F0EB)
+    val SavedText = Color(0xFF4E6B5E)
+    val DotEmpty = Color(0xFFB9A9A2)
+    val OnInk = Color.White
 }
 
 private val Scheme = lightColorScheme(

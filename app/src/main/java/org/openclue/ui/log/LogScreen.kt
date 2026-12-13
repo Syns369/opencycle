@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.ui.log
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
@@ -22,8 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,9 +40,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,6 +64,7 @@ import org.openclue.ui.NoPersonalizedLearning
 import org.openclue.ui.formatShortNumeric
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
+import org.openclue.ui.theme.TitleFont
 
 private const val NOTE_DEBOUNCE_MS = 500L
 
@@ -122,10 +126,17 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onDismissed: () -> Unit, onCateg
                 onPrev = { day -= 1 },
                 onNext = { day += 1 },
             )
-            Box(Modifier.fillMaxWidth().heightIn(min = 24.dp).padding(horizontal = 20.dp)) {
+            Box(Modifier.fillMaxWidth().height(30.dp), contentAlignment = Alignment.Center) {
                 when {
                     failed -> Text(stringResource(R.string.log_save_failed), color = Palette.Error, fontFamily = BodyFont, fontSize = 13.sp)
-                    showSaved -> Text(stringResource(R.string.log_saved), color = Palette.FertileDark, fontFamily = BodyFont, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    showSaved -> Row(
+                        Modifier.background(Palette.SavedBg, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(AppIcons.Check, null, Modifier.size(14.dp), tint = Palette.SavedText)
+                        Text(stringResource(R.string.log_saved), color = Palette.SavedText, fontFamily = BodyFont, fontSize = 13.sp)
+                    }
                 }
             }
             if (isFuture) {
@@ -156,7 +167,7 @@ private fun DayHeader(title: String, subtitle: String, canNext: Boolean, onBack:
         // only holds day navigation: previous day | date | next day, with the date centred.
         IconTap(AppIcons.Back, stringResource(R.string.log_prev_day), true, onPrev)
         Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
+            Text(title, color = Palette.Ink, fontFamily = TitleFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1)
             // Fixed-height line: the row never changes height whether or not a label applies.
             Text(subtitle, Modifier.height(18.dp), color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 13.sp, maxLines = 1)
         }
@@ -200,50 +211,68 @@ private fun LogForm(vm: AppViewModel, day: Long, onCategories: () -> Unit) {
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Section(stringResource(R.string.log_flow)) {
-            FlowButtons(stored.flow) { vm.edit(day, LogEdit.SetFlow(it)) }
-        }
-        for (c in defaultCategories.filter { it.id !in settings.hiddenCategories }) {
-            Section(categoryLabel(c.id)) {
-                TagChips(c.options + settings.customOptions[c.id].orEmpty(), { optionLabel(c.id, it) }, stored.tags[c.id].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(c.id, it)) }
+        Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            Card(spacing = 12.dp) {
+                Section(stringResource(R.string.log_flow), spacing = 12.dp) {
+                    FlowButtons(stored.flow) { vm.edit(day, LogEdit.SetFlow(it)) }
+                }
+            }
+            Card(spacing = 18.dp) {
+                for (c in defaultCategories.filter { it.id !in settings.hiddenCategories }) {
+                    Section(categoryLabel(c.id)) {
+                        TagChips(c.options + settings.customOptions[c.id].orEmpty(), { optionLabel(c.id, it) }, stored.tags[c.id].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(c.id, it)) }
+                    }
+                }
+                // Custom categories: the stored label is the category id; ids and options show through displayName.
+                for ((label, options) in settings.customCategories) {
+                    Section(displayName(label)) {
+                        TagChips(options, { displayName(it) }, stored.tags[label].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(label, it)) }
+                    }
+                }
+            }
+            Card(spacing = 10.dp) {
+                Section(stringResource(R.string.log_note)) {
+                    NoPersonalizedLearning {
+                        val noteShape = RoundedCornerShape(12.dp)
+                        BasicTextField(
+                            value = note,
+                            onValueChange = { note = it; dirty = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            minLines = 3,
+                            textStyle = TextStyle(color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.Normal, fontSize = 15.sp),
+                            cursorBrush = SolidColor(Palette.Accent),
+                            decorationBox = { inner ->
+                                Box(Modifier.fillMaxWidth().background(Palette.Background, noteShape).border(1.dp, Palette.Outline, noteShape).padding(12.dp)) {
+                                    if (note.isEmpty()) Text(stringResource(R.string.log_note_hint), color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 15.sp)
+                                    inner()
+                                }
+                            },
+                        )
+                    }
+                }
             }
         }
-        // Custom categories: the stored label is the category id; ids and options show through displayName.
-        for ((label, options) in settings.customCategories) {
-            Section(displayName(label)) {
-                TagChips(options, { displayName(it) }, stored.tags[label].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(label, it)) }
-            }
-        }
-        Section(stringResource(R.string.log_note)) {
-            NoPersonalizedLearning {
-            OutlinedTextField(
-                value = note,
-                onValueChange = { note = it; dirty = true },
-                modifier = Modifier.fillMaxWidth(),
-                minLines = 3,
-                placeholder = { Text(stringResource(R.string.log_note_hint), fontFamily = BodyFont) },
-                shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Palette.Accent,
-                    unfocusedBorderColor = Palette.Outline,
-                    focusedContainerColor = Palette.Card,
-                    unfocusedContainerColor = Palette.Card,
-                ),
-            )
-            }
-        }
+        // 12 dp gap above the link (22 dp between the cards, less here).
         Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onCategories), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.log_categories_link), color = Palette.AccentText, fontFamily = BodyFont, fontSize = 14.sp)
+            Text(stringResource(R.string.log_categories_link), color = Palette.AccentText, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 14.sp)
         }
     }
 }
 
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(title, color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+private fun Card(spacing: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(Palette.Card, RoundedCornerShape(18.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+    ) { content() }
+}
+
+@Composable
+private fun Section(title: String, spacing: androidx.compose.ui.unit.Dp = 10.dp, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
+        Text(title, color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         content()
     }
 }
