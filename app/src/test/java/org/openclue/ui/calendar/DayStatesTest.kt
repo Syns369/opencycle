@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.ui.calendar
 
+import java.time.DayOfWeek
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,5 +80,35 @@ class DayStatesTest {
         assertNull(m[d("2026-11-30")])
         assertNull(m[d("2027-01-01")])
         assertEquals(31, m.size)
+    }
+
+    @Test fun rangeCrossingMonthBoundary() {
+        val f = (forecast()).copy(fertile = DateRange(d("2026-12-28"), d("2027-01-03")))
+        val dec = dayStates(dec, emptyList(), f, today)
+        val jan = dayStates(YearMonth.of(2027, 1), emptyList(), f, today)
+        assertTrue(dec.getValue(d("2026-12-31")).fertile)
+        assertFalse(dec.getValue(d("2026-12-27")).fertile)
+        assertTrue(jan.getValue(d("2027-01-01")).fertile)
+        assertTrue(jan.getValue(d("2027-01-03")).fertile)
+        assertFalse(jan.getValue(d("2027-01-04")).fertile)
+    }
+
+    @Test fun february2028HasLeapDay() {
+        val m = dayStates(YearMonth.of(2028, 2), emptyList(), Prediction.NoData, today)
+        assertEquals(29, m.size)
+        assertTrue(d("2028-02-29") in m)
+    }
+
+    @Test fun provisionalFollowsTheForecast() {
+        assertTrue(dayStates(dec, emptyList(), forecast().copy(provisional = true), today).getValue(today).provisional)
+        assertFalse(dayStates(dec, emptyList(), forecast(), today).getValue(today).provisional)
+    }
+
+    @Test fun weekStartOffset() {
+        val first = DayOfWeek.TUESDAY // e.g. 1 Dec 2026
+        assertEquals(1, leadingBlanks(first, DayOfWeek.MONDAY))
+        assertEquals(2, leadingBlanks(first, DayOfWeek.SUNDAY))
+        assertEquals(3, leadingBlanks(first, DayOfWeek.SATURDAY))
+        assertEquals(0, leadingBlanks(first, DayOfWeek.TUESDAY))
     }
 }

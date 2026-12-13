@@ -146,10 +146,8 @@
     <string name="stats_tile_cycle">Usual cycle</string>
     <string name="stats_tile_period">Period</string>
     <string name="stats_tile_regularity">Regularity</string>
-    <string name="stats_days">%d days</string>
     <string name="stats_regular">Regular</string>
     <string name="stats_variable">Variable</string>
-    <string name="stats_spread">%d days apart</string>
     <string name="stats_reference">Reference: 7 days</string>
     <string name="stats_history">Cycle history</string>
     <string name="stats_excluded">excluded</string>
@@ -158,15 +156,27 @@
     <string name="stats_symptoms_need">Needs at least 3 cycles</string>
     <string name="stats_symptoms_none">No symptoms logged yet.</string>
     <string name="stats_symptoms_note">Your own tendencies, not norms.</string>
-    <string name="stats_around_day">around day %1$d</string>
-    <plurals name="stats_days_before">
-        <item quantity="one">%d day before your period</item>
-        <item quantity="other">%d days before your period</item>
-    </plurals>
     <string name="stats_alerts">Things to look at</string>
     <string name="stats_alert_irregular">Your cycle lengths varied a lot over the last 6 months.</string>
     <string name="stats_alert_few_periods">Few periods were logged over the last 6 months.</string>
     <string name="stats_alert_prolonged">Several periods lasted 10 days or more.</string>
     <string name="stats_alert_spotting">Spotting outside your period in several cycles.</string>
     <string name="stats_alert_hint">Check your logs first. If this persists, talk to a health professional.</string>
+    <plurals name="stats_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="stats_spread">
+        <item quantity="one">%d day apart</item>
+        <item quantity="other">%d days apart</item>
+    </plurals>
+    <string name="stats_phase_period">During your period</string>
+    <string name="stats_phase_mid">Mid-cycle</string>
+    <string name="stats_phase_premenstrual">Before your period</string>
+    <plurals name="stats_logged_days">
+        <item quantity="one">%1$d of %2$d logged day</item>
+        <item quantity="other">%1$d of %2$d logged days</item>
+    </plurals>
+    <string name="stats_to_confirm">to confirm</string>
+    <string name="cal_provisional">Provisional: fewer than 3 cycles logged</string>
 </resources>

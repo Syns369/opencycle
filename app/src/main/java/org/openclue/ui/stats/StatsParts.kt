@@ -34,6 +34,7 @@ import org.openclue.core.predict.CycleStatus
 import org.openclue.core.predict.cycleStarts
 import org.openclue.core.predict.cycles
 import org.openclue.core.stats.Alert
+import org.openclue.core.stats.Phase
 import org.openclue.core.stats.PhaseSymptom
 import org.openclue.core.stats.symptomsByPhase
 import org.openclue.ui.formatDayMonth
@@ -43,6 +44,8 @@ import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 import org.openclue.ui.theme.TitleFont
 
+private fun Cycle.isExcluded() = status == CycleStatus.EXCLUDED || status == CycleStatus.FLAGGED
+
 private const val HISTORY_CYCLES = 12
 private const val TOP_SYMPTOMS = 8
 
@@ -50,13 +53,14 @@ internal class StatsData(val history: List<Cycle>, val completeCycles: Int, val 
 
 internal fun statsData(entries: Collection<DayEntry>, today: LocalDate, confirmed: Set<LocalDate>): StatsData {
     val complete = cycles(cycleStarts(entries), confirmed).filter { it.length != null }
+    val usable = complete.count { it.status == CycleStatus.OK || it.status == CycleStatus.CONFIRMED }
     // One line per symptom: its most frequent phase; then the 8 most frequent overall.
     val top = symptomsByPhase(entries, today, confirmed)
         .groupBy { it.tag to it.value }
         .map { (_, v) -> v.maxBy { it.frequency } }
-        .sortedByDescending { it.frequency }
+        .sortedWith(compareByDescending<PhaseSymptom> { it.frequency }.thenByDescending { it.hits })
         .take(TOP_SYMPTOMS)
-    return StatsData(complete.takeLast(HISTORY_CYCLES), complete.size, top)
+    return StatsData(complete.takeLast(HISTORY_CYCLES), usable, top)
 }
 
 @Composable
@@ -86,11 +90,13 @@ internal fun Tile(modifier: Modifier, label: Int, value: String, sub: String? = 
 @Composable
 internal fun History(history: List<Cycle>) {
     if (history.isEmpty()) return
-    val longest = history.maxOf { it.length ?: 0 }.coerceAtLeast(1)
+    // Scale from included cycles only; excluded bars are clamped to the full width.
+    val longest = history.filter { !it.isExcluded() }.maxOfOrNull { it.length ?: 0 }
+        ?: history.maxOf { it.length ?: 0 }.coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(R.string.stats_history)
         for (c in history) {
-            val excluded = c.status == CycleStatus.EXCLUDED || c.status == CycleStatus.FLAGGED
+            val excluded = c.isExcluded()
             val len = c.length ?: continue
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(formatDayMonth(c.start), Modifier.width(64.dp), color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 12.sp)
@@ -98,7 +104,7 @@ internal fun History(history: List<Cycle>) {
                     Bar(len.toFloat() / longest, excluded)
                 }
                 Text(
-                    if (excluded) "$len · ${stringResource(R.string.stats_excluded)}" else len.toString(),
+                    if (excluded) "$len · ${stringResource(if (c.status == CycleStatus.FLAGGED) R.string.stats_to_confirm else R.string.stats_excluded)}" else len.toString(),
                     color = if (excluded) Palette.InkMuted else Palette.Ink,
                     fontFamily = BodyFont,
                     fontSize = 12.sp,
@@ -149,14 +155,19 @@ private fun Note(res: Int) = Text(stringResource(res), color = Palette.InkSoft, 
 
 @Composable
 private fun SymptomRow(s: PhaseSymptom) {
-    val whenText = if (s.fromNext) pluralStringResource(R.plurals.stats_days_before, s.dayOffset, s.dayOffset)
-    else stringResource(R.string.stats_around_day, s.dayOffset + 1)
+    val phase = stringResource(
+        when (s.phase) {
+            Phase.PERIOD -> R.string.stats_phase_period
+            Phase.MID -> R.string.stats_phase_mid
+            Phase.PREMENSTRUAL -> R.string.stats_phase_premenstrual
+        },
+    )
+    val counts = pluralStringResource(R.plurals.stats_logged_days, s.loggedDays, s.hits, s.loggedDays)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(optionLabel(s.tag, s.value), color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 15.sp)
-            Text("${categoryLabel(s.tag)} · $whenText", color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 12.sp)
+            Text("${categoryLabel(s.tag)} · $phase · $counts", color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 12.sp)
         }
-        Text("${(s.frequency * 100).toInt()}%", color = Palette.AccentText, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
     }
 }
 

@@ -12,13 +12,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -33,29 +37,42 @@ import org.openclue.ui.formatFull
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 
-internal val CellSize = 44.dp
+internal val CellSize = 48.dp
 internal val RowGap = 4.dp
 internal val MonthGridHeight: Dp = CellSize * 6 + RowGap * 5
 
 private val FertilePale = Palette.Fertile.copy(alpha = 0.28f)
+private val FertileProvisional = Palette.Fertile.copy(alpha = 0.14f)
 private val DotSize = 5.dp
+private val Disc = 40.dp
 
 @Composable
 internal fun DayCell(day: LocalDate?, state: DayState?, modifier: Modifier, onClick: (() -> Unit)?) {
-    Box(modifier.size(width = CellSize, height = CellSize), contentAlignment = Alignment.Center) {
-        if (day == null || state == null) return@Box
-        val description = describe(day, state)
-        val fill = when {
-            state.period -> Palette.Accent
-            state.fertile -> FertilePale
-            else -> Color.Transparent
-        }
-        var shape = Modifier.size(40.dp).clip(CircleShape).background(fill)
-        if (state.predictedPeriod) shape = shape.border(2.dp, Palette.Accent, CircleShape)
-        // The ring sits outside the cell content so the dots below stay centred under the number.
-        if (state.today) shape = shape.border(1.5.dp, Palette.Ink, CircleShape)
-        if (onClick != null) shape = shape.clickable(role = Role.Button, onClick = onClick)
-        Box(shape.semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
+    // The whole 48 dp cell is the touch target; the 40 dp disc is only what is drawn.
+    var cell = modifier.height(CellSize)
+    if (day == null || state == null) return Box(cell)
+    val description = describe(day, state)
+    if (onClick != null) cell = cell.clickable(role = Role.Button, onClick = onClick)
+    Box(cell.semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(Disc).drawBehind {
+                val r = size.minDimension / 2
+                val fill = when {
+                    state.period -> Palette.Accent
+                    state.fertile -> if (state.provisional) FertileProvisional else FertilePale
+                    else -> Color.Transparent
+                }
+                drawCircle(fill, r)
+                if (state.predictedPeriod) {
+                    val w = 2.dp.toPx()
+                    val dash = if (state.provisional) PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())) else null
+                    drawCircle(Palette.Accent, r - w / 2, style = Stroke(w, pathEffect = dash))
+                }
+                // Inset so the predicted outline stays visible when today is also predicted.
+                if (state.today) drawCircle(Palette.Ink, r - 4.dp.toPx(), style = Stroke(1.5.dp.toPx()))
+            },
+            contentAlignment = Alignment.Center,
+        ) {
             Text(
                 day.dayOfMonth.toString(),
                 Modifier.padding(bottom = 3.dp),
@@ -69,7 +86,7 @@ internal fun DayCell(day: LocalDate?, state: DayState?, modifier: Modifier, onCl
                 fontSize = 15.sp,
             )
             if (state.spotting || state.ovulation) {
-                Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     if (state.spotting) Dot(if (state.period) Color.White else Palette.Accent)
                     if (state.ovulation) Dot(Palette.FertileDark)
                 }
@@ -96,7 +113,7 @@ private fun describe(day: LocalDate, s: DayState): String {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun Legend() {
+internal fun Legend(provisional: Boolean) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -108,6 +125,15 @@ internal fun Legend() {
         Key(Modifier.background(FertilePale, CircleShape), R.string.cal_legend_fertile)
         Key({ Dot(Palette.FertileDark) }, R.string.cal_legend_ovulation)
         Key(Modifier.border(1.5.dp, Palette.Ink, CircleShape), R.string.cal_legend_today)
+    }
+    if (provisional) {
+        Text(
+            stringResource(R.string.cal_provisional),
+            Modifier.padding(top = 8.dp),
+            color = Palette.InkMuted,
+            fontFamily = BodyFont,
+            fontSize = 12.sp,
+        )
     }
 }
 

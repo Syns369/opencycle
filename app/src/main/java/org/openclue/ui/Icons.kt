@@ -9,8 +9,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
-private fun stroked(name: String, vararg paths: String): ImageVector {
-    val b = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
+private fun stroked(name: String, vararg paths: String, autoMirror: Boolean = false): ImageVector {
+    val b = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = autoMirror)
     for (d in paths) {
         b.addPath(
             pathData = PathParser().parsePathString(d).toNodes(),
@@ -48,7 +48,7 @@ object AppIcons {
         "M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2",
         "M6 14h12v7H6z",
     )
-    val Back = stroked("back", "M15 5l-7 7l7 7")
-    val Forward = stroked("forward", "M9 5l7 7l-7 7")
+    val Back = stroked("back", "M15 5l-7 7l7 7", autoMirror = true)
+    val Forward = stroked("forward", "M9 5l7 7l-7 7", autoMirror = true)
     val Plus = stroked("plus", "M12 5v14", "M5 12h14")
 }

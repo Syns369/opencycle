@@ -89,7 +89,7 @@ fun CalendarScreen(vm: AppViewModel, onLog: (Long) -> Unit) {
                 anchor.plusMonths((page - PAST_PAGES).toLong()), firstDay, entries.values, prediction, today, onLog,
             )
         }
-        Legend()
+        Legend((prediction as? Prediction.Forecast)?.provisional == true)
         Text(
             stringResource(R.string.home_disclaimer),
             color = Palette.InkMuted,
@@ -126,7 +126,7 @@ private fun MonthGrid(
     onLog: (Long) -> Unit,
 ) {
     val states = remember(month, entries, prediction, today) { dayStates(month, entries, prediction, today) }
-    val lead = (month.atDay(1).dayOfWeek.value - first.value + 7) % 7
+    val lead = leadingBlanks(month.atDay(1).dayOfWeek, first)
     Column(verticalArrangement = Arrangement.spacedBy(RowGap)) {
         for (row in 0 until 6) {
             Row(Modifier.fillMaxWidth()) {

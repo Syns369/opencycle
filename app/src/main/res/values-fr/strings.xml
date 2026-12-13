@@ -146,10 +146,8 @@
     <string name="stats_tile_cycle">Cycle habituel</string>
     <string name="stats_tile_period">Règles</string>
     <string name="stats_tile_regularity">Régularité</string>
-    <string name="stats_days">%d jours</string>
     <string name="stats_regular">Régulier</string>
     <string name="stats_variable">Variable</string>
-    <string name="stats_spread">%d jours d\'écart</string>
     <string name="stats_reference">Repère : 7 jours</string>
     <string name="stats_history">Historique des cycles</string>
     <string name="stats_excluded">exclu</string>
@@ -158,15 +156,27 @@
     <string name="stats_symptoms_need">Il faut au moins 3 cycles</string>
     <string name="stats_symptoms_none">Aucun symptôme noté pour l\'instant.</string>
     <string name="stats_symptoms_note">Tes tendances, pas des normes.</string>
-    <string name="stats_around_day">vers le jour %1$d</string>
-    <plurals name="stats_days_before">
-        <item quantity="one">%d jour avant les règles</item>
-        <item quantity="other">%d jours avant les règles</item>
-    </plurals>
     <string name="stats_alerts">À regarder</string>
     <string name="stats_alert_irregular">La durée de tes cycles a beaucoup varié ces 6 derniers mois.</string>
     <string name="stats_alert_few_periods">Peu de règles notées ces 6 derniers mois.</string>
     <string name="stats_alert_prolonged">Plusieurs règles ont duré 10 jours ou plus.</string>
     <string name="stats_alert_spotting">Du spotting en dehors des règles sur plusieurs cycles.</string>
-    <string name="stats_alert_hint">Vérifie d\'abord tes notes. Si cela persiste, parles-en à un professionnel de santé.</string>
+    <string name="stats_alert_hint">Vérifie d\'abord tes saisies. Si cela persiste, parles-en à un professionnel de santé.</string>
+    <plurals name="stats_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+    <plurals name="stats_spread">
+        <item quantity="one">%d jour d\'écart</item>
+        <item quantity="other">%d jours d\'écart</item>
+    </plurals>
+    <string name="stats_phase_period">Pendant tes règles</string>
+    <string name="stats_phase_mid">Milieu de cycle</string>
+    <string name="stats_phase_premenstrual">Avant tes règles</string>
+    <plurals name="stats_logged_days">
+        <item quantity="one">%1$d sur %2$d jour noté</item>
+        <item quantity="other">%1$d sur %2$d jours notés</item>
+    </plurals>
+    <string name="stats_to_confirm">à confirmer</string>
+    <string name="cal_provisional">Provisoire : moins de 3 cycles notés</string>
 </resources>

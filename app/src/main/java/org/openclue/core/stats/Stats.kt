@@ -26,13 +26,28 @@ data class CycleStats(
     val cycleCount: Int,
 )
 
+enum class Phase { PERIOD, MID, PREMENSTRUAL }
+
+/** [hits] days with the symptom out of [loggedDays] logged days in that phase. */
 data class PhaseSymptom(
     val tag: String,
     val value: String,
-    val dayOffset: Int,
-    val fromNext: Boolean,
-    val frequency: Double,
-)
+    val phase: Phase,
+    val hits: Int,
+    val loggedDays: Int,
+) {
+    val frequency: Double get() = hits.toDouble() / loggedDays
+}
+
+/** PERIOD = days 0..4 from the start; PREMENSTRUAL = the 5 days before the next start; MID = the rest. */
+internal fun phaseOf(dayOffset: Int, cycleLength: Int): Phase = when {
+    dayOffset in 0..4 -> Phase.PERIOD
+    cycleLength - dayOffset in 1..5 -> Phase.PREMENSTRUAL
+    else -> Phase.MID
+}
+
+internal const val MIN_SYMPTOM_HITS = 3
+internal const val MIN_SYMPTOM_DAYS = 5
 
 internal const val SIX_MONTHS_DAYS = 182L
 internal const val TWELVE_MONTHS_DAYS = 365L
@@ -92,8 +107,9 @@ fun cycleStats(
 }
 
 /**
- * Symptom frequency by cycle phase, over complete cycles (known length).
- * Empty below 3 complete cycles. frequency = days with the symptom / days with any log at that offset.
+ * Symptom frequency by phase over complete cycles that count for statistics (OK or CONFIRMED;
+ * excluded and flagged cycles are ignored). Empty below 3 such cycles; a symptom is returned only
+ * with at least 3 sightings over at least 5 logged days in the phase.
  */
 @Suppress("UNUSED_PARAMETER") // `today` kept for the public contract
 fun symptomsByPhase(
@@ -101,26 +117,21 @@ fun symptomsByPhase(
     today: LocalDate,
     confirmed: Set<LocalDate> = emptySet(),
 ): List<PhaseSymptom> {
-    val complete = cycles(cycleStarts(entries), confirmed).filter { it.length != null }
+    val complete = statCycles(entries, confirmed)
     if (complete.size < 3) return emptyList()
     val byDay = entries.associateBy { it.date }
-    // key: (fromNext, offset) -> logged day count / symptom counts
-    val logged = mutableMapOf<Pair<Boolean, Int>, Int>()
-    val hits = mutableMapOf<Triple<Boolean, Int, Pair<String, String>>, Int>()
+    val logged = mutableMapOf<Phase, Int>()
+    val hits = mutableMapOf<Triple<Phase, String, String>, Int>()
     for (c in complete) {
         val len = c.length!!
         for (i in 0 until len) {
             val e = byDay[c.start.plusDays(i.toLong()).toEpochDay()] ?: continue
-            for (key in listOf(false to i, true to (len - i))) {
-                logged.merge(key, 1, Int::plus)
-                for ((tag, values) in e.tags) for (v in values.distinct()) {
-                    hits.merge(Triple(key.first, key.second, tag to v), 1, Int::plus)
-                }
-            }
+            val phase = phaseOf(i, len)
+            logged.merge(phase, 1, Int::plus)
+            for ((tag, values) in e.tags) for (v in values.distinct()) hits.merge(Triple(phase, tag, v), 1, Int::plus)
         }
     }
-    return hits.map { (k, n) ->
-        PhaseSymptom(k.third.first, k.third.second, k.second, k.first, n.toDouble() / logged.getValue(k.first to k.second))
-    }.filter { it.frequency > 0 }
-        .sortedWith(compareBy({ it.fromNext }, { it.dayOffset }, { it.tag }, { it.value }))
+    return hits.map { (k, n) -> PhaseSymptom(k.second, k.third, k.first, n, logged.getValue(k.first)) }
+        .filter { it.hits >= MIN_SYMPTOM_HITS && it.loggedDays >= MIN_SYMPTOM_DAYS }
+        .sortedWith(compareBy({ it.phase }, { it.tag }, { it.value }))
 }

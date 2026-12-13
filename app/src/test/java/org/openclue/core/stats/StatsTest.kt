@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.core.stats
 
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -76,40 +77,59 @@ class StatsTest {
 
     // ---- symptomsByPhase ----
 
+    private fun tagged(day: LocalDate, tag: String = "symptoms", v: String = "cramps") =
+        DayEntry(day.toEpochDay(), tags = mapOf(tag to listOf(v)))
+
+    private fun cycles4() = startsFrom("2026-06-01", 28, 28, 28, 28)
+
     @Test fun symptomsNeed3Cycles() {
-        val e = entriesFor(startsFrom("2026-09-01", 28, 28)).map {
-            it.copy(tags = mapOf("symptoms" to listOf("cramps")))
-        }
+        val e = entriesFor(startsFrom("2026-09-01", 28, 28)).map { it.copy(tags = mapOf("symptoms" to listOf("cramps"))) }
         assertTrue(symptomsByPhase(e, today).isEmpty())
     }
 
-    @Test fun crampsOnDay1In3Of3Cycles() {
-        val e = entriesFor(startsFrom("2026-07-01", 28, 28, 28)).map {
-            it.copy(tags = mapOf("symptoms" to listOf("cramps")))
-        }
-        val r = symptomsByPhase(e, today)
-        val hit = r.single { it.tag == "symptoms" && it.value == "cramps" && it.dayOffset == 0 && !it.fromNext }
-        assertEquals(1.0, hit.frequency, 1e-9)
+    @Test fun excludedCyclesDoNotCountTowardTheGate() {
+        // 2 usable cycles + one 100-day (excluded) cycle
+        val e = entriesFor(startsFrom("2026-01-01", 28, 28, 100)).map { it.copy(tags = mapOf("symptoms" to listOf("cramps"))) }
+        assertTrue(symptomsByPhase(e, today).isEmpty())
     }
 
-    @Test fun frequencyIsDaysWithSymptomOverDaysLogged() {
-        val starts = startsFrom("2026-06-01", 28, 28, 28, 28)
-        // day offset 2 logged in every complete cycle, cramps in 2 of 4
-        val e = starts.dropLast(1).mapIndexed { i, s ->
-            DayEntry(s.plusDays(2).toEpochDay(), tags = if (i < 2) mapOf("symptoms" to listOf("cramps")) else mapOf("mood" to listOf("calm")))
-        } + entriesFor(starts)
-        val r = symptomsByPhase(e, today)
-        assertEquals(0.5, r.single { it.value == "cramps" && it.dayOffset == 2 && !it.fromNext }.frequency, 1e-9)
+    @Test fun singleSightingIsNotReturned() {
+        val starts = cycles4()
+        val e = entriesFor(starts) + tagged(starts[0].plusDays(1))
+        assertTrue(symptomsByPhase(e, today).isEmpty())
     }
 
-    @Test fun fromNextCountsDaysBeforeNextStart() {
-        val starts = startsFrom("2026-06-01", 28, 28, 28, 28)
-        val e = entriesFor(starts) + starts.dropLast(1).drop(1).plus(starts.last()).map {
-            DayEntry(it.minusDays(1).toEpochDay(), tags = mapOf("mood" to listOf("irritable")))
+    @Test fun threeSightingsOutOfFiveDaysIsReturnedAt60Percent() {
+        val starts = cycles4()
+        // period phase: 5 logged days (the 4 start days + one more); cramps on 3 of them
+        val e = starts.mapIndexed { i, s ->
+            DayEntry(s.toEpochDay(), Flow.MEDIUM, if (i in 0..2) mapOf("symptoms" to listOf("cramps")) else emptyMap())
+        } + DayEntry(starts[3].plusDays(1).toEpochDay())
+        val r = symptomsByPhase(e, today).single { it.value == "cramps" }
+        assertEquals(Phase.PERIOD, r.phase)
+        assertEquals(3, r.hits)
+        assertEquals(0.6, r.frequency, 1e-9)
+    }
+
+    @Test fun windowBoundaries() {
+        assertEquals(Phase.PERIOD, phaseOf(0, 28))
+        assertEquals(Phase.PERIOD, phaseOf(4, 28))
+        assertEquals(Phase.MID, phaseOf(5, 28))
+        assertEquals(Phase.MID, phaseOf(22, 28))
+        assertEquals(Phase.PREMENSTRUAL, phaseOf(23, 28)) // 5 days before the next start
+        assertEquals(Phase.PREMENSTRUAL, phaseOf(27, 28)) // 1 day before
+    }
+
+    @Test fun premenstrualSymptomsAreGrouped() {
+        val starts = cycles4()
+        // 2 days in the last 5 of each of 4 cycles: 8 sightings, 8 logged days (start days are in the period phase)
+        val e = entriesFor(starts) + starts.drop(1).flatMap { s ->
+            listOf(1L, 3L).map { tagged(s.minusDays(it), "mood", "irritable") }
         }
-        val r = symptomsByPhase(e, today)
-        val hit = r.single { it.value == "irritable" && it.fromNext && it.dayOffset == 1 }
-        assertEquals(1.0, hit.frequency, 1e-9)
+        val r = symptomsByPhase(e, today).single { it.value == "irritable" }
+        assertEquals(Phase.PREMENSTRUAL, r.phase)
+        assertEquals(8, r.hits)
+        assertEquals(8, r.loggedDays)
     }
 
     @Test fun twoDayGapEndsThePeriod() {

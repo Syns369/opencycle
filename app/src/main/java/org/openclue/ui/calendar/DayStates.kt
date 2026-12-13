@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.ui.calendar
 
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import org.openclue.core.model.DayEntry
@@ -15,6 +16,8 @@ data class DayState(
     val fertile: Boolean = false,
     val ovulation: Boolean = false,
     val today: Boolean = false,
+    /** The forecast rests on fewer than 3 cycles. */
+    val provisional: Boolean = false,
 )
 
 /**
@@ -43,7 +46,11 @@ fun dayStates(
             fertile = forecast != null && day in forecast.fertile.start..forecast.fertile.end,
             ovulation = forecast != null && day in forecast.ovulation.start..forecast.ovulation.end,
             today = day == today,
+            provisional = forecast?.provisional == true,
         )
     }
     return out
 }
+
+/** Blank cells before the 1st of a month in a grid whose weeks start on [weekStart]. */
+fun leadingBlanks(firstOfMonth: DayOfWeek, weekStart: DayOfWeek): Int = (firstOfMonth.value - weekStart.value + 7) % 7
