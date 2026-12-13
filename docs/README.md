@@ -33,6 +33,13 @@ The root [README](../README.md) is the public page for future users. This file i
 - The recovery phrase is shown **once**, hidden until tapped, and is never stored (the old `phrase_sealed` row is deleted at startup). Settings only offers "Change phrase", which shows the new phrase once; leaving without confirming keeps `phraseSaved = false` and Home offers a new one.
 - Today tab pops to Home (no saved/restored state), so it no longer lands on Settings.
 
+## Whole history (2026-12-13)
+
+- "Your whole history" screen (route `history`, `ui/stats/HistoryScreen.kt` + `HistoryParts.kt`), opened from the Statistics card; the Statistics tab stays selected and tapping it returns to Statistics. Data: `historyStats` in `core/stats/History.kt` (same complete OK/CONFIRMED cycles as Stats, grouped by the year of the cycle start).
+- Per year: median cycle (dot) over a shortest–longest bar, median period bar, regularity gap with Regular/Variable pill (FIGO ≤ 7 days, years with 2+ cycles, newest first). Trend: first vs last year with ≥ 3 cycles (stable when |diff| ≤ 1). Over 9 years the charts scroll sideways, starting at the newest year.
+- "What comes back most": top 3 (symptom, phase) by share of cycles with any entry in that phase window, one phase per symptom, seen in ≥ 3 cycles; "n out of 10" from 10 cycles on, exact below. Fewer than 2 years: tiles + a message instead of the yearly cards.
+- The mockup's last line (PDF export from Settings) is left out until that export exists.
+
 ## Left to do
 
 1. **Device test**: install on the phone in USB debugging mode (`just install`) and walk through the 6 screens, backup, restore, Clue import. Check logcat for `SecurityException` after scheduling the backup worker (ACCESS_NETWORK_STATE is removed from the manifest).
@@ -45,7 +52,6 @@ Open questions:
 
 ## Backlog (decided, not built yet)
 
-- **Whole-history screen** ("Toute ton histoire", reached from Statistics): median cycle per year with shortest–longest range, period length per year, regularity per year, most frequent symptoms. Mockup: [mockups/Historique.dc.html](mockups/Historique.dc.html).
 - **PDF export of statistics** (Settings): a report with charts over the whole history, to show a doctor. Generated on the phone with Android's PdfDocument / print system (no network), saved through the file picker.
 - Clue import: translate known Clue option/category ids (FR/EN) and import new categories hidden by default (proposed, awaiting decision).
 

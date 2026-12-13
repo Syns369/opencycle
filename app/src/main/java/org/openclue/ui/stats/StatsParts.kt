@@ -80,7 +80,7 @@ internal fun barHeight(length: Int, longest: Int, maxHeight: Float): Float {
 }
 
 @Composable
-private fun Card(spacing: Dp, content: @Composable () -> Unit) {
+internal fun Card(spacing: Dp, content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxWidth().background(Palette.Card, RoundedCornerShape(18.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(spacing),
@@ -88,14 +88,14 @@ private fun Card(spacing: Dp, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun CardTitle(text: String, modifier: Modifier = Modifier) =
+internal fun CardTitle(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier, color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
 
 @Composable
-private fun Small(text: String) = Text(text, color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 12.sp)
+internal fun Small(text: String) = Text(text, color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 12.sp)
 
 @Composable
-private fun Body(text: String) = Text(text, color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 14.sp, lineHeight = 21.sp)
+internal fun Body(text: String) = Text(text, color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 14.sp, lineHeight = 21.sp)
 
 /** White tile, 16 dp corners, 14/8 padding: 12 sp label over a 28 sp Bricolage value. */
 @Composable
