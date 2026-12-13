@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.ui.setup
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,8 @@ internal fun WelcomeStep(onStart: () -> Unit, onRestore: () -> Unit) = SetupPage
     SetupHeader(stringResource(R.string.welcome_title), stringResource(R.string.welcome_intro)) { Logo() }
 }
 
+private const val PHRASE_CARD_MIN_DP = 176
+
 @Composable
 internal fun PhraseStep(setup: SetupViewModel) {
     LaunchedEffect(Unit) { setup.ensurePhrase() }
@@ -59,8 +62,10 @@ internal fun PhraseStep(setup: SetupViewModel) {
         },
     ) {
         SetupHeader(stringResource(R.string.welcome_phrase_title), icon = AppIcons.Key)
-        SetupCard {
-            when (val p = phrase) {
+        // Fixed minimum height: loading -> ready (or failed) swaps the content without resizing the card.
+        SetupCard(minHeight = PHRASE_CARD_MIN_DP.dp) {
+            Crossfade(phrase, label = "phraseState") { p ->
+            when (p) {
                 is PhraseState.Ready -> PhraseReveal(p.words, ack, { ack = it }, stringResource(R.string.welcome_note))
                 PhraseState.Saved -> Text(stringResource(R.string.phrase_already_saved), style = MaterialTheme.typography.bodyMedium)
                 PhraseState.Failed -> {
@@ -75,6 +80,7 @@ internal fun PhraseStep(setup: SetupViewModel) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
                     Text(stringResource(R.string.welcome_creating), style = MaterialTheme.typography.bodyMedium)
                 }
+            }
             }
         }
         error?.let { Text(stringResource(it), color = Palette.Error, style = MaterialTheme.typography.bodyMedium) }
