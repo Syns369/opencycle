@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OpenClue – Réglages et sauvegardes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9E2F4F}a:hover{color:#7A1F3B}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 16px;border-top:1px solid #EDE4DE;text-decoration:none;color:#231B22}
+.row:first-child{border-top:none}
+.sub{font-size:13px;color:#6B5E66}
+.ttl{font-size:15px;font-weight:500}
+.h2{margin:0 4px;font-size:13px;font-weight:600;color:#6B5E66;text-transform:uppercase;letter-spacing:0.6px}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1200px; box-sizing: border-box; background: #FBF7F3; font-family: 'DM Sans', sans-serif; color: #231B22; display: flex; flex-direction: column">
+  <main style="flex: 1; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0 0 4px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 26px">Réglages</h1>
+
+    <h2 class="h2">Sauvegardes</h2>
+    <section style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; gap: 12px; align-items: flex-start">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4E6B5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <div>
+          <div style="font-size: 16px; font-weight: 600">Dernière sauvegarde : hier, 3 h 12</div>
+          <div class="sub" style="line-height: 1.5">Fichier chiffré dans « Syncthing / OpenClue ». 10 sauvegardes gardées.</div>
+        </div>
+      </div>
+      <button style="height: 48px; border-radius: 24px; border: none; background: #B23A5B; color: #FFFFFF; font: 600 15px 'DM Sans',sans-serif">Sauvegarder maintenant</button>
+    </section>
+    <section style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+      <div class="row">
+        <label for="auto" style="display: flex; flex-direction: column; padding: 8px 0">
+          <span class="ttl">Sauvegarde automatique</span>
+          <span class="sub">Chaque jour, quand le téléphone charge</span>
+        </label>
+        <span style="position: relative; width: 52px; height: 32px; flex: none">
+          <input id="auto" type="checkbox" checked style="position: absolute; inset: 0; margin: 0; opacity: 0; width: 52px; height: 32px">
+          <span aria-hidden="true" style="display: block; width: 52px; height: 32px; border-radius: 16px; background: #B23A5B; position: relative"><span style="position: absolute; top: 4px; left: 24px; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF"></span></span>
+        </span>
+      </div>
+      <a href="#" class="row">
+        <span style="display: flex; flex-direction: column; padding: 8px 0"><span class="ttl">Dossier</span><span class="sub">Syncthing / OpenClue</span></span>
+        <span style="font-size: 14px; font-weight: 600; color: #9E2F4F">Changer</span>
+      </a>
+      <a href="#" class="row">
+        <span style="display: flex; flex-direction: column; padding: 8px 0"><span class="ttl">Restaurer une sauvegarde</span><span class="sub">Fichier .openclue + tes 6 mots</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5E66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+    </section>
+
+    <h2 class="h2" style="margin-top: 8px">Phrase de récupération</h2>
+    <section style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+      <a href="Bienvenue.dc.html" class="row">
+        <span style="display: flex; flex-direction: column; padding: 8px 0"><span class="ttl">Afficher ma phrase</span><span class="sub">Après déverrouillage du téléphone</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5E66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#" class="row">
+        <span class="ttl">Changer de phrase</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5E66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+    </section>
+
+    <h2 class="h2" style="margin-top: 8px">Données</h2>
+    <section style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+      <a href="#" class="row">
+        <span style="display: flex; flex-direction: column; padding: 8px 0"><span class="ttl">Importer depuis Clue</span><span class="sub">Fichier d'export de Clue</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5E66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#" class="row">
+        <span style="display: flex; flex-direction: column; padding: 8px 0"><span class="ttl">Exporter en clair</span><span class="sub">JSON et CSV, non chiffrés</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5E66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+      <a href="Saisie.dc.html" class="row">
+        <span class="ttl">Catégories de saisie</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5E66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+    </section>
+
+    <div style="display: flex; gap: 10px; align-items: flex-start; padding: 6px 4px 0">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4E6B5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4A3F47">OpenClue n'a pas accès à Internet. Tes données ne quittent ce téléphone que dans tes sauvegardes, chiffrées.</p>
+    </div>
+  </main>
+  <nav aria-label="Navigation principale" style="height: 72px; border-top: 1px solid #EDE4DE; background: #FFFFFF; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #6B5E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Aujourd'hui</a>
+    <a href="Calendrier.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #6B5E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendrier</a>
+    <a href="Stats.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #6B5E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistiques</a>
+    <a href="Reglages.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600; text-decoration: none; color: #9E2F4F">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
