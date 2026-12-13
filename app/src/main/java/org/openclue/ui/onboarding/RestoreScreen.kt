@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -31,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -75,6 +77,9 @@ fun RestoreScreen(vm: AppViewModel, onBack: () -> Unit, onDone: () -> Unit) {
         }
     }
     val working = state is RestoreState.Working
+    val entries by vm.entries.collectAsState()
+    val unreadable by vm.dataUnreadable.collectAsState()
+    var confirming by remember { mutableStateOf(false) }
 
     Column(
         Modifier
@@ -118,7 +123,10 @@ fun RestoreScreen(vm: AppViewModel, onBack: () -> Unit, onDone: () -> Unit) {
             Text(stringResource(it.message), color = Palette.Error, style = MaterialTheme.typography.bodyMedium)
         }
         Button(
-            onClick = { vm.restore(uri, phrase) },
+            onClick = {
+                // Something is stored here: the user must agree to lose it first.
+                if (uri != null && (entries.isNotEmpty() || unreadable)) confirming = true else vm.restore(uri, phrase)
+            },
             enabled = !working,
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(28.dp),
@@ -129,6 +137,21 @@ fun RestoreScreen(vm: AppViewModel, onBack: () -> Unit, onDone: () -> Unit) {
                 style = MaterialTheme.typography.titleMedium,
             )
         }
+    }
+    if (confirming) {
+        AlertDialog(
+            onDismissRequest = { confirming = false },
+            text = { Text(stringResource(R.string.restore_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirming = false
+                    vm.restore(uri, phrase)
+                }) { Text(stringResource(R.string.restore_button), color = Palette.AccentText) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.common_cancel), color = Palette.InkSoft) }
+            },
+        )
     }
 }
 

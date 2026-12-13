@@ -32,6 +32,7 @@
     <string name="restore_file_chosen">Fichier : %1$s</string>
     <string name="restore_phrase_label">Phrase de récupération (6 mots)</string>
     <string name="restore_button">Restaurer</string>
+    <string name="restore_confirm">Tout ce qui est noté sur ce téléphone sera remplacé par le contenu de la sauvegarde.</string>
     <string name="restore_working">Restauration…</string>
     <string name="restore_back">Retour</string>
     <string name="restore_err_no_file">Choisis d\'abord un fichier de sauvegarde.</string>

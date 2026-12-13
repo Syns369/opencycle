@@ -32,6 +32,7 @@
     <string name="restore_file_chosen">File: %1$s</string>
     <string name="restore_phrase_label">Recovery phrase (6 words)</string>
     <string name="restore_button">Restore</string>
+    <string name="restore_confirm">This replaces everything logged on this phone with the backup\'s content.</string>
     <string name="restore_working">Restoring…</string>
     <string name="restore_back">Back</string>
     <string name="restore_err_no_file">Choose a backup file first.</string>
