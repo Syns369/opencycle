@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,6 +53,7 @@ fun CategoriesScreen(vm: AppViewModel, sv: SettingsViewModel, onBack: () -> Unit
     var name by rememberSaveable { mutableStateOf("") }
     var options by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<CategoryCheck.Error?>(null) }
+    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     Column(
         Modifier.fillMaxSize().background(Palette.Background).systemBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
@@ -81,7 +84,7 @@ fun CategoriesScreen(vm: AppViewModel, sv: SettingsViewModel, onBack: () -> Unit
                 if (i > 0) RowDivider()
                 SettingsRow(displayName(label), opts.joinToString(", ", transform = ::displayName)) {
                     Box(
-                        Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { sv.deleteCustomCategory(label) }.padding(horizontal = 4.dp),
+                        Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { deleting = label }.padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -134,5 +137,21 @@ fun CategoriesScreen(vm: AppViewModel, sv: SettingsViewModel, onBack: () -> Unit
                 colors = ButtonDefaults.buttonColors(containerColor = Palette.Accent, contentColor = Color.White),
             ) { Text(stringResource(R.string.categories_add_button), fontFamily = BodyFont, fontWeight = FontWeight.SemiBold) }
         }
+    }
+    deleting?.let { label ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(R.string.categories_delete_title, displayName(label))) },
+            text = { Text(stringResource(R.string.categories_delete_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleting = null
+                    sv.deleteCustomCategory(label)
+                }) { Text(stringResource(R.string.categories_delete_confirm), color = Palette.AccentText) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.common_cancel), color = Palette.InkSoft) }
+            },
+        )
     }
 }

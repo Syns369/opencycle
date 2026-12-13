@@ -264,6 +264,9 @@
     <string name="categories_options">Options, séparées par des virgules</string>
     <string name="categories_add_button">Ajouter</string>
     <string name="categories_delete">Supprimer %1$s</string>
+    <string name="categories_delete_title">Supprimer %1$s ?</string>
+    <string name="categories_delete_text">La catégorie disparaît de la saisie. Ce que tu y as déjà noté reste dans tes données et tes sauvegardes.</string>
+    <string name="categories_delete_confirm">Supprimer</string>
     <string name="categories_err_blank">Saisis un nom.</string>
     <string name="categories_err_taken">Ce nom est déjà utilisé.</string>
     <string name="categories_err_options">Saisis au moins une option.</string>

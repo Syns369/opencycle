@@ -264,6 +264,9 @@
     <string name="categories_options">Options, separated by commas</string>
     <string name="categories_add_button">Add</string>
     <string name="categories_delete">Delete %1$s</string>
+    <string name="categories_delete_title">Delete %1$s?</string>
+    <string name="categories_delete_text">The category disappears from the log. What you already logged in it stays in your data and backups.</string>
+    <string name="categories_delete_confirm">Delete</string>
     <string name="categories_err_blank">Enter a name.</string>
     <string name="categories_err_taken">This name is already used.</string>
     <string name="categories_err_options">Enter at least one option.</string>
