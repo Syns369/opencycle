@@ -6,7 +6,7 @@ The root [README](../README.md) is the public page for future users. This file i
 
 ## Status (2026-12-13)
 
-- **v1 code complete** on branch `v1`. **Not yet tested on a device.** `just gate` passes (unit tests, lint, debug build, no-INTERNET manifest check) and `just release` builds an unsigned minified APK.
+- **v1 code complete** on branch `v1`, final-review fixes applied (backup body sealed as one payload, unreadable-data banner, restore/delete confirmations, Clue import i18n). **Not yet tested on a device.** `just gate` passes (unit tests, lint, debug build, no-INTERNET manifest check) and `just release` builds an unsigned minified APK.
 - Plan: [superpowers/plans/2026-12-12-openclue-v1.md](superpowers/plans/2026-12-12-openclue-v1.md). Design: [design.md](design.md).
 - Mockups (Android, 6 screens): https://claude.ai/artifact/FmZUiBHqo8nT9Nj6tzXoZB
 - Name: **OpenClue**. License: **AGPL-3.0-or-later**. Repository: https://github.com/Syns369/openclue (private).
