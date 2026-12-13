@@ -15,6 +15,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import org.openclue.backup.BackupFormat
+import org.openclue.backup.SealedRecord
+import org.openclue.importer.mergeImported
+import org.openclue.importer.mergeOptionMaps
 import org.openclue.core.model.DayEntry
 import org.openclue.crypto.BlockCipher
 import org.openclue.crypto.dayAad
@@ -85,6 +88,44 @@ class Repository(private val db: Db, private val vault: Vault) {
             db.putDay(entry.date, blob, System.currentTimeMillis())
             _entries.value = _entries.value + (entry.date to entry)
         }
+    }
+
+    /**
+     * Bulk import in one lock hold and one SQLite transaction: every day is merged into the latest stored
+     * entry ([mergeImported]) and the new custom categories / options are added to the settings.
+     * Returns the number of days written.
+     */
+    suspend fun importDays(
+        days: List<DayEntry>,
+        newCustom: Map<String, List<String>>,
+        newOptions: Map<String, List<String>> = emptyMap(),
+    ): Int = guarded {
+        checkWritable()
+        val current = _entries.value
+        val merged = LinkedHashMap<Long, DayEntry>()
+        for (d in days) {
+            val base = merged[d.date] ?: current[d.date]
+            val m = mergeImported(base, d)
+            if (m != base && !isEmptyEntry(m)) merged[d.date] = m
+        }
+        val s = _settings.value
+        val nextSettings = s.copy(
+            customCategories = mergeOptionMaps(s.customCategories, newCustom),
+            customOptions = mergeOptionMaps(s.customOptions, newOptions),
+        )
+        val now = System.currentTimeMillis()
+        val kv = HashMap<String, ByteArray>()
+        val rows = vault.withMaster { master ->
+            val cipher = BlockCipher(master, DAY_INFO)
+            if (nextSettings != s) kv[Db.SETTINGS_SEALED] = Vault.sealSettings(master, settingsToBytes(nextSettings))
+            merged.values.map { e ->
+                SealedRecord(e.date, now, cipher.seal(AppJson.encodeToString(e).toByteArray(Charsets.UTF_8), dayAad(e.date)))
+            }
+        }
+        if (rows.isNotEmpty() || kv.isNotEmpty()) db.putAll(rows, kv)
+        _entries.value = _entries.value + merged
+        _settings.value = nextSettings
+        merged.size
     }
 
     suspend fun updateSettings(f: (Settings) -> Settings) = guarded {

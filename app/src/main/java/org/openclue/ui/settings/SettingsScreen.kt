@@ -70,6 +70,12 @@ fun SettingsScreen(
     val jsonSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.JSON.mime)) { sv.export(it, ExportFormat.JSON) }
     val csvSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.CSV.mime)) { sv.export(it, ExportFormat.CSV) }
 
+    val clueUi by sv.clueState.collectAsState()
+    val clueOpener = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { sv.startClueImport(it) }
+    LaunchedEffect(Unit) {
+        sv.clueDoneEvents.collect { snackbar.showSnackbar(context.getString(R.string.import_done, it.days, it.skipped)) }
+    }
+
     val hasFolder = settings.backupTreeUri != null
     val accessOk = hasFolder && rememberTreePermission(settings.backupTreeUri)
 
@@ -145,6 +151,8 @@ fun SettingsScreen(
                 RowDivider()
                 SettingsRow(stringResource(R.string.settings_export_csv), stringResource(R.string.settings_export_sub), onClick = { pendingExport = ExportFormat.CSV })
                 RowDivider()
+                SettingsRow(stringResource(R.string.settings_import_clue), stringResource(R.string.settings_import_clue_sub), onClick = { clueOpener.launch(arrayOf("application/zip", "application/json", "application/octet-stream")) })
+                RowDivider()
                 SettingsRow(stringResource(R.string.settings_categories), stringResource(R.string.settings_categories_sub), onClick = onCategories)
                 RowDivider()
                 SettingsSwitchRow(
@@ -162,6 +170,7 @@ fun SettingsScreen(
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 
+    ClueImportDialogs(clueUi, sv)
     pendingExport?.let { format ->
         AlertDialog(
             onDismissRequest = { pendingExport = null },

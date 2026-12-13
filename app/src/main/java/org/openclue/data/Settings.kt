@@ -11,6 +11,8 @@ import org.openclue.core.model.DayEntry
 data class Settings(
     val hiddenCategories: Set<String> = emptySet(),
     val customCategories: Map<String, List<String>> = emptyMap(),
+    /** Extra options (raw ids) added to a default category, e.g. from a Clue import. */
+    val customOptions: Map<String, List<String>> = emptyMap(),
     val confirmedCycles: Set<Long> = emptySet(),
     val alertsDisabled: Boolean = false,
     val autoBackup: Boolean = false,

@@ -65,4 +65,4 @@ fun categoryLabel(categoryId: String): String = categoryLabels[categoryId]?.let 
 
 @Composable
 fun optionLabel(categoryId: String, optionId: String): String =
-    optionLabels[categoryId to optionId]?.let { stringResource(it) } ?: optionId
+    optionLabels[categoryId to optionId]?.let { stringResource(it) } ?: optionId.replace('_', ' ')

@@ -27,6 +27,12 @@ import org.openclue.backup.ignoring
 import org.openclue.core.model.CategoryCheck
 import org.openclue.core.model.validateCustomCategory
 import org.openclue.data.Settings
+import org.openclue.importer.ClueImportResult
+import org.openclue.importer.NotAClueExportException
+import org.openclue.importer.WrongPasswordException
+import org.openclue.importer.openClueZip
+import org.openclue.importer.parseClueMeasurements
+import java.time.LocalDate
 
 sealed interface PhraseUi {
     data object Hidden : PhraseUi
@@ -40,6 +46,17 @@ enum class ExportFormat(val mime: String, val extension: String) {
     CSV("text/csv", "csv"),
 }
 
+sealed interface ClueUi {
+    data object Idle : ClueUi
+    data object Working : ClueUi
+    data class NeedsPassword(val wrong: Boolean) : ClueUi
+    data class Preview(val days: Int, val first: LocalDate, val last: LocalDate, val otherCategories: Int, val skipped: Int) : ClueUi
+    data class Failed(val message: Int) : ClueUi
+}
+
+/** One-shot result of a Clue import. */
+data class ClueDone(val days: Int, val skipped: Int)
+
 class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val clue = app as OpenClueApp
     private val repo = clue.repository
@@ -50,6 +67,84 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _phrase = MutableStateFlow<PhraseUi>(PhraseUi.Hidden)
     val phrase: StateFlow<PhraseUi> = _phrase
+
+    private val _clue = MutableStateFlow<ClueUi>(ClueUi.Idle)
+    val clueState: StateFlow<ClueUi> = _clue
+    private var clueUri: Uri? = null
+    private var clueResult: ClueImportResult? = null
+    private val clueDone = Channel<ClueDone>(Channel.BUFFERED)
+
+    /** One-shot: emits once per finished Clue import. */
+    val clueDoneEvents = clueDone.receiveAsFlow()
+
+    /** Picked file: tries it without a password; asks for one when the zip is encrypted. */
+    fun startClueImport(uri: Uri?) {
+        if (uri == null) return
+        clueUri = uri
+        openClue(null, wrong = false)
+    }
+
+    /** [password] is wiped once used. */
+    fun submitClueImport(password: CharArray) = openClue(password, wrong = true)
+
+    fun cancelClueImport() {
+        clueUri = null
+        clueResult = null
+        _clue.value = ClueUi.Idle
+    }
+
+    private fun openClue(password: CharArray?, wrong: Boolean) {
+        val uri = clueUri ?: return
+        if (_clue.value == ClueUi.Working) return
+        _clue.value = ClueUi.Working
+        viewModelScope.launch {
+            val ui: ClueUi = try {
+                val result = withContext(Dispatchers.IO) {
+                    val text = (resolver.openInputStream(uri) ?: throw java.io.IOException("no stream")).use { openClueZip(it, password) }
+                    parseClueMeasurements(text)
+                }
+                if (result.days.isEmpty()) {
+                    ClueUi.Failed(R.string.import_err_empty)
+                } else {
+                    clueResult = result
+                    ClueUi.Preview(
+                        result.days.size, LocalDate.ofEpochDay(result.days.first().date), LocalDate.ofEpochDay(result.days.last().date),
+                        result.customCategories.size, result.skippedRecords,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: WrongPasswordException) {
+                ClueUi.NeedsPassword(wrong = wrong && !e.missing)
+            } catch (e: NotAClueExportException) {
+                ClueUi.Failed(R.string.import_err_not_clue)
+            } catch (e: OutOfMemoryError) {
+                ClueUi.Failed(R.string.import_err_generic)
+            } catch (e: Exception) {
+                ClueUi.Failed(R.string.import_err_generic)
+            } finally {
+                password?.fill('\u0000')
+            }
+            _clue.value = ui
+        }
+    }
+
+    fun confirmClueImport() {
+        val r = clueResult ?: return
+        if (_clue.value is ClueUi.Working) return
+        _clue.value = ClueUi.Working
+        viewModelScope.launch {
+            try {
+                repo.importDays(r.days, r.customCategories, r.customOptions)
+                clueDone.trySend(ClueDone(r.days.size, r.skippedRecords))
+                cancelClueImport()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _clue.value = ClueUi.Failed(R.string.import_err_save)
+            }
+        }
+    }
 
     private val messages = Channel<Int>(Channel.BUFFERED)
 

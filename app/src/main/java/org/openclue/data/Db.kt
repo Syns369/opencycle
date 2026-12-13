@@ -52,6 +52,14 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "openclue.db",
         writableDatabase.delete("days", "date = ?", arrayOf(epochDay.toString()))
     }
 
+    /** Writes day rows and kv pairs in ONE transaction. */
+    fun putAll(days: List<SealedRecord>, kv: Map<String, ByteArray>) {
+        writableDatabase.transaction {
+            for (r in days) insertWithOnConflict("days", null, dayValues(r.epochDay, r.blob, r.updatedAt), SQLiteDatabase.CONFLICT_REPLACE)
+            for ((k, v) in kv) insertWithOnConflict("kv", null, kvValues(k, v), SQLiteDatabase.CONFLICT_REPLACE)
+        }
+    }
+
     /** Replaces every row of `days` and `kv` in one transaction. */
     fun replaceAll(kv: Map<String, ByteArray>, days: List<SealedRecord>) {
         writableDatabase.transaction {
