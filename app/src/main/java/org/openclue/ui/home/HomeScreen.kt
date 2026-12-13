@@ -73,6 +73,9 @@ fun HomeScreen(
     val stats by vm.stats.collectAsState()
     val today by vm.today.collectAsState()
     val forecast = prediction as? Prediction.Forecast
+    // While the encrypted history is being read, show the plain ring without the "log your first
+    // period" hint, so a large history (e.g. a Clue import) never looks empty for a few seconds.
+    val loaded by vm.loaded.collectAsState()
     val permissionOk = rememberTreePermission(settings.backupTreeUri)
     val banner = backupBanner(settings, permissionOk, System.currentTimeMillis())
 
@@ -105,7 +108,7 @@ fun HomeScreen(
         HomeBanners(settings, banner, unreadable, onPhrase, onSettings, onRestore)
         if (forecast == null) {
             CycleRing(null, "", null, Color.Unspecified, stringResource(R.string.home_no_data))
-            Text(
+            if (loaded) Text(
                 stringResource(R.string.home_no_data),
                 color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 16.sp,
                 modifier = Modifier.fillMaxWidth(),
