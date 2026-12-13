@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.ui.log
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +10,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -36,8 +35,8 @@ import org.openclue.ui.theme.Palette
 private class FlowChoice(val flow: Flow, val label: Int, val dot: Dp)
 
 private val FlowChoices = listOf(
-    FlowChoice(Flow.NONE, R.string.log_flow_none, 10.dp),
-    FlowChoice(Flow.SPOTTING, R.string.log_flow_spotting, 8.dp),
+    FlowChoice(Flow.NONE, R.string.log_flow_none, 14.dp),
+    FlowChoice(Flow.SPOTTING, R.string.log_flow_spotting, 6.dp),
     FlowChoice(Flow.LIGHT, R.string.log_flow_light, 12.dp),
     FlowChoice(Flow.MEDIUM, R.string.log_flow_medium, 16.dp),
     FlowChoice(Flow.HEAVY, R.string.log_flow_heavy, 20.dp),
@@ -49,28 +48,29 @@ fun FlowButtons(selected: Flow?, onSelect: (Flow?) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for (c in FlowChoices) {
             val on = selected == c.flow
+            val shape = RoundedCornerShape(14.dp)
             Column(
                 Modifier
                     .weight(1f)
-                    .heightIn(min = 72.dp)
-                    .background(if (on) Palette.AccentTint else Palette.Card, RoundedCornerShape(14.dp))
-                    .border(1.5.dp, if (on) Palette.Accent else Palette.Line, RoundedCornerShape(14.dp))
+                    .height(64.dp)
+                    .background(if (on) Palette.AccentTint else Palette.Card, shape)
+                    .border(if (on) 2.dp else 1.dp, if (on) Palette.Accent else Palette.Outline, shape)
                     .selectable(selected = on, role = Role.RadioButton) { onSelect(if (on) null else c.flow) }
-                    .padding(vertical = 10.dp, horizontal = 2.dp),
+                    .padding(horizontal = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             ) {
                 Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
                     val dot = Modifier.size(c.dot)
                     if (c.flow == Flow.NONE) {
-                        Box(dot.border(1.5.dp, Palette.InkMuted, CircleShape))
+                        Box(dot.border(1.5.dp, Palette.DotEmpty, CircleShape))
                     } else {
                         Box(dot.background(Palette.Accent, CircleShape))
                     }
                 }
                 Text(
                     stringResource(c.label),
-                    color = if (on) Palette.AccentDeep else Palette.InkSoft,
+                    color = if (on) Palette.AccentDeep else Palette.Ink,
                     fontFamily = BodyFont,
                     fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
                     fontSize = 10.sp,
@@ -94,21 +94,22 @@ fun TagChips(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (o in options) {
             val on = o in selected
+            val shape = RoundedCornerShape(20.dp)
             Box(
                 Modifier
-                    .heightIn(min = 44.dp)
-                    .background(if (on) Palette.AccentTint else Palette.Chip, RoundedCornerShape(22.dp))
-                    .border(BorderStroke(1.5.dp, if (on) Palette.Accent else Palette.Chip), RoundedCornerShape(22.dp))
+                    .height(40.dp)
+                    .background(if (on) Palette.Ink else Palette.Card, shape)
+                    .border(1.dp, if (on) Palette.Ink else Palette.Outline, shape)
                     .selectable(selected = on, role = Role.Checkbox) { onToggle(o) }
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     label(o),
-                    color = if (on) Palette.AccentDeep else Palette.Ink,
+                    color = if (on) Palette.OnInk else Palette.Ink,
                     fontFamily = BodyFont,
-                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
                 )
             }
         }
