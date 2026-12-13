@@ -77,7 +77,13 @@ class Repository(private val db: Db, private val vault: Vault) {
     /** Replaces all data with the backup file. @throws org.openclue.backup.WrongPhraseException, org.openclue.backup.BadBackupException */
     suspend fun restore(file: InputStream, phrase: String) = guarded { vault.restore(file, phrase); loadLocked() }
 
-    suspend fun changePhrase(): List<String> = guarded { vault.changePhrase() }
+    /** New phrase; the settings get phraseSaved = false in the same transaction. */
+    suspend fun changePhrase(): List<String> = guarded {
+        checkWritable()
+        checkSettingsWritable()
+        val next = _settings.value.copy(phraseSaved = false)
+        vault.changePhrase(settingsToBytes(next)).also { _settings.value = next }
+    }
 
     suspend fun phrase(): List<String> = guarded { vault.phrase() }
 

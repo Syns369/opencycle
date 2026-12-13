@@ -81,8 +81,11 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
         }
     }
 
-    /** New phrase for the SAME master; old backups keep their old phrase. */
-    internal suspend fun changePhrase(): List<String> = withContext(Dispatchers.IO) {
+    /**
+     * New phrase for the SAME master; old backups keep their old phrase. [settingsJson] (with phraseSaved = false)
+     * is written in the same transaction, so the "save your phrase" nag can never be lost.
+     */
+    internal suspend fun changePhrase(settingsJson: ByteArray): List<String> = withContext(Dispatchers.IO) {
         withMaster { master ->
             val words = newPhrase()
             val normalized = words.joinToString(" ")
@@ -90,6 +93,7 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
                 mapOf(
                     Db.PHRASE_ENVELOPE to EnvelopeCodec.encode(PhraseEnvelope.create(master, normalized)),
                     Db.PHRASE_SEALED to sealPhrase(master, normalized),
+                    Db.SETTINGS_SEALED to sealSettings(master, settingsJson),
                 ),
             )
             words

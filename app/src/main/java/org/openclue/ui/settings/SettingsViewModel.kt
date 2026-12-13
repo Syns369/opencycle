@@ -254,18 +254,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 setPhrase(gen, PhraseUi.Failed)
                 return@launch
             }
-            // The new words are shown whatever happens next; the "unsaved" flag is retried.
+            // phraseSaved = false was written with the new phrase, in one transaction.
             setPhrase(gen, PhraseUi.Shown(words, changed = true))
-            for (attempt in 1..3) {
-                try {
-                    repo.updateSettings { it.copy(phraseSaved = false) }
-                    break
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    kotlinx.coroutines.delay(500L * attempt)
-                }
-            }
         }
     }
 
