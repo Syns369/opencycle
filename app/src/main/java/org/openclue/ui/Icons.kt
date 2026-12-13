@@ -50,5 +50,12 @@ object AppIcons {
     )
     val Back = stroked("back", "M15 5l-7 7l7 7", autoMirror = true)
     val Forward = stroked("forward", "M9 5l7 7l-7 7", autoMirror = true)
+    val Check = stroked("check", "M5 12.5l4.5 4.5L19 7.5")
+    val Key = stroked(
+        "key",
+        "M11 15.5a3.5 3.5 0 1 0-7 0a3.5 3.5 0 1 0 7 0", "M10 13l9-9", "M16 7l3 3", "M13.5 9.5l2 2",
+    )
+    val Folder = stroked("folder", "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z")
+    val Import = stroked("import", "M12 4v11", "M7 10.5l5 5l5-5", "M5 20h14")
     val Plus = stroked("plus", "M12 5v14", "M5 12h14")
 }
