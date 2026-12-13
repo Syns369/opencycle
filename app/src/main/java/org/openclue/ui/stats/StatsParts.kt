@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import org.openclue.ui.AppIcons
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -266,8 +269,14 @@ private fun SymptomRow(s: PhaseSymptom) {
 internal fun AlertCard(alerts: Set<Alert>) {
     Card(4.dp) {
         if (alerts.isEmpty()) {
-            Text(stringResource(R.string.stats_no_alert), color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            Text(stringResource(R.string.stats_no_alert_body), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 13.sp, lineHeight = 19.5.sp)
+            // Mockup: 22 dp stroke-2 check circle (#4E6B5E), 12 dp before the text, nudged 1 dp down.
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                Icon(AppIcons.CheckCircle, null, Modifier.padding(top = 1.dp).size(22.dp), tint = Palette.FertileDark)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.stats_no_alert), color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text(stringResource(R.string.stats_no_alert_body), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 13.sp, lineHeight = 19.5.sp)
+                }
+            }
         } else {
             Text(stringResource(R.string.stats_alerts), color = Palette.AccentDeep, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             for (a in Alert.entries.filter { it in alerts }) {
