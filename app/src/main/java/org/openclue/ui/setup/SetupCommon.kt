@@ -59,8 +59,20 @@ import org.openclue.ui.AppIcons
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 
-/** Height of the top bar row (arrow) shared by every page. */
-private val TopBarHeight = 56.dp
+/**
+ * Header geometry shared by every wizard page, so the badge, title and body sit at the same y on all of them
+ * and the horizontal slide never reads as vertical movement. Page-specific controls go below the body text.
+ */
+internal object SetupLayout {
+    const val TOP_BAR_DP = 56
+    const val PAGE_TOP_DP = 32
+    const val PAGE_SIDE_DP = 24
+    const val PAGE_BOTTOM_DP = 16
+    const val BADGE_DP = 72
+    const val BADGE_TO_TITLE_DP = 20
+    const val TITLE_TO_BODY_DP = 12
+    const val BADGE_TOP_DP = TOP_BAR_DP + PAGE_TOP_DP
+}
 
 /** What the current page wants in the pinned button area; set by [SetupPage], drawn by [SetupFrame]. */
 internal class SetupHost {
@@ -79,7 +91,7 @@ internal fun SetupFrame(state: SetupState, onBack: () -> Unit, page: @Composable
     val host = remember { SetupHost() }
     host.step = state.step
     Column(Modifier.fillMaxSize().background(Palette.Background).systemBarsPadding()) {
-        Box(Modifier.fillMaxWidth().height(TopBarHeight).padding(start = 12.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.fillMaxWidth().height(SetupLayout.TOP_BAR_DP.dp).padding(start = 12.dp), contentAlignment = Alignment.CenterStart) {
             if (state.showBackArrow) {
                 IconButton(onClick = onBack, Modifier.size(48.dp)) {
                     Icon(AppIcons.Back, stringResource(R.string.restore_back), Modifier.size(24.dp), tint = Palette.Ink)
@@ -124,7 +136,7 @@ internal fun SetupPage(
     // During a transition the leaving page recomposes too: only the page for the current step may publish.
     if (step == host.step) SideEffect { host.actions = actions }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = SetupLayout.PAGE_SIDE_DP.dp, end = SetupLayout.PAGE_SIDE_DP.dp, top = SetupLayout.PAGE_TOP_DP.dp, bottom = SetupLayout.PAGE_BOTTOM_DP.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
         content = content,
     )
@@ -134,11 +146,11 @@ internal fun SetupPage(
 @Composable
 internal fun SetupHeader(title: String, body: String? = null, badge: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.size(72.dp).background(Palette.AccentTint, CircleShape), contentAlignment = Alignment.Center) { badge() }
-        Spacer(Modifier.height(20.dp))
+        Box(Modifier.size(SetupLayout.BADGE_DP.dp).background(Palette.AccentTint, CircleShape), contentAlignment = Alignment.Center) { badge() }
+        Spacer(Modifier.height(SetupLayout.BADGE_TO_TITLE_DP.dp))
         Text(title, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 28.sp))
         if (body != null) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(SetupLayout.TITLE_TO_BODY_DP.dp))
             Text(body, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp), color = Palette.InkSoft)
         }
     }

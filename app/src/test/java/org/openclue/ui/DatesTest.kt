@@ -21,3 +21,15 @@ class DatesTest {
 
     @Test fun emptyHistory() = assertEquals(emptyList<String>(), historyLabels(emptyList(), Locale.ENGLISH))
 }
+
+class ShortDateTest {
+    private val date = LocalDate.parse("2026-12-13")
+
+    @Test fun frenchNumericDate() = assertEquals("13/12/2026", formatShortNumeric(date, Locale.FRANCE))
+
+    @Test fun englishNumericDate() = assertEquals("12/13/2026", formatShortNumeric(date, Locale.US))
+
+    @Test fun yearIsAlwaysFourDigits() {
+        assertEquals("05/03/2026", formatShortNumeric(LocalDate.parse("2026-03-05"), Locale.FRANCE))
+    }
+}

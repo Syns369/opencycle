@@ -9,14 +9,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -30,6 +34,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.openclue.R
 import org.openclue.core.model.DayEntry
 import org.openclue.core.model.LogEdit
@@ -52,12 +58,14 @@ import org.openclue.core.predict.cycleStarts
 import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
 import org.openclue.ui.NoPersonalizedLearning
-import org.openclue.ui.formatFull
+import org.openclue.ui.formatShortNumeric
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 
 private const val NOTE_DEBOUNCE_MS = 500L
 
+/** Day log as a full-height modal bottom sheet: swipe down, tap outside, back or the arrow close it. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogScreen(vm: AppViewModel, epochDay: Long, onBack: () -> Unit, onSettings: () -> Unit) {
     var day by rememberSaveable { mutableLongStateOf(epochDay) }
@@ -80,34 +88,53 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onBack: () -> Unit, onSettings: 
     val cycleDay = cycleStarts(entries.values).lastOrNull { !it.isAfter(date) }
         ?.let { java.time.temporal.ChronoUnit.DAYS.between(it, date).toInt() + 1 }
 
-    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
-        DayHeader(
-            title = formatFull(date),
-            subtitle = cycleDay?.let { stringResource(R.string.log_day_number, it) },
-            canNext = !date.plusDays(1).isAfter(today),
-            onBack = onBack,
-            onPrev = { day -= 1 },
-            onNext = { day += 1 },
-        )
-        Box(Modifier.fillMaxWidth().heightIn(min = 24.dp).padding(horizontal = 20.dp)) {
-            when {
-                failed -> Text(stringResource(R.string.log_save_failed), color = Palette.Error, fontFamily = BodyFont, fontSize = 13.sp)
-                showSaved -> Text(stringResource(R.string.log_saved), color = Palette.FertileDark, fontFamily = BodyFont, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    // Arrow and system back slide the sheet away first; a swipe or a tap outside has already hidden it.
+    val close: () -> Unit = { scope.launch { sheetState.hide() }.invokeOnCompletion { onBack() } }
+    ModalBottomSheet(
+        onDismissRequest = onBack,
+        sheetState = sheetState,
+        containerColor = Palette.Background,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        dragHandle = { BottomSheetDefaults.DragHandle() },
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Spacer(Modifier.height(16.dp))
+            val rel = when (date) {
+                today -> stringResource(R.string.log_today)
+                today.minusDays(1) -> stringResource(R.string.log_yesterday)
+                else -> null
             }
-        }
-        if (isFuture) {
-            Text(
-                stringResource(R.string.log_future),
-                color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 16.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(24.dp),
+            val cycle = cycleDay?.let { stringResource(R.string.log_day_number, it) }
+            DayHeader(
+                title = formatShortNumeric(date),
+                subtitle = listOfNotNull(rel, cycle).joinToString(" \u00B7 "),
+                canNext = !date.plusDays(1).isAfter(today),
+                onBack = close,
+                onPrev = { day -= 1 },
+                onNext = { day += 1 },
             )
-        } else {
-            // key(day): stepping to another day disposes the form, which flushes a pending note.
-            key(day) {
-                if (loaded) {
-                    LogForm(vm, day, onSettings)
-                } else {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Palette.Accent) }
+            Box(Modifier.fillMaxWidth().heightIn(min = 24.dp).padding(horizontal = 20.dp)) {
+                when {
+                    failed -> Text(stringResource(R.string.log_save_failed), color = Palette.Error, fontFamily = BodyFont, fontSize = 13.sp)
+                    showSaved -> Text(stringResource(R.string.log_saved), color = Palette.FertileDark, fontFamily = BodyFont, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            if (isFuture) {
+                Text(
+                    stringResource(R.string.log_future),
+                    color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 16.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                )
+            } else {
+                // key(day): stepping to another day disposes the form, which flushes a pending note.
+                key(day) {
+                    if (loaded) {
+                        LogForm(vm, day, onSettings)
+                    } else {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Palette.Accent) }
+                    }
                 }
             }
         }
@@ -115,12 +142,13 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onBack: () -> Unit, onSettings: 
 }
 
 @Composable
-private fun DayHeader(title: String, subtitle: String?, canNext: Boolean, onBack: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun DayHeader(title: String, subtitle: String, canNext: Boolean, onBack: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit) {
+    Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconTap(AppIcons.Back, stringResource(R.string.log_back), true, onBack)
         Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, textAlign = TextAlign.Center)
-            if (subtitle != null) Text(subtitle, color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 13.sp)
+            Text(title, color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
+            // Fixed-height line: the row never changes height whether or not a label applies.
+            Text(subtitle, Modifier.height(18.dp), color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 13.sp, maxLines = 1)
         }
         IconTap(AppIcons.Back, stringResource(R.string.log_prev_day), true, onPrev)
         IconTap(AppIcons.Forward, stringResource(R.string.log_next_day), canNext, onNext)

@@ -42,6 +42,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
@@ -143,7 +145,11 @@ fun OpenClueNav(vm: AppViewModel) {
             }
             composable(Routes.PHRASE) { PhraseScreen(sv, onBack = { nav.popBackStack() }, onSaved = { nav.popBackStack() }) }
             composable(Routes.CATEGORIES) { CategoriesScreen(vm, sv, onBack = { nav.popBackStack() }) }
-            composable(Routes.LOG, arguments = listOf(navArgument("epochDay") { type = NavType.LongType })) {
+            dialog(
+                Routes.LOG,
+                arguments = listOf(navArgument("epochDay") { type = NavType.LongType }),
+                dialogProperties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+            ) {
                 val today by vm.today.collectAsState()
                 val day = it.arguments?.getLong("epochDay") ?: today.toEpochDay()
                 LogScreen(vm, day, onBack = { nav.popBackStack() }, onSettings = { nav.openTab(Routes.SETTINGS) })

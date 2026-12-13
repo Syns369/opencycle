@@ -2,7 +2,9 @@
 package org.openclue.ui
 
 import java.time.LocalDate
+import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
 import java.util.Locale
 
@@ -31,3 +33,9 @@ fun historyLabels(starts: List<LocalDate>, locale: Locale = Locale.getDefault())
 /** "Saturday 12 December" / "Samedi 12 décembre", no year, first letter capitalised. */
 fun formatWeekdayDayMonth(date: LocalDate, locale: Locale = Locale.getDefault()): String =
     date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale)).replaceFirstChar { it.titlecase(locale) }
+
+/** Numeric short date with a 4-digit year, localized: "13/12/2026" (fr), "12/13/2026" (en-US). */
+fun formatShortNumeric(date: LocalDate, locale: Locale = Locale.getDefault()): String {
+    val pattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.SHORT, null, IsoChronology.INSTANCE, locale)
+    return date.format(DateTimeFormatter.ofPattern(pattern.replace(Regex("y+"), "yyyy"), locale))
+}
