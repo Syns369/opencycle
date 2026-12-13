@@ -38,6 +38,15 @@ private val flowLevels = mapOf("light" to Flow.LIGHT, "medium" to Flow.MEDIUM, "
 /** Clue type id -> OpenClue default category id. */
 private val knownTypes = mapOf("pain" to "pain", "feelings" to "mood", "energy" to "energy", "skin" to "skin", "discharge" to "discharge")
 
+/** Clue option id -> OpenClue option id, per OpenClue category. Options absent here are kept raw and registered as custom options. */
+private val optionMap: Map<String, Map<String, String>> = mapOf(
+    "pain" to mapOf("migraine" to "headache"),
+    "mood" to mapOf("fine" to "calm", "angry" to "irritable"),
+    "energy" to mapOf("exhausted" to "low", "tired" to "low", "ok" to "normal", "energetic" to "high"),
+    "skin" to mapOf("good" to "clear", "ok" to "clear"),
+    "discharge" to mapOf("none" to "dry"),
+)
+
 private val defaultOptions: Map<String, Set<String>> = defaultCategories.associate { it.id to it.options.toSet() }
 
 private class DayAcc {
@@ -51,11 +60,9 @@ private class DayAcc {
 fun clueOptionLabel(id: String): String = id.replace('_', ' ')
 
 fun sleepBucket(minutes: Double): String = when {
-    minutes < 360 -> "lt6h"
-    minutes < 420 -> "6to7h"
-    minutes < 480 -> "7to8h"
-    minutes < 540 -> "8to9h"
-    else -> "gt9h"
+    minutes < 360 -> "bad"
+    minutes < 420 -> "ok"
+    else -> "good"
 }
 
 /**
@@ -133,7 +140,8 @@ private fun applyRecord(
         custom.getOrPut(cat) { LinkedHashSet() }.add(label)
         tag(cat, label)
     }
-    fun knownTag(cat: String, optionId: String) {
+    fun knownTag(cat: String, clueId: String) {
+        val optionId = optionMap[cat]?.get(clueId) ?: clueId
         tag(cat, optionId)
         if (optionId !in defaultOptions.getValue(cat)) extra.getOrPut(cat) { LinkedHashSet() }.add(optionId)
     }
@@ -167,7 +175,7 @@ private fun applyRecord(
         "sex_life" -> {
             val opts = optionsOf(elements)
             if (opts.isEmpty()) return false
-            opts.forEach { if (it == "high_sex_drive") tag("libido", it) else customTag("sex_life", it) }
+            opts.forEach { if (it == "high_sex_drive") tag("libido", "high") else customTag("sex_life", it) }
         }
         else -> {
             val opts = optionsOf(elements)

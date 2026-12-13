@@ -10,27 +10,15 @@ package org.openclue.core.model
  */
 data class Category(val id: String, val options: List<String>)
 
-/** Option ids reuse Clue's ids so imports map 1:1. */
+/** Default categories and options, in display order. ClueImport maps Clue's ids onto these. */
 val defaultCategories: List<Category> = listOf(
-    Category(
-        "pain",
-        listOf(
-            "period_cramps", "headache", "migraine", "breast_tenderness", "lower_back",
-            "leg", "joint", "ovulation", "pain_free",
-        ),
-    ),
-    Category(
-        "mood",
-        listOf(
-            "happy", "fine", "sensitive", "sad", "mood_swings",
-            "irritable", "angry", "anxious", "insecure", "indifferent",
-        ),
-    ),
-    Category("energy", listOf("exhausted", "tired", "ok", "energetic")),
-    Category("sleep", listOf("lt6h", "6to7h", "7to8h", "8to9h", "gt9h")),
-    Category("skin", listOf("acne", "oily", "dry", "itchy", "ok", "good")),
-    Category("libido", listOf("low", "normal", "high_sex_drive")),
-    Category("discharge", listOf("none", "sticky", "creamy", "egg_white")),
+    Category("pain", listOf("period_cramps", "headache", "lower_back", "breast_tenderness", "belly")),
+    Category("mood", listOf("happy", "calm", "sensitive", "irritable", "sad", "anxious")),
+    Category("energy", listOf("low", "normal", "high")),
+    Category("sleep", listOf("bad", "ok", "good")),
+    Category("skin", listOf("clear", "acne", "dry", "oily")),
+    Category("libido", listOf("low", "normal", "high")),
+    Category("discharge", listOf("dry", "sticky", "creamy", "egg_white")),
 )
 
 fun categoryStringKey(categoryId: String) = "cat_$categoryId"
