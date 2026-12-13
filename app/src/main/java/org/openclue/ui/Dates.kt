@@ -27,3 +27,7 @@ fun historyLabels(starts: List<LocalDate>, locale: Locale = Locale.getDefault())
     val f = DateTimeFormatter.ofPattern("d MMM yyyy", locale)
     return starts.map { it.format(f) }
 }
+
+/** "Saturday 12 December" / "Samedi 12 décembre", no year, first letter capitalised. */
+fun formatWeekdayDayMonth(date: LocalDate, locale: Locale = Locale.getDefault()): String =
+    date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale)).replaceFirstChar { it.titlecase(locale) }
