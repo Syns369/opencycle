@@ -348,4 +348,5 @@
     </plurals>
     <string name="history_recurring_none">Rien ne revient encore dans au moins 3 cycles.</string>
     <string name="history_recurring_note">Sur toute ton histoire. Tes tendances, pas des normes.</string>
+    <string name="history_symptom">%1$s : %2$s</string>
 </resources>

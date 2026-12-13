@@ -36,6 +36,7 @@ import org.openclue.core.stats.HistoryStats
 import org.openclue.core.stats.Phase
 import org.openclue.core.stats.Trend
 import org.openclue.core.stats.YearStats
+import org.openclue.ui.log.categoryLabel
 import org.openclue.ui.log.optionLabel
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
@@ -211,7 +212,11 @@ internal fun Recurring(h: HistoryStats) {
                         Phase.PREMENSTRUAL -> R.string.history_when_premenstrual
                     },
                 )
-                pluralStringResource(R.plurals.history_recurring_line, n, optionLabel(r.tag, r.value), wh, n, of)
+                pluralStringResource(
+                    R.plurals.history_recurring_line, n,
+                    stringResource(R.string.history_symptom, categoryLabel(r.tag), optionLabel(r.tag, r.value).lowercase()),
+                    wh, n, of,
+                )
             }
             Text(lines.joinToString("\n"), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 14.sp, lineHeight = 22.4.sp)
         }
