@@ -112,3 +112,26 @@ class DayStatesTest {
         assertEquals(0, leadingBlanks(first, DayOfWeek.TUESDAY))
     }
 }
+
+class CalendarGridTest {
+    @Test fun december2026NeedsFiveMondayRows() = assertEquals(5, weekRows(YearMonth.of(2026, 12), DayOfWeek.MONDAY))
+
+    @Test fun february2021NeedsFourRows() = assertEquals(4, weekRows(YearMonth.of(2021, 2), DayOfWeek.MONDAY))
+
+    @Test fun august2026NeedsSixRows() = assertEquals(6, weekRows(YearMonth.of(2026, 8), DayOfWeek.MONDAY))
+
+    @Test fun loggedWhenTagsOrNote() {
+        val m = dayStates(
+            YearMonth.of(2026, 12),
+            listOf(
+                DayEntry(d("2026-12-01").toEpochDay(), tags = mapOf("mood" to listOf("calm"))),
+                DayEntry(d("2026-12-02").toEpochDay(), note = "x"),
+                DayEntry(d("2026-12-03").toEpochDay(), tags = mapOf("mood" to emptyList())),
+            ),
+            Prediction.NoData, d("2026-12-10"),
+        )
+        assertTrue(m.getValue(d("2026-12-01")).logged)
+        assertTrue(m.getValue(d("2026-12-02")).logged)
+        assertFalse(m.getValue(d("2026-12-03")).logged)
+    }
+}

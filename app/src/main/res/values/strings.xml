@@ -129,7 +129,10 @@
     <string name="cal_legend_spotting">Spotting</string>
     <string name="cal_legend_predicted">Predicted period</string>
     <string name="cal_legend_fertile">Estimated fertile window</string>
-    <string name="cal_legend_ovulation">Estimated ovulation</string>
+    <string name="cal_legend_logged">Logged day</string>
+    <string name="cal_summary_item">%1$s: %2$s</string>
+    <string name="cal_nothing_logged">Nothing logged that day.</string>
+    <string name="cal_edit_day">Edit this day</string>
     <string name="cal_legend_today">Today</string>
     <string name="stats_title">Statistics</string>
     <string name="stats_empty">Statistics appear once you have logged two periods in a row. Log the first day of each period and they will build up here.</string>
