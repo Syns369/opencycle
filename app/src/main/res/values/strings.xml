@@ -188,6 +188,7 @@
     <string name="settings_last_backup_never">No backup yet</string>
     <string name="settings_backup_note">Encrypted file. The 10 newest are kept.</string>
     <string name="settings_folder">Folder: %1$s</string>
+    <string name="settings_folder_unknown">selected folder</string>
     <string name="settings_folder_none">No folder chosen</string>
     <string name="settings_folder_choose">Choose</string>
     <string name="settings_folder_change">Change</string>

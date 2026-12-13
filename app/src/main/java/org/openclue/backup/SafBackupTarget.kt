@@ -19,13 +19,17 @@ class SafBackupTarget(private val context: Context, treeUri: Uri) : BackupTarget
 
     override fun create(name: String): OutputStream {
         val d = folder()
-        d.findFile(name)?.delete() // same minute twice: replace, never "name (1)"
         val file = d.createFile("application/octet-stream", name) ?: throw IOException("cannot create $name")
         return context.contentResolver.openOutputStream(file.uri, "w") ?: throw IOException("cannot open $name")
     }
 
     override fun delete(name: String) {
         folder().findFile(name)?.delete()
+    }
+
+    override fun rename(from: String, to: String) {
+        val f = folder().findFile(from) ?: throw FileNotFoundException(from)
+        if (!f.renameTo(to)) throw IOException("cannot rename to $to")
     }
 }
 

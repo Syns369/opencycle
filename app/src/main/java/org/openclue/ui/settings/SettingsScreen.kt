@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import org.openclue.R
-import org.openclue.backup.hasTreePermission
+import org.openclue.ui.home.rememberTreePermission
 import org.openclue.ui.AppViewModel
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
@@ -71,7 +71,7 @@ fun SettingsScreen(
     val csvSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.CSV.mime)) { sv.export(it, ExportFormat.CSV) }
 
     val hasFolder = settings.backupTreeUri != null
-    val accessOk = hasFolder && hasTreePermission(context, settings.backupTreeUri)
+    val accessOk = hasFolder && rememberTreePermission(settings.backupTreeUri)
 
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -98,7 +98,7 @@ fun SettingsScreen(
                 RowDivider()
                 SettingsRow(
                     title = if (hasFolder) {
-                        stringResource(R.string.settings_folder, folderName(settings.backupTreeUri))
+                        stringResource(R.string.settings_folder, folderName(settings.backupTreeUri) ?: stringResource(R.string.settings_folder_unknown))
                     } else {
                         stringResource(R.string.settings_folder_none)
                     },
@@ -195,5 +195,5 @@ fun SettingsScreen(
 }
 
 /** "primary:Syncthing/OpenClue" -> "Syncthing/OpenClue" (no IO: read from the tree URI itself). */
-private fun folderName(treeUri: String?): String =
-    treeUri?.let { Uri.parse(it).lastPathSegment }?.substringAfter(':')?.ifEmpty { null } ?: "…"
+private fun folderName(treeUri: String?): String? =
+    treeUri?.let { Uri.parse(it).lastPathSegment }?.substringAfter(':')?.ifEmpty { null }

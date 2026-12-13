@@ -10,6 +10,7 @@ interface BackupTarget {
     fun list(): List<String>
     fun create(name: String): OutputStream
     fun delete(name: String)
+    fun rename(from: String, to: String)
 }
 
 sealed interface BackupResult {
@@ -28,16 +29,27 @@ class BackupJob(
     private val onSuccess: suspend () -> Unit,
 ) {
     suspend fun run(): BackupResult {
-        val name = backupFileName(clock())
+        // Written under a name rotation never matches, then renamed: a failure or a concurrent
+        // run can never touch a finished backup.
+        val tmp = "$TMP_PREFIX${System.currentTimeMillis()}"
         try {
-            target.create(name).use { write(it) }
+            target.create(tmp).use { write(it) }
         } catch (e: Throwable) {
-            ignoring { target.delete(name) }
+            ignoring { target.delete(tmp) }
+            if (e is CancellationException) throw e
+            return BackupResult.Failure(e)
+        }
+        val name: String
+        try {
+            name = uniqueBackupName(backupFileName(clock()), target.list().toSet())
+            target.rename(tmp, name)
+        } catch (e: Throwable) {
+            ignoring { target.delete(tmp) }
             if (e is CancellationException) throw e
             return BackupResult.Failure(e)
         }
         // The file is complete; rotation problems must not turn it into a failure.
-        ignoring { filesToDelete(target.list()).forEach { ignoring { target.delete(it) } } }
+        ignoring { filesToDelete(target.list() - name, keep = 9).forEach { ignoring { target.delete(it) } } }
         return try {
             onSuccess()
             BackupResult.Success(name)
@@ -47,11 +59,17 @@ class BackupJob(
             BackupResult.Failure(e)
         }
     }
+
+    companion object {
+        const val TMP_PREFIX = ".openclue-tmp-"
+    }
 }
 
 internal inline fun ignoring(f: () -> Unit) {
     try {
         f()
+    } catch (e: CancellationException) {
+        throw e
     } catch (_: Exception) {
         // best effort
     }

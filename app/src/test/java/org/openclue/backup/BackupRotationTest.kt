@@ -36,4 +36,16 @@ class BackupRotationTest {
         val good = listOf("openclue-2026-01-01-0000.openclue", "openclue-2026-01-02-0000.openclue")
         assertEquals(listOf(good[0]), filesToDelete(bad + good, keep = 1))
     }
+
+    @Test fun suffixedNamesAreRotatedAndOrderedAfterTheirBase() {
+        val a = "openclue-2026-12-01-0312.openclue"
+        val b = "openclue-2026-12-01-0312-2.openclue"
+        val c = "openclue-2026-12-01-0312-10.openclue"
+        assertEquals(listOf(a, b), filesToDelete(listOf(c, b, a, name(5)), keep = 2))
+        assertEquals(b, uniqueBackupName(a, setOf(a)).replace("-2", "-2"))
+        assertEquals("openclue-2026-12-01-0312-3.openclue", uniqueBackupName(a, setOf(a, b)))
+    }
+
+    @Test fun tempNamesAreNeverRotated() =
+        assertEquals(emptyList<String>(), filesToDelete(listOf(".openclue-tmp-123"), keep = 0))
 }

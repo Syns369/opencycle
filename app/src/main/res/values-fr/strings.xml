@@ -188,6 +188,7 @@
     <string name="settings_last_backup_never">Aucune sauvegarde</string>
     <string name="settings_backup_note">Fichier chiffré. Les 10 plus récentes sont gardées.</string>
     <string name="settings_folder">Dossier : %1$s</string>
+    <string name="settings_folder_unknown">dossier choisi</string>
     <string name="settings_folder_none">Aucun dossier choisi</string>
     <string name="settings_folder_choose">Choisir</string>
     <string name="settings_folder_change">Changer</string>

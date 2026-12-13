@@ -6,12 +6,19 @@ import java.io.FileNotFoundException
 import java.time.LocalDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.openclue.OpenClueApp
 
 /** The one backup path, used by the worker and by "Back up now". */
 object BackupRunner {
-    suspend fun run(app: OpenClueApp): BackupResult {
+    /** One backup at a time in this process (worker and "Back up now"). */
+    private val lock = Mutex()
+
+    suspend fun run(app: OpenClueApp): BackupResult = lock.withLock { runLocked(app) }
+
+    private suspend fun runLocked(app: OpenClueApp): BackupResult {
         val repo = app.repository
         repo.isLoaded.first { it }
         val uri = repo.settings.value.backupTreeUri

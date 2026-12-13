@@ -89,9 +89,19 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val old = repo.settings.value.backupTreeUri
-        update { it.copy(backupTreeUri = uri.toString(), autoBackup = it.autoBackup || enableAuto) }
-        if (old != null && old != uri.toString()) {
-            ignoring { resolver.releasePersistableUriPermission(Uri.parse(old), flags) }
+        viewModelScope.launch {
+            try {
+                repo.updateSettings { it.copy(backupTreeUri = uri.toString(), autoBackup = it.autoBackup || enableAuto) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                messages.trySend(R.string.settings_save_failed)
+                return@launch
+            }
+            // Only once the new folder is stored: a failed save must not lose the old access.
+            if (old != null && old != uri.toString()) {
+                ignoring { resolver.releasePersistableUriPermission(Uri.parse(old), flags) }
+            }
         }
     }
 
@@ -113,39 +123,61 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         return check
     }
 
+    /** Bumped when the screen is left, so a result arriving later is dropped. */
+    private var phraseGen = 0
+
+    private fun setPhrase(gen: Int, ui: PhraseUi) {
+        if (gen == phraseGen) _phrase.value = ui
+    }
+
     fun showPhrase() {
         if (_phrase.value == PhraseUi.Loading) return
         _phrase.value = PhraseUi.Loading
+        val gen = phraseGen
         viewModelScope.launch {
-            _phrase.value = try {
+            val ui = try {
                 PhraseUi.Shown(repo.phrase(), changed = false)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 PhraseUi.Failed
             }
+            setPhrase(gen, ui)
         }
     }
 
     /** New phrase; it counts as unsaved until the user confirms. */
     fun changePhrase() {
         _phrase.value = PhraseUi.Loading
+        val gen = phraseGen
         viewModelScope.launch {
-            _phrase.value = try {
-                val words = repo.changePhrase()
-                repo.updateSettings { it.copy(phraseSaved = false) }
-                PhraseUi.Shown(words, changed = true)
+            val words = try {
+                repo.changePhrase()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                PhraseUi.Failed
+                setPhrase(gen, PhraseUi.Failed)
+                return@launch
+            }
+            // The new words are shown whatever happens next; the "unsaved" flag is retried.
+            setPhrase(gen, PhraseUi.Shown(words, changed = true))
+            for (attempt in 1..3) {
+                try {
+                    repo.updateSettings { it.copy(phraseSaved = false) }
+                    break
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    kotlinx.coroutines.delay(500L * attempt)
+                }
             }
         }
     }
 
     /** The words must not stay in memory once the screen is left. */
     fun forgetPhrase() {
-        if (_phrase.value != PhraseUi.Loading) _phrase.value = PhraseUi.Hidden
+        phraseGen++
+        _phrase.value = PhraseUi.Hidden
     }
 
     fun export(uri: Uri?, format: ExportFormat) {

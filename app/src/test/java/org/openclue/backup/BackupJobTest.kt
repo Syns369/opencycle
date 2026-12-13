@@ -24,6 +24,7 @@ private class FakeTarget(initial: List<String> = emptyList()) : BackupTarget {
         }
     }
     override fun delete(name: String) { files.remove(name) }
+    override fun rename(from: String, to: String) { files[to] = files.remove(from)!! }
 }
 
 class BackupJobTest {
@@ -64,5 +65,32 @@ class BackupJobTest {
         val target = FakeTarget()
         val r = BackupJob(target, { now }, { it.write(7) }, { throw IllegalStateException("x") }).run()
         assertTrue(r is BackupResult.Failure)
+        assertTrue("openclue-2026-12-12-0312.openclue" in target.files)
+    }
+
+    @Test fun rotationNeverDeletesTheNewFileEvenWithFutureStamps() = runBlocking {
+        val future = (1..10).map { "openclue-2030-01-%02d-0312.openclue".format(it) }
+        val target = FakeTarget(future)
+        val r = BackupJob(target, { now }, { it.write(1) }, { }).run()
+        assertTrue(r is BackupResult.Success)
+        assertTrue("openclue-2026-12-12-0312.openclue" in target.files)
+        assertEquals(10, target.files.size)
+        assertFalse(future[0] in target.files)
+    }
+
+    @Test fun sameMinuteTwiceKeepsBothAndNamesSecondWithSuffix() = runBlocking {
+        val target = FakeTarget()
+        BackupJob(target, { now }, { it.write(1) }, { }).run()
+        val r = BackupJob(target, { now }, { it.write(2) }, { }).run()
+        assertEquals(BackupResult.Success("openclue-2026-12-12-0312-2.openclue"), r)
+        assertEquals(setOf("openclue-2026-12-12-0312.openclue", "openclue-2026-12-12-0312-2.openclue"), target.files.keys)
+    }
+
+    @Test fun failedSecondRunInSameMinuteKeepsFirstFileAndLeavesNoTemp() = runBlocking {
+        val target = FakeTarget()
+        BackupJob(target, { now }, { it.write(1) }, { }).run()
+        val r = BackupJob(target, { now }, { it.write(2); throw IOException("x") }, { }).run()
+        assertTrue(r is BackupResult.Failure)
+        assertEquals(listOf("openclue-2026-12-12-0312.openclue"), target.files.keys.toList())
     }
 }
