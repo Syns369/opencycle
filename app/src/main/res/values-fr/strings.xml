@@ -245,6 +245,9 @@
         <item quantity="other">%d enregistrements illisibles seront ignorés.</item>
     </plurals>
     <string name="import_confirm">Importer</string>
+    <string name="import_clue_options_head">Options de Clue absentes d\'OpenClue :</string>
+    <string name="import_clue_options_add">Les ajouter à mes saisies</string>
+    <string name="import_clue_options_stats">Les garder pour les statistiques seulement</string>
     <plurals name="import_done">
         <item quantity="one">%d jour importé.</item>
         <item quantity="other">%d jours importés.</item>
@@ -275,6 +278,8 @@
     <string name="categories_builtin">Intégrées</string>
     <string name="categories_custom">Tes catégories</string>
     <string name="categories_custom_none">Aucune pour l\'instant.</string>
+    <string name="categories_clue">Options venues de Clue</string>
+    <string name="categories_clue_sub">Les afficher dans les saisies</string>
     <string name="categories_add">Ajouter une catégorie</string>
     <string name="categories_name">Nom</string>
     <string name="categories_options">Options, séparées par des virgules</string>

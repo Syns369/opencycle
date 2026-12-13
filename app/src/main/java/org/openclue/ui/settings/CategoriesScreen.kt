@@ -40,12 +40,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.openclue.R
-import org.openclue.core.model.displayName
+import org.openclue.data.isClueCategory
 import org.openclue.core.model.CategoryCheck
 import org.openclue.core.model.defaultCategories
 import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
 import org.openclue.ui.log.categoryLabel
+import org.openclue.ui.log.optionLabel
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 
@@ -77,6 +78,12 @@ fun CategoriesScreen(vm: AppViewModel, sv: SettingsViewModel, onBack: () -> Unit
             }
         }
 
+        if (settings.customOptions.values.any { it.isNotEmpty() } || settings.customCategories.keys.any { isClueCategory(it, settings) }) {
+            SettingsCard {
+                SettingsSwitchRow(stringResource(R.string.categories_clue), stringResource(R.string.categories_clue_sub), settings.clueOptionsShown) { sv.setClueOptionsShown(it) }
+            }
+        }
+
         SectionTitle(stringResource(R.string.categories_custom))
         SettingsCard {
             if (settings.customCategories.isEmpty()) {
@@ -84,13 +91,13 @@ fun CategoriesScreen(vm: AppViewModel, sv: SettingsViewModel, onBack: () -> Unit
             }
             settings.customCategories.entries.forEachIndexed { i, (label, opts) ->
                 if (i > 0) RowDivider()
-                SettingsRow(displayName(label), opts.joinToString(", ", transform = ::displayName)) {
+                SettingsRow(categoryLabel(label), opts.map { optionLabel(label, it) }.joinToString(", ")) {
                     Box(
                         Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { deleting = label }.padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            stringResource(R.string.categories_delete, displayName(label)),
+                            stringResource(R.string.categories_delete, categoryLabel(label)),
                             color = Palette.AccentText, fontFamily = BodyFont, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                         )
                     }
@@ -143,7 +150,7 @@ fun CategoriesScreen(vm: AppViewModel, sv: SettingsViewModel, onBack: () -> Unit
     deleting?.let { label ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.categories_delete_title, displayName(label))) },
+            title = { Text(stringResource(R.string.categories_delete_title, categoryLabel(label))) },
             text = { Text(stringResource(R.string.categories_delete_text)) },
             confirmButton = {
                 TextButton(onClick = {

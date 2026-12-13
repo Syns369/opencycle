@@ -245,6 +245,9 @@
         <item quantity="other">%d records cannot be read and will be left out.</item>
     </plurals>
     <string name="import_confirm">Import</string>
+    <string name="import_clue_options_head">Clue options OpenClue doesn\'t have:</string>
+    <string name="import_clue_options_add">Add them to my logging</string>
+    <string name="import_clue_options_stats">Keep them for statistics only</string>
     <plurals name="import_done">
         <item quantity="one">Imported %d day.</item>
         <item quantity="other">Imported %d days.</item>
@@ -275,6 +278,8 @@
     <string name="categories_builtin">Built-in</string>
     <string name="categories_custom">Your categories</string>
     <string name="categories_custom_none">None yet.</string>
+    <string name="categories_clue">Options from Clue</string>
+    <string name="categories_clue_sub">Show them when logging</string>
     <string name="categories_add">Add a category</string>
     <string name="categories_name">Name</string>
     <string name="categories_options">Options, separated by commas</string>

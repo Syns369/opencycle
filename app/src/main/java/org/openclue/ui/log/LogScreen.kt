@@ -61,7 +61,8 @@ import org.openclue.R
 import org.openclue.core.model.DayEntry
 import org.openclue.core.model.LogEdit
 import org.openclue.core.model.defaultCategories
-import org.openclue.core.model.displayName
+import org.openclue.core.model.visibleOptions
+import org.openclue.data.isClueCategory
 import org.openclue.core.predict.cycleStarts
 import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
@@ -243,15 +244,22 @@ private fun LogForm(vm: AppViewModel, day: Long, onCategories: () -> Unit) {
                 }
             }
             Card(spacing = 18.dp) {
+                // Options from Clue show only if the user chose so at import (or in Categories), or if this day already has them.
+                val showClue = settings.clueOptionsShown
                 for (c in defaultCategories.filter { it.id !in settings.hiddenCategories }) {
+                    val extra = settings.customOptions[c.id].orEmpty()
+                    val selected = stored.tags[c.id].orEmpty()
                     Section(categoryLabel(c.id)) {
-                        TagChips(c.options + settings.customOptions[c.id].orEmpty(), { optionLabel(c.id, it) }, stored.tags[c.id].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(c.id, it)) }
+                        TagChips(visibleOptions(c.options + extra, extra.toSet(), selected, showClue), { optionLabel(c.id, it) }, selected) { vm.edit(day, LogEdit.ToggleTag(c.id, it)) }
                     }
                 }
-                // Custom categories: the stored label is the category id; ids and options show through displayName.
+                // Custom categories: the stored label is the category id; labels resolve through categoryLabel / optionLabel.
                 for ((label, options) in settings.customCategories) {
-                    Section(displayName(label)) {
-                        TagChips(options, { displayName(it) }, stored.tags[label].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(label, it)) }
+                    val selected = stored.tags[label].orEmpty()
+                    val shown = if (isClueCategory(label, settings)) visibleOptions(options, options.toSet(), selected, showClue) else options
+                    if (shown.isEmpty()) continue
+                    Section(categoryLabel(label)) {
+                        TagChips(shown, { optionLabel(label, it) }, selected) { vm.edit(day, LogEdit.ToggleTag(label, it)) }
                     }
                 }
             }

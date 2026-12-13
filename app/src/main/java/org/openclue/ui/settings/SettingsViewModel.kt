@@ -51,7 +51,11 @@ sealed interface ClueUi {
     data object Idle : ClueUi
     data object Working : ClueUi
     data class NeedsPassword(val wrong: Boolean) : ClueUi
-    data class Preview(val days: Int, val first: LocalDate, val last: LocalDate, val otherCategories: Int, val skipped: Int) : ClueUi
+    data class Preview(
+        val days: Int, val first: LocalDate, val last: LocalDate, val otherCategories: Int, val skipped: Int,
+        /** The export has options or categories OpenClue lacks: ask whether they appear on the log screen. */
+        val hasClueOptions: Boolean = false,
+    ) : ClueUi
     data class Failed(val message: Int) : ClueUi
 }
 
@@ -117,6 +121,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                     ClueUi.Preview(
                         result.days.size, LocalDate.ofEpochDay(result.days.first().date), LocalDate.ofEpochDay(result.days.last().date),
                         result.customCategories.size, result.skippedRecords,
+                        hasClueOptions = result.customCategories.isNotEmpty() || result.customOptions.isNotEmpty(),
                     )
                 }
             } catch (e: CancellationException) {
@@ -136,13 +141,13 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun confirmClueImport() {
+    fun confirmClueImport(showClueOptions: Boolean = true) {
         val r = clueResult ?: return
         if (_clue.value is ClueUi.Working) return
         _clue.value = ClueUi.Working
         viewModelScope.launch {
             try {
-                val written = repo.importDays(r.days, r.customCategories, r.customOptions)
+                val written = repo.importDays(r.days, r.customCategories, r.customOptions, showClueOptions)
                 clueDone.trySend(ClueDone(written, r.skippedRecords))
                 cancelClueImport()
             } catch (e: CancellationException) {
@@ -215,6 +220,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setCategoryVisible(id: String, visible: Boolean) =
         update { it.copy(hiddenCategories = if (visible) it.hiddenCategories - id else it.hiddenCategories + id) }
+
+    fun setClueOptionsShown(shown: Boolean) = update { it.copy(clueOptionsShown = shown) }
 
     fun deleteCustomCategory(label: String) = update { it.copy(customCategories = it.customCategories - label) }
 
