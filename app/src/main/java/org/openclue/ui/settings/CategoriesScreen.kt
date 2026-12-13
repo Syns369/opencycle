@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.openclue.R
+import org.openclue.core.model.displayName
 import org.openclue.core.model.CategoryCheck
 import org.openclue.core.model.defaultCategories
 import org.openclue.ui.AppIcons
@@ -78,13 +79,13 @@ fun CategoriesScreen(vm: AppViewModel, sv: SettingsViewModel, onBack: () -> Unit
             }
             settings.customCategories.entries.forEachIndexed { i, (label, opts) ->
                 if (i > 0) RowDivider()
-                SettingsRow(label, opts.joinToString(", ")) {
+                SettingsRow(displayName(label), opts.joinToString(", ", transform = ::displayName)) {
                     Box(
                         Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { sv.deleteCustomCategory(label) }.padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            stringResource(R.string.categories_delete, label),
+                            stringResource(R.string.categories_delete, displayName(label)),
                             color = Palette.AccentText, fontFamily = BodyFont, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                         )
                     }

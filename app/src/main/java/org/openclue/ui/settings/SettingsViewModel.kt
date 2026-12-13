@@ -28,6 +28,7 @@ import org.openclue.core.model.CategoryCheck
 import org.openclue.core.model.validateCustomCategory
 import org.openclue.data.Settings
 import org.openclue.importer.ClueImportResult
+import org.openclue.importer.ClueNoteLabels
 import org.openclue.importer.NotAClueExportException
 import org.openclue.importer.WrongPasswordException
 import org.openclue.importer.openClueZip
@@ -101,7 +102,13 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             val ui: ClueUi = try {
                 val result = withContext(Dispatchers.IO) {
                     val text = (resolver.openInputStream(uri) ?: throw java.io.IOException("no stream")).use { openClueZip(it, password) }
-                    parseClueMeasurements(text)
+                    val res = getApplication<Application>().resources
+                    val labels = ClueNoteLabels(
+                        weight = res.getString(R.string.import_note_weight),
+                        bbt = res.getString(R.string.import_note_bbt),
+                        tag = res.getString(R.string.import_note_tag),
+                    )
+                    parseClueMeasurements(text, LocalDate.now(), labels)
                 }
                 if (result.days.isEmpty()) {
                     ClueUi.Failed(R.string.import_err_empty)

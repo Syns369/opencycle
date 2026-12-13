@@ -30,6 +30,9 @@ data class ClueImportResult(
     val customOptions: Map<String, List<String>> = emptyMap(),
 )
 
+/** Prefixes of the note lines made from Clue's weight, BBT and free tags; resolved from string resources at import time. */
+data class ClueNoteLabels(val weight: String = "Weight", val bbt: String = "BBT", val tag: String = "Tag")
+
 private val flowLevels = mapOf("light" to Flow.LIGHT, "medium" to Flow.MEDIUM, "heavy" to Flow.HEAVY, "very_heavy" to Flow.HEAVY)
 
 /** Clue type id -> OpenClue default category id. */
@@ -55,8 +58,11 @@ fun sleepBucket(minutes: Double): String = when {
     else -> "gt9h"
 }
 
-/** Pure. @throws NotAClueExportException when [json] is not a JSON array. */
-fun parseClueMeasurements(json: String): ClueImportResult {
+/**
+ * Pure. Records dated after [today] are left out and counted as skipped.
+ * @throws NotAClueExportException when [json] is not a JSON array.
+ */
+fun parseClueMeasurements(json: String, today: LocalDate, labels: ClueNoteLabels = ClueNoteLabels()): ClueImportResult {
     val root = try {
         Json.parseToJsonElement(json)
     } catch (e: Exception) {
@@ -69,7 +75,7 @@ fun parseClueMeasurements(json: String): ClueImportResult {
     var skipped = 0
     for (rec in records) {
         val ok = try {
-            applyRecord(rec, days, custom, extra)
+            applyRecord(rec, today.toEpochDay(), labels, days, custom, extra)
         } catch (e: Exception) {
             false
         }
@@ -103,6 +109,8 @@ private fun numberOf(elements: List<JsonElement>, field: String): BigDecimal? {
 
 private fun applyRecord(
     rec: JsonElement,
+    lastDay: Long,
+    labels: ClueNoteLabels,
     days: HashMap<Long, DayAcc>,
     custom: MutableMap<String, LinkedHashSet<String>>,
     extra: MutableMap<String, LinkedHashSet<String>>,
@@ -111,6 +119,7 @@ private fun applyRecord(
     val date = obj["date"]?.text()?.let {
         try { LocalDate.parse(it).toEpochDay() } catch (e: DateTimeException) { null }
     } ?: return false
+    if (date > lastDay) return false
     val type = obj["type"]?.text()?.trim()?.takeIf { it.isNotEmpty() } ?: return false
     val elements = when (val v = obj["value"]) {
         is JsonArray -> v.toList()
@@ -144,16 +153,16 @@ private fun applyRecord(
         }
         "weight" -> {
             val kg = numberOf(elements, "kilograms") ?: return false
-            acc().notes.add(1 to "Weight: ${kg.stripTrailingZeros().toPlainString()} kg")
+            acc().notes.add(1 to "${labels.weight}: ${kg.stripTrailingZeros().toPlainString()} kg")
         }
         "bbt" -> {
             val c = numberOf(elements, "celsius") ?: return false
-            acc().notes.add(2 to "BBT: ${c.stripTrailingZeros().toPlainString()} °C")
+            acc().notes.add(2 to "${labels.bbt}: ${c.stripTrailingZeros().toPlainString()} °C")
         }
         "tags" -> {
             val texts = optionsOf(elements)
             if (texts.isEmpty()) return false
-            texts.forEach { acc().notes.add(0 to "Tag: $it") }
+            texts.forEach { acc().notes.add(0 to "${labels.tag}: $it") }
         }
         "sex_life" -> {
             val opts = optionsOf(elements)

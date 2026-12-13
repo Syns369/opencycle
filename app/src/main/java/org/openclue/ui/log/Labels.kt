@@ -4,6 +4,7 @@ package org.openclue.ui.log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import org.openclue.R
+import org.openclue.core.model.displayName
 
 /** Static id -> string table (no reflection, so resource shrinking keeps every label). CategoriesTest checks it covers [org.openclue.core.model.defaultCategories]. */
 val categoryLabels: Map<String, Int> = mapOf(
@@ -61,8 +62,8 @@ val optionLabels: Map<Pair<String, String>, Int> = mapOf(
 )
 
 @Composable
-fun categoryLabel(categoryId: String): String = categoryLabels[categoryId]?.let { stringResource(it) } ?: categoryId
+fun categoryLabel(categoryId: String): String = categoryLabels[categoryId]?.let { stringResource(it) } ?: displayName(categoryId)
 
 @Composable
 fun optionLabel(categoryId: String, optionId: String): String =
-    optionLabels[categoryId to optionId]?.let { stringResource(it) } ?: optionId.replace('_', ' ')
+    optionLabels[categoryId to optionId]?.let { stringResource(it) } ?: displayName(optionId)

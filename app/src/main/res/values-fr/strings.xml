@@ -228,6 +228,9 @@
     <string name="import_password_body">Cet export est protégé. Saisissez le mot de passe choisi lors du téléchargement depuis Clue.</string>
     <string name="import_password_wrong">Mot de passe incorrect.</string>
     <string name="import_password_open">Ouvrir</string>
+    <string name="import_note_weight">Poids</string>
+    <string name="import_note_bbt">Température basale</string>
+    <string name="import_note_tag">Étiquette</string>
     <string name="import_preview_title">Importer depuis Clue</string>
     <string name="import_preview">%1$d jours du %2$s au %3$s, %4$d autres catégories.</string>
     <string name="import_preview_skipped">%1$d enregistrements illisibles seront ignorés.</string>

@@ -47,6 +47,7 @@ import org.openclue.R
 import org.openclue.core.model.DayEntry
 import org.openclue.core.model.LogEdit
 import org.openclue.core.model.defaultCategories
+import org.openclue.core.model.displayName
 import org.openclue.core.predict.cycleStarts
 import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
@@ -172,10 +173,10 @@ private fun LogForm(vm: AppViewModel, day: Long, onSettings: () -> Unit) {
                 TagChips(c.options + settings.customOptions[c.id].orEmpty(), { optionLabel(c.id, it) }, stored.tags[c.id].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(c.id, it)) }
             }
         }
-        // Custom categories: the stored label is the category id and each option shows as stored.
+        // Custom categories: the stored label is the category id; ids and options show through displayName.
         for ((label, options) in settings.customCategories) {
-            Section(label.replace('_', ' ')) {
-                TagChips(options, { it }, stored.tags[label].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(label, it)) }
+            Section(displayName(label)) {
+                TagChips(options, { displayName(it) }, stored.tags[label].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(label, it)) }
             }
         }
         Section(stringResource(R.string.log_note)) {

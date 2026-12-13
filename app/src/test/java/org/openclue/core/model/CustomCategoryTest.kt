@@ -14,6 +14,14 @@ class CustomCategoryTest {
     @Test fun duplicateOptionsRemovedCaseInsensitive() =
         assertEquals(CategoryCheck.Ok("X", listOf("a", "b")), check("X", "a, A, b"))
 
+    @Test fun displayNameOfIds() {
+        assertEquals("Sex life", displayName("sex_life"))
+        assertEquals("Unknown ache", displayName("unknown_ache"))
+        assertEquals("Hydration", displayName("Hydration"))
+        assertEquals("École", displayName("école"))
+        assertEquals("", displayName(""))
+    }
+
     @Test fun blankName() = assertEquals(CategoryCheck.Error.BLANK_NAME, check("   ", "a"))
 
     @Test fun noOptions() = assertEquals(CategoryCheck.Error.NO_OPTIONS, check("X", " , "))

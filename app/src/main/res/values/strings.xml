@@ -228,6 +228,9 @@
     <string name="import_password_body">This export is protected. Enter the password you chose when you downloaded it from Clue.</string>
     <string name="import_password_wrong">Wrong password.</string>
     <string name="import_password_open">Open</string>
+    <string name="import_note_weight">Weight</string>
+    <string name="import_note_bbt">BBT</string>
+    <string name="import_note_tag">Tag</string>
     <string name="import_preview_title">Import from Clue</string>
     <string name="import_preview">%1$d days from %2$s to %3$s, %4$d other categories.</string>
     <string name="import_preview_skipped">%1$d records cannot be read and will be left out.</string>

@@ -22,3 +22,6 @@ fun validateCustomCategory(name: String, optionsText: String, existingCustom: Se
     if (options.isEmpty()) return CategoryCheck.Error.NO_OPTIONS
     return CategoryCheck.Ok(label, options)
 }
+
+/** Display text for a custom category or option id (and unknown imported ids): underscores become spaces, first letter capitalised. */
+fun displayName(id: String): String = id.replace('_', ' ').replaceFirstChar { it.titlecase() }

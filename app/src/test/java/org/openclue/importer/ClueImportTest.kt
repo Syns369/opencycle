@@ -16,7 +16,8 @@ import org.openclue.core.model.Flow
 
 class ClueImportTest {
     private val json: String = javaClass.getResource("/clue/measurements.json")!!.readText()
-    private val result by lazy { parseClueMeasurements(json) }
+    private val today: LocalDate = LocalDate.parse("2026-12-12")
+    private val result by lazy { parseClueMeasurements(json, today) }
 
     private fun day(iso: String): DayEntry = result.days.single { it.date == LocalDate.parse(iso).toEpochDay() }
 
@@ -85,6 +86,28 @@ class ClueImportTest {
     }
 
     @Test
+    fun noteLabelsComeFromTheCaller() {
+        val fr = parseClueMeasurements(json, today, ClueNoteLabels(weight = "Poids", bbt = "Température", tag = "Étiquette"))
+        val note = fr.days.single { it.date == LocalDate.parse("2026-03-14").toEpochDay() }.note
+        assertEquals("Étiquette: Tried a new tea\nPoids: 61.5 kg\nTempérature: 36.55 °C", note)
+    }
+
+    @Test
+    fun futureRecordsAreSkipped() {
+        // Same file, "today" before its last days: those records count as skipped, nothing after today is kept.
+        val early = LocalDate.parse("2026-03-10")
+        val r = parseClueMeasurements(json, early)
+        assertTrue(r.days.all { it.date <= early.toEpochDay() })
+        assertTrue(r.skippedRecords > result.skippedRecords)
+        val futureRecords = parseClueMeasurements(
+            """[{"date":"2026-12-13","type":"period","value":[{"option":"light"}]},{"date":"2026-12-12","type":"period","value":[{"option":"light"}]}]""",
+            today,
+        )
+        assertEquals(1, futureRecords.skippedRecords)
+        assertEquals(listOf(today.toEpochDay()), futureRecords.days.map { it.date })
+    }
+
+    @Test
     fun brokenRecordsAreSkippedAndCounted() {
         assertEquals(9, result.skippedRecords)
         assertEquals(18, result.days.size)
@@ -94,7 +117,7 @@ class ClueImportTest {
     @Test
     fun notAnArrayOrNotJsonThrows() {
         for (bad in listOf("{}", "hello", "")) {
-            try { parseClueMeasurements(bad); fail("expected for '$bad'") } catch (_: NotAClueExportException) { }
+            try { parseClueMeasurements(bad, today); fail("expected for '$bad'") } catch (_: NotAClueExportException) { }
         }
     }
 
@@ -169,7 +192,7 @@ class ClueImportTest {
     fun realSampleParsesWithoutSkips() {
         val path = System.getenv("OPENCLUE_CLUE_SAMPLE")
         assumeTrue(!path.isNullOrBlank())
-        val r = parseClueMeasurements(File(path!!).readText())
+        val r = parseClueMeasurements(File(path!!).readText(), LocalDate.now())
         println("REAL-SAMPLE days=${r.days.size} skipped=${r.skippedRecords} customCategories=${r.customCategories.size}")
         assertEquals(0, r.skippedRecords)
         assertTrue(r.days.isNotEmpty())
