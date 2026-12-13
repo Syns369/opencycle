@@ -4,13 +4,19 @@
 
 The root [README](../README.md) is the public page for future users. This file is the project status for development.
 
+## Release 1.0.0 (2026-12-13)
+
+- `main` is version **1.0.0** (versionCode 1). The R8 release build was run on the phone (`just release-test`: release APK signed with the local debug key): setup, Clue import, log, stats, history, backup, restore with the phrase, no crash in logcat. Permissions: WAKE_LOCK, RECEIVE_BOOT_COMPLETED, FOREGROUND_SERVICE only.
+- Play Store bundle: `just bundle` builds `app/build/outputs/bundle/release/app-release.aab`, signed with the upload key named by the env var `OPENCLUE_SIGNING` (a `.properties` file outside the repo: storeFile, storePassword, keyAlias, keyPassword). The user creates the key; it never goes in git.
+- Before publishing: Clue trademark check on the name, Play Console account, privacy policy page, Data safety form (no data collected, no network), health app declaration, store listing and screenshots.
+
 ## Status (2026-12-13)
 
 - **v1 on `main`** (pushed 2026-12-13, branch `v1` kept). Tested on an Android 13 phone (MIUI) via adb: setup wizard, Clue import of a real multi-year export, home/log/calendar/stats/history/settings checked by screenshots. `just gate` passes; `just release` builds an unsigned minified APK (release build never run on a device yet).
 - Device testing workflow: phone in USB debugging, `just install` (MIUI asks to confirm installs on the phone; enable "Install via USB"). Debug builds allow screenshots (FLAG_SECURE only in release). `adb shell pm clear org.openclue` resets the app without reinstalling.
 - **Next steps / open decisions**:
   1. PDF export of statistics over the whole history (Settings) — wanted, not designed yet.
-  2. Run the release (R8) APK on the phone once; real automatic backup to a chosen folder (Syncthing destination still to decide); Clue trademark check before publishing.
+  2. Real automatic backup to a chosen folder (Syncthing destination still to decide); Clue trademark check before publishing.
 - Working rules decided with the user: every UI change starts from `docs/mockups/` (re-download from the artifact if it changed); subagents run on Opus, effort medium.
 - Plan: [superpowers/plans/2026-12-12-openclue-v1.md](superpowers/plans/2026-12-12-openclue-v1.md). Design: [design.md](design.md).
 - Mockups (Android, 6 screens): https://claude.ai/artifact/FmZUiBHqo8nT9Nj6tzXoZB — exact local copies in [mockups/](mockups/), the reference for every UI change.
@@ -82,6 +88,8 @@ Run `just --list`. Main recipes:
 - `just gate`: test + lint + build + no-INTERNET manifest check. Run before declaring work done.
 - `just install`: build and install the debug APK on the connected phone via adb.
 - `just release`: unsigned, minified release APK (`app/build/outputs/apk/release/app-release-unsigned.apk`).
+- `just release-test`: release APK signed with the local debug key, installed on the phone (device test of the R8 build only).
+- `just bundle`: signed Play Store AAB (needs `OPENCLUE_SIGNING`).
 - `just permissions`: lists the permissions of both APKs with aapt2 (builds both first) and fails on INTERNET or ACCESS_NETWORK_STATE. Expected: WAKE_LOCK, FOREGROUND_SERVICE, RECEIVE_BOOT_COMPLETED, plus OpenClue's own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION.
 
 Requires JDK 17 and the Android SDK pointed to by `ANDROID_HOME` (the justfile falls back to `%LOCALAPPDATA%\Android\Sdk`) (platform 36, build-tools 36.1.0).
