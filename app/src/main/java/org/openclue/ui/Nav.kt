@@ -45,10 +45,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import org.openclue.R
+import org.openclue.ui.calendar.CalendarScreen
 import org.openclue.ui.home.HomeScreen
 import org.openclue.ui.log.LogScreen
 import org.openclue.ui.onboarding.RestoreScreen
 import org.openclue.ui.onboarding.WelcomeScreen
+import org.openclue.ui.stats.StatsScreen
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 
@@ -121,8 +123,8 @@ fun OpenClueNav(vm: AppViewModel) {
             composable(Routes.HOME) {
                 HomeScreen(vm, onLog = { nav.navigate(Routes.log(it)) }, onSettings = { nav.openTab(Routes.SETTINGS) })
             }
-            composable(Routes.CALENDAR) { Placeholder(R.string.nav_calendar, true) }
-            composable(Routes.STATS) { Placeholder(R.string.nav_stats, true) }
+            composable(Routes.CALENDAR) { CalendarScreen(vm, onLog = { nav.navigate(Routes.log(it)) }) }
+            composable(Routes.STATS) { StatsScreen(vm) }
             composable(Routes.SETTINGS) { Placeholder(R.string.nav_settings, true) }
             composable(Routes.LOG, arguments = listOf(navArgument("epochDay") { type = NavType.LongType })) {
                 val day = it.arguments?.getLong("epochDay") ?: vm.today.value.toEpochDay()
