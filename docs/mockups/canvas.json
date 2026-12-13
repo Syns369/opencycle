@@ -38,11 +38,18 @@
       "y": 0
     },
     "Stats.dc.html": {
-      "h": 1220,
+      "h": 1320,
       "title": "Statistiques",
       "w": 390,
       "x": 1410,
       "y": 0
+    },
+    "Historique.dc.html": {
+      "x": 1410,
+      "y": 1440,
+      "w": 390,
+      "h": 1480,
+      "title": "Toute ton histoire"
     }
   },
   "createdOnFiles": {
@@ -80,7 +87,8 @@
     "Calendrier.dc.html",
     "Stats.dc.html",
     "Bienvenue.dc.html",
-    "Reglages.dc.html"
+    "Reglages.dc.html",
+    "Historique.dc.html"
   ],
   "pages": [],
   "title": "OpenClue maquettes"

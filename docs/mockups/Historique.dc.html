@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OpenClue – Toute ton histoire</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9E2F4F}a:hover{color:#7A1F3B}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1480px; box-sizing: border-box; background: #FBF7F3; font-family: 'DM Sans', sans-serif; color: #231B22; display: flex; flex-direction: column">
+  <main style="flex: 1; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+    <a href="Stats.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; color: #4A3F47; text-decoration: none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Statistiques</a>
+    <div>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 26px">Toute ton histoire</h1>
+      <div style="font-size: 14px; color: #6B5E66">De février 2018 à décembre 2026</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 14px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+        <div style="font-size: 12px; color: #6B5E66">Cycles notés</div>
+        <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 28px">112</div>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 14px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+        <div style="font-size: 12px; color: #6B5E66">Cycle médian</div>
+        <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 28px">28 j</div>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 14px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+        <div style="font-size: 12px; color: #6B5E66">Règles</div>
+        <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 28px">5 j</div>
+      </div>
+    </div>
+
+    <section style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Durée du cycle, année par année</h2>
+      <div role="img" aria-label="Cycle médian par année : 2018 30 jours, 2019 30, 2020 29, 2021 29, 2022 28, 2023 28, 2024 28, 2025 27, 2026 27. Les traits fins montrent le plus court et le plus long de chaque année." style="height: 170px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; align-items: end">
+        <sc-for list="{{years}}" as="y" hint-placeholder-count="9">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="font-size: 12px; font-weight: 600">{{y.v}}</div>
+            <div style="{{y.col}}">
+              <div style="{{y.range}}"></div>
+              <div style="{{y.dot}}"></div>
+            </div>
+            <div style="font-size: 11px; color: #6B5E66">{{y.label}}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 16px; font-size: 12px; color: #6B5E66">
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #B23A5B"></span>Médiane</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 3px; height: 12px; border-radius: 2px; background: #E7B9C7"></span>Plus court – plus long</span>
+      </div>
+      <div style="font-size: 14px; color: #4A3F47; line-height: 1.5">Tes cycles ont raccourci d'environ 3 jours depuis 2018.</div>
+    </section>
+
+    <section style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Durée des règles, année par année</h2>
+      <div role="img" aria-label="Durée médiane des règles par année : 2018 5 jours, 2019 5, 2020 6, 2021 5, 2022 5, 2023 6, 2024 5, 2025 5, 2026 5." style="display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; align-items: end; height: 92px">
+        <sc-for list="{{periods}}" as="p" hint-placeholder-count="9">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="font-size: 12px; font-weight: 600">{{p.v}}</div>
+            <div style="{{p.style}}"></div>
+            <div style="font-size: 11px; color: #6B5E66">{{p.label}}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Régularité, année par année</h2>
+      <sc-for list="{{reg}}" as="r" hint-placeholder-count="3">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #EDE4DE">
+          <span style="font-weight: 500">{{r.year}}</span>
+          <span style="color: #4A3F47">{{r.gap}}</span>
+          <span style="{{r.pill}}">{{r.label}}</span>
+        </div>
+      </sc-for>
+      <div style="font-size: 12px; color: #6B5E66">Écart entre le cycle le plus court et le plus long de l'année. Repère médical : 7 jours au plus.</div>
+    </section>
+
+    <section style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Ce qui revient le plus</h2>
+      <div style="font-size: 14px; color: #4A3F47; line-height: 1.6">Crampes les 2 premiers jours, dans 8 cycles sur 10.<br>Fatigue juste avant les règles, dans 6 cycles sur 10.<br>Boutons la semaine avant les règles, dans 4 cycles sur 10.</div>
+      <div style="font-size: 12px; color: #6B5E66">Sur toute ton histoire. Tes tendances, pas des normes.</div>
+    </section>
+
+    <div style="font-size: 13px; color: #4A3F47; line-height: 1.5; padding: 0 4px">Pour un rendez-vous médical, tu pourras exporter ce résumé en PDF depuis Réglages.</div>
+  </main>
+  <nav aria-label="Navigation principale" style="height: 72px; border-top: 1px solid #EDE4DE; background: #FFFFFF; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #6B5E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Aujourd'hui</a>
+    <a href="Calendrier.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #6B5E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendrier</a>
+    <a href="Stats.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600; text-decoration: none; color: #9E2F4F">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistiques</a>
+    <a href="Reglages.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #6B5E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1480}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Sample data only: median, shortest and longest cycle per year.
+    const data = [['2018', 30, 27, 34], ['2019', 30, 26, 33], ['2020', 29, 26, 33], ['2021', 29, 27, 32], ['2022', 28, 25, 31], ['2023', 28, 26, 30], ['2024', 28, 25, 31], ['2025', 27, 24, 30], ['2026', 27, 24, 29]];
+    const px = (d) => Math.round((d - 22) * 9);
+    const years = data.map(([y, med, lo, hi]) => ({
+      v: med,
+      label: "'" + y.slice(2),
+      col: 'position: relative; width: 100%; height: ' + px(36) + 'px',
+      range: 'position: absolute; left: calc(50% - 1.5px); width: 3px; border-radius: 2px; background: #E7B9C7; bottom: ' + px(lo) + 'px; height: ' + (px(hi) - px(lo)) + 'px',
+      dot: 'position: absolute; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 6px; background: #B23A5B; bottom: ' + (px(med) - 6) + 'px'
+    }));
+    const pdata = [['2018', 5], ['2019', 5], ['2020', 6], ['2021', 5], ['2022', 5], ['2023', 6], ['2024', 5], ['2025', 5], ['2026', 5]];
+    const periods = pdata.map(([y, v]) => ({
+      v, label: "'" + y.slice(2),
+      style: 'width: 100%; border-radius: 6px 6px 2px 2px; background: #E0607E; opacity: 0.8; height: ' + (v * 8) + 'px'
+    }));
+    const pill = (ok) => 'font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 12px; ' + (ok ? 'color: #2F5E4E; background: #E6F0EB' : 'color: #7A1F3B; background: #F8E4EA');
+    const reg = [['2026', 5], ['2025', 6], ['2024', 6], ['2023', 4], ['2022', 6], ['2021', 5], ['2020', 7], ['2019', 7], ['2018', 7]].map(([year, g]) => ({
+      year, gap: g + ' jours', label: g <= 7 ? 'Régulier' : 'Variable', pill: pill(g <= 7)
+    }));
+    return { years, periods, reg };
+  }
+}
+</script>
+</body>
+</html>
