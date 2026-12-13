@@ -19,6 +19,8 @@ data class Settings(
     val backupTreeUri: String? = null,
     val lastBackupOk: Long? = null, // epoch millis
     val phraseSaved: Boolean = false,
+    /** First-launch wizard finished (or a backup was restored through it). */
+    val setupDone: Boolean = false,
 )
 
 internal val AppJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }

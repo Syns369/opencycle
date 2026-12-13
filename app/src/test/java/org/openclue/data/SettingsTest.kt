@@ -17,6 +17,7 @@ class SettingsTest {
             autoBackup = true,
             backupTreeUri = "content://tree/x",
             lastBackupOk = 1_700_000_000_000L,
+            setupDone = true,
         )
         assertEquals(s, settingsFromBytes(settingsToBytes(s)))
     }
@@ -25,6 +26,13 @@ class SettingsTest {
     fun defaultsRoundTripAndUnknownKeysIgnored() {
         assertEquals(Settings(), settingsFromBytes(settingsToBytes(Settings())))
         assertEquals(Settings(alertsDisabled = true), settingsFromBytes("""{"alertsDisabled":true,"future":1}""".toByteArray()))
+    }
+
+    @Test
+    fun setupDoneDefaultsToFalseWhenAbsent() {
+        assertEquals(false, Settings().setupDone)
+        assertEquals(false, settingsFromBytes("""{"phraseSaved":true}""".toByteArray()).setupDone)
+        assertEquals(true, settingsFromBytes(settingsToBytes(Settings(setupDone = true))).setupDone)
     }
 
     @Test
