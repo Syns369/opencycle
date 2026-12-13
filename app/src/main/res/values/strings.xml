@@ -10,7 +10,7 @@
     <string name="log_title">Log a day</string>
 
     <string name="welcome_title">Your data stays yours</string>
-    <string name="welcome_intro">Everything stays on this phone, encrypted. OpenClue has no internet access.</string>
+    <string name="welcome_intro">Everything stays on this phone, encrypted. OpenClue has no internet access: nothing leaves without your say-so.</string>
     <string name="welcome_phrase_title">Your recovery phrase</string>
     <string name="welcome_word_description">Word %1$d: %2$s</string>
     <string name="welcome_print">Print</string>
@@ -153,7 +153,7 @@
     <string name="stats_alert_spotting">Spotting outside your period in several cycles.</string>
     <string name="stats_alert_hint">Check your logs first. If this persists, talk to a health professional.</string>
     <plurals name="stats_subtitle">
-        <item quantity="one">Over your last cycle</item>
+        <item quantity="one">Over %d cycle</item>
         <item quantity="other">Over your last %d cycles</item>
     </plurals>
     <string name="stats_tile_range">Shortest – longest</string>

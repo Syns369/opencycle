@@ -42,11 +42,14 @@ object AppIcons {
         "M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z",
         "M5 15V5a1 1 0 0 1 1-1h10",
     )
+    /** Printer from Bienvenue.dc.html (stroke 1.8; the paper-tray dot is a tiny ring). */
     val Print = stroked(
         "print",
-        "M6 9V3h12v6",
-        "M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2",
-        "M6 14h12v7H6z",
+        "M7 8V4.5A1.5 1.5 0 0 1 8.5 3h7A1.5 1.5 0 0 1 17 4.5V8",
+        "M7 17H5.5A2.5 2.5 0 0 1 3 14.5v-4A2.5 2.5 0 0 1 5.5 8h13a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H17",
+        "M8.5 13h7a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5v-5A1.5 1.5 0 0 1 8.5 13z",
+        "M17.5 10.6a0.4 0.4 0 1 0 0 0.8a0.4 0.4 0 1 0 0-0.8",
+        width = 1.8f,
     )
     val Back = stroked("back", "M15 5l-7 7l7 7", autoMirror = true, width = 2.2f)
     val Forward = stroked("forward", "M9 5l7 7l-7 7", autoMirror = true, width = 2.2f)

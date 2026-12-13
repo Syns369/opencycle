@@ -13,7 +13,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,7 +37,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -79,7 +78,7 @@ internal object SetupLayout {
     /** Button slots: a primary and a secondary are always reserved, so the area below the page never changes height. */
     const val PRIMARY_DP = 56
     const val SECONDARY_DP = 48
-    const val ACTION_GAP_DP = 12
+    const val ACTION_GAP_DP = 6
     const val ACTIONS_DP = PRIMARY_DP + ACTION_GAP_DP + SECONDARY_DP
 }
 
@@ -155,13 +154,13 @@ internal fun SetupPage(
     )
 }
 
-/** Badge (72 dp accent-tinted circle), title (28 sp) and optional body (16 sp), left-aligned. */
+/** Badge (56 dp accent-tinted circle), title (30 sp, as Bienvenue.dc.html) and optional body (16 sp), left-aligned. */
 @Composable
 internal fun SetupHeader(title: String, body: String? = null, badge: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.size(SetupLayout.BADGE_DP.dp).background(Palette.AccentTint, CircleShape), contentAlignment = Alignment.Center) { badge() }
         Spacer(Modifier.height(SetupLayout.BADGE_TO_TITLE_DP.dp))
-        Text(title, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 28.sp))
+        Text(title, style = MaterialTheme.typography.headlineLarge)
         if (body != null) {
             Spacer(Modifier.height(SetupLayout.TITLE_TO_BODY_DP.dp))
             Text(body, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp), color = Palette.InkSoft)
@@ -201,16 +200,15 @@ internal fun SetupPrimaryButton(text: String, enabled: Boolean = true, onClick: 
     ) { Text(text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = BodyFont) }
 }
 
+/** Secondary action as the mockup's text link: 15 sp medium, accent text, 48 dp tall, no outline. */
 @Composable
 internal fun SetupSecondaryButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    OutlinedButton(
+    TextButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth().height(SetupLayout.SECONDARY_DP.dp),
-        shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, Palette.Outline),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.Ink),
-    ) { Text(text, style = MaterialTheme.typography.labelLarge) }
+        colors = ButtonDefaults.textButtonColors(contentColor = Palette.AccentText),
+    ) { Text(text, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 15.sp) }
 }
 
 @Composable
