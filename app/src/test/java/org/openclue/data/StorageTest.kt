@@ -59,9 +59,17 @@ class StorageTest {
 
     @Test
     fun csvNeutralizesFormulas() {
-        val csv = entriesToCsv(listOf(DayEntry(19000, null, emptyMap(), "=1+1"), DayEntry(19001, null, emptyMap(), "-5")))
+        val notes = listOf("=1+1", "+1", "@SUM(A1)", "\tx", "\rx", "- bought pads", "-5", "a=b")
+        val csv = entriesToCsv(notes.mapIndexed { i, n -> DayEntry(19000L + i, null, emptyMap(), n) })
         val lines = csv.split("\r\n")
         assertEquals("2022-01-08,,,'=1+1", lines[1])
-        assertEquals("2022-01-09,,,'-5", lines[2])
+        assertEquals("2022-01-09,,,'+1", lines[2])
+        assertEquals("2022-01-10,,,'@SUM(A1)", lines[3])
+        assertEquals("2022-01-11,,,'\tx", lines[4])
+        assertEquals("2022-01-12,,,\"'\rx\"", lines[5]) // lone CR: prefixed, then quoted
+        // "-" is left alone: notes such as "- bought pads" stay intact.
+        assertEquals("2022-01-13,,,- bought pads", lines[6])
+        assertEquals("2022-01-14,,,-5", lines[7])
+        assertEquals("2022-01-15,,,a=b", lines[8])
     }
 }

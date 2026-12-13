@@ -51,9 +51,12 @@ fun entriesToCsv(entries: List<DayEntry>): String {
 /** Flow NONE is an explicit log and is kept; only no flow, no tags and a blank note is empty. */
 fun isEmptyEntry(e: DayEntry): Boolean = e.flow == null && e.tags.values.all { it.isEmpty() } && e.note.isBlank()
 
-/** Prefixes a quote on cells a spreadsheet would read as a formula, then applies RFC 4180 quoting. */
+/**
+ * Prefixes a quote on cells a spreadsheet would read as a formula (= + @ tab CR), then applies RFC 4180 quoting.
+ * "-" is not prefixed, so notes such as "- bought pads" stay intact.
+ */
 private fun csvField(raw: String): String {
-    val v = if (raw.isNotEmpty() && raw[0] in "=+-@") "'$raw" else raw
+    val v = if (raw.isNotEmpty() && raw[0] in "=+@\t\r") "'$raw" else raw
     return csvQuote(v)
 }
 
