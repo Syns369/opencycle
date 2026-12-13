@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -73,9 +74,9 @@ fun ringSegments(f: Prediction.Forecast, entries: Collection<DayEntry>): RingSeg
     )
 }
 
-private val PeriodBrush = listOf(Color(0xFFE0607E), Palette.Accent)
-private val FertileBrush = listOf(Color(0xFF9ED3BE), Color(0xFF5E9F8A), Color(0xFF3F7F6C))
-private val TrackBrush = listOf(Color(0xFFF1E7E2), Color(0xFFE7DAD4))
+private val PeriodStops = arrayOf(0.45f to Color(0xFFE0607E), 0.75f to Palette.Accent)
+private val FertileStops = arrayOf(0f to Color(0xFF9ED3BE), 0.6f to Color(0xFF5E9F8A), 1f to Color(0xFF3F7F6C))
+private val TrackStops = arrayOf(0f to Color(0xFFF1E7E2), 1f to Color(0xFFE7DAD4))
 
 /** 300 dp ring drawn on a 300-unit grid (stroke 22, radius 120) and scaled to the canvas. */
 @Composable
@@ -114,18 +115,22 @@ private fun DrawScope.drawRing(seg: RingSegments?) {
     val c = Offset(150f * k, 150f * k)
     val r = 120f * k
     val sw = 22f * k
-    // Core disc
+    // Core disc: oc-core is cx 50% cy 42% r 60% of the 208-unit disc box.
     drawCircle(
         Brush.radialGradient(
             0f to Color.White, 0.7f to Color(0xFFFDF3F0), 1f to Color(0xFFF6E6E4),
-            center = Offset(c.x, 126f * k), radius = 180f * k,
+            center = Offset(c.x, (46f + 0.42f * 208f) * k), radius = 0.6f * 208f * k,
         ),
         radius = 104f * k, center = c,
     )
     val box = Offset(c.x - r, c.y - r)
     val boxSize = Size(2 * r, 2 * r)
+    // The mockup draws the ring rotated -90 deg, so its object-box gradients turn with it:
+    // (0,0)->(1,1) runs bottom-left to top-right, (0,0)->(0,1) runs left to right.
+    val diagStart = Offset(30f * k, 270f * k)
+    val diagEnd = Offset(270f * k, 30f * k)
     drawArc(
-        Brush.linearGradient(TrackBrush, Offset.Zero, Offset(size.width, size.height)),
+        Brush.linearGradient(*TrackStops, start = diagStart, end = diagEnd),
         0f, 360f, false, box, boxSize, style = Stroke(sw),
     )
     if (seg == null) return
@@ -141,10 +146,10 @@ private fun DrawScope.drawRing(seg: RingSegments?) {
             alpha = alpha, style = Stroke(sw, cap = StrokeCap.Round),
         )
     }
-    seg.predicted?.let { arc(it, Brush.linearGradient(listOf(Palette.Accent, Palette.Accent)), 0.3f) }
-    seg.fertile?.let { arc(it, Brush.linearGradient(FertileBrush, Offset.Zero, Offset(size.width, size.height))) }
+    seg.predicted?.let { arc(it, SolidColor(Palette.Accent), 0.3f) }
+    seg.fertile?.let { arc(it, Brush.linearGradient(*FertileStops, start = diagStart, end = diagEnd)) }
     for (run in seg.period) {
-        arc(run, Brush.linearGradient(PeriodBrush, Offset(0f, 0.45f * size.height), Offset(0f, 0.75f * size.height)))
+        arc(run, Brush.linearGradient(*PeriodStops, start = Offset(30f * k, 0f), end = Offset(270f * k, 0f)))
     }
     // Today marker: white disc with a soft shadow and a dark dot.
     val a = ((seg.cycleDay - 0.5f) / seg.length) * 2f * PI.toFloat() - PI.toFloat() / 2f
