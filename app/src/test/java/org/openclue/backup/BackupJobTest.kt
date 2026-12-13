@@ -24,7 +24,6 @@ private class FakeTarget(initial: List<String> = emptyList()) : BackupTarget {
         }
     }
     override fun delete(name: String) { files.remove(name) }
-    override fun rename(from: String, to: String) { files[to] = files.remove(from)!! }
 }
 
 class BackupJobTest {

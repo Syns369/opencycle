@@ -45,7 +45,4 @@ class BackupRotationTest {
         assertEquals(b, uniqueBackupName(a, setOf(a)).replace("-2", "-2"))
         assertEquals("openclue-2026-12-01-0312-3.openclue", uniqueBackupName(a, setOf(a, b)))
     }
-
-    @Test fun tempNamesAreNeverRotated() =
-        assertEquals(emptyList<String>(), filesToDelete(listOf(".openclue-tmp-123"), keep = 0))
 }

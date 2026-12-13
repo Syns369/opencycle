@@ -10,7 +10,6 @@ interface BackupTarget {
     fun list(): List<String>
     fun create(name: String): OutputStream
     fun delete(name: String)
-    fun rename(from: String, to: String)
 }
 
 sealed interface BackupResult {
@@ -29,22 +28,19 @@ class BackupJob(
     private val onSuccess: suspend () -> Unit,
 ) {
     suspend fun run(): BackupResult {
-        // Written under a name rotation never matches, then renamed: a failure or a concurrent
-        // run can never touch a finished backup.
-        val tmp = "$TMP_PREFIX${System.currentTimeMillis()}"
-        try {
-            target.create(tmp).use { write(it) }
-        } catch (e: Throwable) {
-            ignoring { target.delete(tmp) }
-            if (e is CancellationException) throw e
-            return BackupResult.Failure(e)
-        }
+        // A name that does not exist yet, written directly (many SAF providers cannot rename).
+        // On failure only this new file is deleted, so no older backup is touched.
         val name: String
         try {
             name = uniqueBackupName(backupFileName(clock()), target.list().toSet())
-            target.rename(tmp, name)
         } catch (e: Throwable) {
-            ignoring { target.delete(tmp) }
+            if (e is CancellationException) throw e
+            return BackupResult.Failure(e)
+        }
+        try {
+            target.create(name).use { write(it) }
+        } catch (e: Throwable) {
+            ignoring { target.delete(name) }
             if (e is CancellationException) throw e
             return BackupResult.Failure(e)
         }
@@ -60,9 +56,6 @@ class BackupJob(
         }
     }
 
-    companion object {
-        const val TMP_PREFIX = ".openclue-tmp-"
-    }
 }
 
 internal inline fun ignoring(f: () -> Unit) {

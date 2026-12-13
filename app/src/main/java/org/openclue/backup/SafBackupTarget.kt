@@ -26,11 +26,6 @@ class SafBackupTarget(private val context: Context, treeUri: Uri) : BackupTarget
     override fun delete(name: String) {
         folder().findFile(name)?.delete()
     }
-
-    override fun rename(from: String, to: String) {
-        val f = folder().findFile(from) ?: throw FileNotFoundException(from)
-        if (!f.renameTo(to)) throw IOException("cannot rename to $to")
-    }
 }
 
 /** True while the app still holds read+write access to [treeUri]. */
