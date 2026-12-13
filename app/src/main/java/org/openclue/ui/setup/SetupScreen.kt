@@ -18,7 +18,10 @@ import org.openclue.ui.settings.SettingsViewModel
 fun SetupScreen(vm: AppViewModel, sv: SettingsViewModel, onFinished: () -> Unit, onExit: () -> Unit) {
     val setup: SetupViewModel = viewModel()
     val state by setup.state.collectAsState()
-    BackHandler { if (state.canGoBack) setup.dispatch(SetupAction.Back) else onExit() }
+    BackHandler {
+        // After a restore there is nothing to go back to and leaving would skip the end of the setup: stay.
+        if (state.canGoBack) setup.dispatch(SetupAction.Back) else if (!state.restored) onExit()
+    }
     if (state.restoring) {
         RestoreScreen(vm, onBack = { setup.dispatch(SetupAction.Back) }, onDone = { setup.dispatch(SetupAction.Restored) })
         return
@@ -30,7 +33,7 @@ fun SetupScreen(vm: AppViewModel, sv: SettingsViewModel, onFinished: () -> Unit,
         )
         SetupStep.PHRASE -> PhraseStep(setup, state)
         SetupStep.BACKUPS -> BackupStep(vm, sv, state, onNext = { setup.dispatch(SetupAction.Next) }, onLater = { setup.dispatch(SetupAction.Skip) })
-        SetupStep.IMPORT -> ImportStep(sv, state, onNext = { setup.dispatch(SetupAction.Next) }, onSkip = { setup.dispatch(SetupAction.Skip) })
+        SetupStep.IMPORT -> ImportStep(setup, sv, state, onNext = { setup.dispatch(SetupAction.Next) }, onSkip = { setup.dispatch(SetupAction.Skip) })
         SetupStep.DONE -> DoneStep(setup, onFinished)
     }
 }

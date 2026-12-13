@@ -251,7 +251,11 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** The words must not stay in memory once the screen is left. */
+    override fun onCleared() {
+        _phrase.value = PhraseUi.Hidden
+    }
+
+    /** The words must not stay in memory once the screen is explicitly left. */
     fun forgetPhrase() {
         phraseGen++
         _phrase.value = PhraseUi.Hidden

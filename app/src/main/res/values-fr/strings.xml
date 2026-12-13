@@ -257,7 +257,7 @@
     <string name="import_err_generic">Le fichier n\'a pas pu être lu.</string>
     <string name="import_err_save">Impossible d\'enregistrer les jours importés. Vos données sont inchangées.</string>
     <string name="phrase_title">Phrase de récupération</string>
-    <string name="phrase_loading">Ouverture de ta phrase…</string>
+    <string name="phrase_loading">Génération de ta phrase…</string>
     <string name="phrase_error">Impossible de lire la phrase.</string>
     <string name="phrase_changed_note">Voici ta nouvelle phrase. Elle n\'est affichée qu\'une seule fois. Les sauvegardes faites avant ne s\'ouvrent qu\'avec l\'ancienne : garde-la tant que tu en as besoin. Fais une nouvelle sauvegarde maintenant.</string>
     <string name="phrase_change_title">Changer de phrase ?</string>
@@ -308,4 +308,5 @@
     <string name="setup_done_body">OpenClue est prêt. Tout reste sur ce téléphone, chiffré.</string>
     <string name="setup_open">Ouvrir OpenClue</string>
     <string name="setup_finish_error">Impossible de terminer la configuration. Réessaie.</string>
+    <string name="setup_phrase_save_error">Impossible d\'enregistrer ton choix. Réessaie.</string>
 </resources>
