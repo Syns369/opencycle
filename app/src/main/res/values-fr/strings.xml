@@ -303,8 +303,8 @@
     <string name="common_done">Terminé</string>
     <string name="setup_backup_title">Sauvegardes</string>
     <string name="setup_backup_intro">Choisis un dossier pour tes sauvegardes chiffrées. Seule ta phrase de récupération les ouvre.</string>
-    <string name="setup_folder_choose">Choisir un dossier de sauvegarde</string>
-    <string name="setup_folder_change">Changer de dossier de sauvegarde</string>
+    <string name="setup_folder_choose">Choisir un dossier</string>
+    <string name="setup_folder_change">Changer de dossier</string>
     <string name="setup_folder_lost">Ce téléphone ne peut plus écrire dans ton dossier de sauvegarde « %1$s ». Choisis-le à nouveau.</string>
     <string name="setup_auto">Sauvegarde quotidienne automatique (pendant la charge)</string>
     <string name="setup_import_title">Importer depuis Clue</string>
