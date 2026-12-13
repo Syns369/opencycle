@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- App icon "28 days" (mockup Logo.dc.html, option C): 28 day dots, period in accent pink, fertile window in green. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#B23A5B" android:pathData="M50.60,30.00a3.4,3.4 0 1,0 6.8,0a3.4,3.4 0 1,0 -6.8,0z"/>
+    <path android:fillColor="#B23A5B" android:pathData="M56.74,30.60a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#B23A5B" android:pathData="M61.81,32.38a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#B23A5B" android:pathData="M66.36,35.24a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#B23A5B" android:pathData="M70.16,39.04a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M73.02,43.59a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M74.80,48.66a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M75.40,54.00a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M74.80,59.34a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M73.02,64.41a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M70.16,68.96a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#6FA493" android:pathData="M66.36,72.76a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#6FA493" android:pathData="M61.81,75.62a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#6FA493" android:pathData="M56.74,77.40a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#6FA493" android:pathData="M50.60,78.00a3.4,3.4 0 1,0 6.8,0a3.4,3.4 0 1,0 -6.8,0z"/>
+    <path android:fillColor="#6FA493" android:pathData="M46.06,77.40a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#6FA493" android:pathData="M40.99,75.62a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M36.44,72.76a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M32.64,68.96a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M29.78,64.41a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M28.00,59.34a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M27.40,54.00a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M28.00,48.66a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M29.78,43.59a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M32.64,39.04a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M36.44,35.24a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M40.99,32.38a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+    <path android:fillColor="#DCCFC8" android:pathData="M46.06,30.60a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z"/>
+</vector>

@@ -64,6 +64,13 @@
       "w": 390,
       "h": 844,
       "title": "Assistant – Sauvegardes (dossier choisi)"
+    },
+    "Logo.dc.html": {
+      "x": 0,
+      "y": 1440,
+      "w": 880,
+      "h": 460,
+      "title": "Logo – pistes (C retenue)"
     }
   },
   "createdOnFiles": {
@@ -104,7 +111,8 @@
     "Reglages.dc.html",
     "Historique.dc.html",
     "AssistantSauvegardes.dc.html",
-    "AssistantSauvegardesChoisi.dc.html"
+    "AssistantSauvegardesChoisi.dc.html",
+    "Logo.dc.html"
   ],
   "pages": [],
   "title": "OpenClue maquettes"
