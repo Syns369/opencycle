@@ -232,10 +232,27 @@
     <string name="import_note_bbt">Température basale</string>
     <string name="import_note_tag">Étiquette</string>
     <string name="import_preview_title">Importer depuis Clue</string>
-    <string name="import_preview">%1$d jours du %2$s au %3$s, %4$d autres catégories.</string>
-    <string name="import_preview_skipped">%1$d enregistrements illisibles seront ignorés.</string>
+    <plurals name="import_preview">
+        <item quantity="one">%1$d jour du %2$s au %3$s.</item>
+        <item quantity="other">%1$d jours du %2$s au %3$s.</item>
+    </plurals>
+    <plurals name="import_preview_categories">
+        <item quantity="one">%d autre catégorie.</item>
+        <item quantity="other">%d autres catégories.</item>
+    </plurals>
+    <plurals name="import_preview_skipped">
+        <item quantity="one">%d enregistrement illisible sera ignoré.</item>
+        <item quantity="other">%d enregistrements illisibles seront ignorés.</item>
+    </plurals>
     <string name="import_confirm">Importer</string>
-    <string name="import_done">%1$d jours importés (%2$d enregistrements ignorés).</string>
+    <plurals name="import_done">
+        <item quantity="one">%d jour importé.</item>
+        <item quantity="other">%d jours importés.</item>
+    </plurals>
+    <plurals name="import_done_skipped">
+        <item quantity="one">%d enregistrement ignoré.</item>
+        <item quantity="other">%d enregistrements ignorés.</item>
+    </plurals>
     <string name="import_failed_title">Échec de l\'import</string>
     <string name="import_err_not_clue">Ce fichier n\'est pas un export Clue.</string>
     <string name="import_err_empty">Aucun jour à importer dans ce fichier.</string>

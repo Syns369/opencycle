@@ -232,10 +232,27 @@
     <string name="import_note_bbt">BBT</string>
     <string name="import_note_tag">Tag</string>
     <string name="import_preview_title">Import from Clue</string>
-    <string name="import_preview">%1$d days from %2$s to %3$s, %4$d other categories.</string>
-    <string name="import_preview_skipped">%1$d records cannot be read and will be left out.</string>
+    <plurals name="import_preview">
+        <item quantity="one">%1$d day from %2$s to %3$s.</item>
+        <item quantity="other">%1$d days from %2$s to %3$s.</item>
+    </plurals>
+    <plurals name="import_preview_categories">
+        <item quantity="one">%d other category.</item>
+        <item quantity="other">%d other categories.</item>
+    </plurals>
+    <plurals name="import_preview_skipped">
+        <item quantity="one">%d record cannot be read and will be left out.</item>
+        <item quantity="other">%d records cannot be read and will be left out.</item>
+    </plurals>
     <string name="import_confirm">Import</string>
-    <string name="import_done">Imported %1$d days (%2$d records skipped).</string>
+    <plurals name="import_done">
+        <item quantity="one">Imported %d day.</item>
+        <item quantity="other">Imported %d days.</item>
+    </plurals>
+    <plurals name="import_done_skipped">
+        <item quantity="one">%d record skipped.</item>
+        <item quantity="other">%d records skipped.</item>
+    </plurals>
     <string name="import_failed_title">Import failed</string>
     <string name="import_err_not_clue">This file is not a Clue export.</string>
     <string name="import_err_empty">No day to import in this file.</string>

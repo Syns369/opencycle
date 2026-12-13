@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -75,10 +76,9 @@ fun ClueImportDialogs(state: ClueUi, sv: SettingsViewModel) {
             title = { Text(stringResource(R.string.import_preview_title)) },
             text = {
                 Text(
-                    stringResource(
-                        R.string.import_preview,
-                        state.days, formatLong(state.first), formatLong(state.last), state.otherCategories,
-                    ) + if (state.skipped > 0) "\n" + stringResource(R.string.import_preview_skipped, state.skipped) else "",
+                    pluralStringResource(R.plurals.import_preview, state.days, state.days, formatLong(state.first), formatLong(state.last)) +
+                        (if (state.otherCategories > 0) " " + pluralStringResource(R.plurals.import_preview_categories, state.otherCategories, state.otherCategories) else "") +
+                        if (state.skipped > 0) "\n" + pluralStringResource(R.plurals.import_preview_skipped, state.skipped, state.skipped) else "",
                 )
             },
             confirmButton = {

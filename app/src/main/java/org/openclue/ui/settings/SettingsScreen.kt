@@ -73,7 +73,10 @@ fun SettingsScreen(
     val clueUi by sv.clueState.collectAsState()
     val clueOpener = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { sv.startClueImport(it) }
     LaunchedEffect(Unit) {
-        sv.clueDoneEvents.collect { snackbar.showSnackbar(resources.getString(R.string.import_done, it.days, it.skipped)) }
+        sv.clueDoneEvents.collect { snackbar.showSnackbar(
+                resources.getQuantityString(R.plurals.import_done, it.days, it.days) +
+                    if (it.skipped > 0) " " + resources.getQuantityString(R.plurals.import_done_skipped, it.skipped, it.skipped) else "",
+            ) }
     }
 
     val hasFolder = settings.backupTreeUri != null
