@@ -225,7 +225,7 @@
     <string name="settings_import_clue">Importer depuis Clue</string>
     <string name="settings_import_clue_sub">Fichier d\'export de Clue</string>
     <string name="import_password_title">Mot de passe de l\'export</string>
-    <string name="import_password_body">Cet export est protégé. Saisissez le mot de passe choisi lors du téléchargement depuis Clue.</string>
+    <string name="import_password_body">Cet export est protégé. Saisis le mot de passe que tu as choisi en téléchargeant ton export depuis Clue.</string>
     <string name="import_password_wrong">Mot de passe incorrect.</string>
     <string name="import_password_open">Ouvrir</string>
     <string name="import_note_weight">Poids</string>
@@ -245,6 +245,9 @@
         <item quantity="other">%d enregistrements illisibles seront ignorés.</item>
     </plurals>
     <string name="import_confirm">Importer</string>
+    <string name="import_clue_options_head">Options de Clue absentes d\'OpenClue :</string>
+    <string name="import_clue_options_add">Les ajouter à mes saisies</string>
+    <string name="import_clue_options_stats">Les garder pour les statistiques seulement</string>
     <plurals name="import_done">
         <item quantity="one">%d jour importé.</item>
         <item quantity="other">%d jours importés.</item>
@@ -275,6 +278,8 @@
     <string name="categories_builtin">Intégrées</string>
     <string name="categories_custom">Tes catégories</string>
     <string name="categories_custom_none">Aucune pour l\'instant.</string>
+    <string name="categories_clue">Options venues de Clue</string>
+    <string name="categories_clue_sub">Les afficher dans les saisies</string>
     <string name="categories_add">Ajouter une catégorie</string>
     <string name="categories_name">Nom</string>
     <string name="categories_options">Options, séparées par des virgules</string>
@@ -298,8 +303,9 @@
     <string name="common_done">Terminé</string>
     <string name="setup_backup_title">Sauvegardes</string>
     <string name="setup_backup_intro">Choisis un dossier pour tes sauvegardes chiffrées. Seule ta phrase de récupération les ouvre.</string>
-    <string name="setup_folder_choose">Choisir un dossier de sauvegarde</string>
-    <string name="setup_folder_change">Changer de dossier de sauvegarde</string>
+    <string name="setup_folder_choose">Choisir un dossier</string>
+    <string name="setup_folder_chosen_a11y">Dossier de sauvegarde : %1$s. Changer de dossier</string>
+    <string name="setup_folder_lost">Ce téléphone ne peut plus écrire dans ton dossier de sauvegarde « %1$s ». Choisis-le à nouveau.</string>
     <string name="setup_auto">Sauvegarde quotidienne automatique (pendant la charge)</string>
     <string name="setup_import_title">Importer depuis Clue</string>
     <string name="setup_import_intro">Reprends ton historique depuis un export Clue. C\'est facultatif.</string>

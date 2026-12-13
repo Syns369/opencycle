@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import org.openclue.R
 import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
+import org.openclue.ui.home.rememberTreePermission
 import org.openclue.ui.settings.ClueImportDialogs
 import org.openclue.ui.settings.SettingsViewModel
 import org.openclue.ui.settings.folderName
@@ -37,6 +38,8 @@ import org.openclue.ui.theme.Palette
 internal fun BackupStep(vm: AppViewModel, sv: SettingsViewModel, onNext: () -> Unit, onLater: () -> Unit) {
     val settings by vm.settings.collectAsState()
     val hasFolder = settings.backupTreeUri != null
+    // After a restore the folder comes back from the backup, but Android's access to it does not: ask again.
+    val accessOk = hasFolder && rememberTreePermission(settings.backupTreeUri)
     // First folder pick turns the daily backup on; changing the folder later keeps the user's choice.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
         if (uri != null) sv.setFolder(uri, enableAuto = !hasFolder)
@@ -46,19 +49,23 @@ internal fun BackupStep(vm: AppViewModel, sv: SettingsViewModel, onNext: () -> U
     SetupPage(
         step = SetupStep.BACKUPS,
         actions = {
-            SetupPrimaryButton(stringResource(R.string.setup_next), enabled = hasFolder, onClick = onNext)
+            SetupPrimaryButton(stringResource(R.string.setup_next), enabled = accessOk, onClick = onNext)
             SetupSecondaryButton(stringResource(R.string.setup_skip), onClick = onLater)
         },
     ) {
         SetupHeader(stringResource(R.string.setup_backup_title), stringResource(R.string.setup_backup_intro), AppIcons.Folder)
         SetupCard {
-            if (hasFolder) {
-                Text(
-                    stringResource(R.string.settings_folder, folderName(settings.backupTreeUri) ?: stringResource(R.string.settings_folder_unknown)),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+            val folder = folderName(settings.backupTreeUri) ?: stringResource(R.string.settings_folder_unknown)
+            if (hasFolder && !accessOk) {
+                Text(stringResource(R.string.setup_folder_lost, folder), style = MaterialTheme.typography.bodyLarge, color = Palette.Error)
             }
-            SetupSecondaryButton(stringResource(if (hasFolder) R.string.setup_folder_change else R.string.setup_folder_choose)) {
+            // Chosen folder: the button stays tinted and shows its name (mockup AssistantSauvegardesChoisi); tapping it changes folder.
+            SetupOutlinedButton(
+                text = if (accessOk) folder else stringResource(R.string.setup_folder_choose),
+                icon = AppIcons.Folder,
+                selected = accessOk,
+                description = if (accessOk) stringResource(R.string.setup_folder_chosen_a11y, folder) else null,
+            ) {
                 picker.launch(null)
             }
             Row(
@@ -68,9 +75,9 @@ internal fun BackupStep(vm: AppViewModel, sv: SettingsViewModel, onNext: () -> U
             ) {
                 Text(stringResource(R.string.setup_auto), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 Switch(
-                    checked = settings.autoBackup && hasFolder,
+                    checked = settings.autoBackup && accessOk,
                     onCheckedChange = { sv.setAutoBackup(it) },
-                    enabled = hasFolder,
+                    enabled = accessOk,
                     colors = SwitchDefaults.colors(checkedTrackColor = Palette.Accent),
                 )
             }

@@ -9,9 +9,8 @@ The root [README](../README.md) is the public page for future users. This file i
 - **v1 on `main`** (pushed 2026-12-13, branch `v1` kept). Tested on an Android 13 phone (MIUI) via adb: setup wizard, Clue import of a real multi-year export, home/log/calendar/stats/history/settings checked by screenshots. `just gate` passes; `just release` builds an unsigned minified APK (release build never run on a device yet).
 - Device testing workflow: phone in USB debugging, `just install` (MIUI asks to confirm installs on the phone; enable "Install via USB"). Debug builds allow screenshots (FLAG_SECURE only in release). `adb shell pm clear org.openclue` resets the app without reinstalling.
 - **Next steps / open decisions**:
-  1. Clue import: translate known Clue option/category ids (FR/EN) and import new categories hidden by default — proposed, awaiting the user's yes.
-  2. PDF export of statistics over the whole history (Settings) — wanted, not designed yet.
-  3. Run the release (R8) APK on the phone once; real automatic backup to a chosen folder (Syncthing destination still to decide); Clue trademark check before publishing.
+  1. PDF export of statistics over the whole history (Settings) — wanted, not designed yet.
+  2. Run the release (R8) APK on the phone once; real automatic backup to a chosen folder (Syncthing destination still to decide); Clue trademark check before publishing.
 - Working rules decided with the user: every UI change starts from `docs/mockups/` (re-download from the artifact if it changed); subagents run on Opus, effort medium.
 - Plan: [superpowers/plans/2026-12-12-openclue-v1.md](superpowers/plans/2026-12-12-openclue-v1.md). Design: [design.md](design.md).
 - Mockups (Android, 6 screens): https://claude.ai/artifact/FmZUiBHqo8nT9Nj6tzXoZB — exact local copies in [mockups/](mockups/), the reference for every UI change.
@@ -37,6 +36,7 @@ The root [README](../README.md) is the public page for future users. This file i
 
 - First launch runs a 5-step wizard (`ui/setup/`): welcome (or restore a backup), recovery phrase, backups, Clue import, done. `Settings.setupDone` decides the start destination (setup until true). Step logic is the pure `setupReducer`.
 - The recovery phrase is shown **once**, hidden until tapped, and is never stored (the old `phrase_sealed` row is deleted at startup). Settings only offers "Change phrase", which shows the new phrase once; leaving without confirming keeps `phraseSaved = false` and Home offers a new one.
+- Restore through the wizard: the backup brings back the folder URI but not Android's access to it (lost when the app data is cleared). The Backups step checks the access (`rememberTreePermission`), says the folder must be chosen again, and keeps "Next" off until it is. Restore was tested on the phone 2026-12-13 (backup → `pm clear` → restore with the phrase): data, stats, settings and hidden categories came back identical.
 - Today tab pops to Home (no saved/restored state), so it no longer lands on Settings.
 
 ## Whole history (2026-12-13)
@@ -45,6 +45,13 @@ The root [README](../README.md) is the public page for future users. This file i
 - Per year: median cycle (dot) over a shortest–longest bar, median period bar, regularity gap with Regular/Variable pill (FIGO ≤ 7 days, years with 2+ cycles, newest first). Trend: first vs last year with ≥ 3 cycles (stable when |diff| ≤ 1). Over 9 years the charts scroll sideways, starting at the newest year.
 - "What comes back most": top 3 (symptom, phase) by share of cycles with any entry in that phase window, one phase per symptom, seen in ≥ 3 cycles; "n out of 10" from 10 cycles on, exact below. Fewer than 2 years: tiles + a message instead of the yearly cards.
 - The mockup's last line (PDF export from Settings) is left out until that export exists.
+
+## Clue options at import (2026-12-13, branch `clue-import-options`)
+
+- Known Clue categories and options have FR/EN labels (`core/model/ClueVocabulary.kt`, `res/values*/strings_clue.xml`, lookup in `ui/log/Labels.kt`). Stored values are unchanged (`brain fog`); lookups normalise spaces to underscores (`normId`). Unknown ids fall back to `displayName`.
+- The import preview asks whether Clue's extra options go into logging ("Add them to my logging" / "Keep them for statistics only"). Data is imported either way and counts in stats. `Settings.clueOptionsShown` (default true) holds the answer; switch "Options from Clue" in Settings › Categories.
+- Hidden Clue options still show on a day that has them (selected), so they can be unselected (`visibleOptions`). The options each import added to a custom category are recorded in `Settings.clueCustomOptions` (`withImportedClue`, `clueOptionsOf`): a user's own category, or her own options in a category Clue merged into, are never hidden. Imports made before that record count a category as Clue's only if its key is a Clue type and all its options are known Clue options. An import with no Clue extras asks nothing and keeps the stored choice.
+- Design: [specs/2026-12-13-clue-import-options-design.md](superpowers/specs/2026-12-13-clue-import-options-design.md).
 
 ## Left to do
 
@@ -59,7 +66,6 @@ Open questions:
 ## Backlog (decided, not built yet)
 
 - **PDF export of statistics** (Settings): a report with charts over the whole history, to show a doctor. Generated on the phone with Android's PdfDocument / print system (no network), saved through the file picker.
-- Clue import: translate known Clue option/category ids (FR/EN) and import new categories hidden by default (proposed, awaiting decision).
 
 ## Toolchain (exact versions)
 

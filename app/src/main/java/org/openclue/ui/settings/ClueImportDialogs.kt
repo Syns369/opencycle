@@ -2,6 +2,20 @@
 package org.openclue.ui.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,6 +38,20 @@ import androidx.compose.ui.unit.dp
 import org.openclue.R
 import org.openclue.ui.formatLong
 import org.openclue.ui.theme.Palette
+
+/** A radio row; the whole row is the touch target (48 dp min), pill-free like the other dialog rows. */
+@Composable
+private fun ChoiceRow(text: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = Palette.Accent))
+        Spacer(Modifier.width(8.dp))
+        Text(text)
+    }
+}
 
 /** The dialogs of the "Import from Clue" flow: password, working, preview, error. */
 @Composable
@@ -71,23 +99,36 @@ fun ClueImportDialogs(state: ClueUi, sv: SettingsViewModel) {
                 },
             )
         }
-        is ClueUi.Preview -> AlertDialog(
+        is ClueUi.Preview -> {
+            var showClue by rememberSaveable { mutableStateOf(true) }
+            AlertDialog(
             onDismissRequest = { sv.cancelClueImport() },
             title = { Text(stringResource(R.string.import_preview_title)) },
             text = {
-                Text(
-                    pluralStringResource(R.plurals.import_preview, state.days, state.days, formatLong(state.first), formatLong(state.last)) +
-                        (if (state.otherCategories > 0) " " + pluralStringResource(R.plurals.import_preview_categories, state.otherCategories, state.otherCategories) else "") +
-                        if (state.skipped > 0) "\n" + pluralStringResource(R.plurals.import_preview_skipped, state.skipped, state.skipped) else "",
-                )
+                Column {
+                    Text(
+                        pluralStringResource(R.plurals.import_preview, state.days, state.days, formatLong(state.first), formatLong(state.last)) +
+                            (if (state.otherCategories > 0) " " + pluralStringResource(R.plurals.import_preview_categories, state.otherCategories, state.otherCategories) else "") +
+                            if (state.skipped > 0) "\n" + pluralStringResource(R.plurals.import_preview_skipped, state.skipped, state.skipped) else "",
+                    )
+                    if (state.hasClueOptions) {
+                        Spacer(Modifier.height(16.dp))
+                        Text(stringResource(R.string.import_clue_options_head), fontWeight = FontWeight.SemiBold)
+                        Column(Modifier.selectableGroup()) {
+                            ChoiceRow(stringResource(R.string.import_clue_options_add), showClue) { showClue = true }
+                            ChoiceRow(stringResource(R.string.import_clue_options_stats), !showClue) { showClue = false }
+                        }
+                    }
+                }
             },
             confirmButton = {
-                TextButton(onClick = { sv.confirmClueImport() }) { Text(stringResource(R.string.import_confirm), color = Palette.AccentText) }
+                TextButton(onClick = { sv.confirmClueImport(if (state.hasClueOptions) showClue else null) }) { Text(stringResource(R.string.import_confirm), color = Palette.AccentText) }
             },
             dismissButton = {
                 TextButton(onClick = { sv.cancelClueImport() }) { Text(stringResource(R.string.common_cancel), color = Palette.InkSoft) }
             },
-        )
+            )
+        }
         is ClueUi.Failed -> AlertDialog(
             onDismissRequest = { sv.cancelClueImport() },
             title = { Text(stringResource(R.string.import_failed_title)) },

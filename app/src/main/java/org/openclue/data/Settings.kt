@@ -6,6 +6,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.openclue.core.model.DayEntry
+import org.openclue.core.model.clueCategoryIds
+import org.openclue.core.model.clueVocabulary
+import org.openclue.importer.mergeOptionMaps
+import org.openclue.core.model.normId
 
 @Serializable
 data class Settings(
@@ -21,7 +25,57 @@ data class Settings(
     val phraseSaved: Boolean = false,
     /** First-launch wizard finished (or a backup was restored through it). */
     val setupDone: Boolean = false,
+    /** Clue's extra options and categories appear on the log screen (asked at import; data is kept either way). */
+    val clueOptionsShown: Boolean = true,
+    /** Per custom category label, the options a Clue import added (never options the category already had). */
+    val clueCustomOptions: Map<String, List<String>> = emptyMap(),
 )
+
+/**
+ * Options of custom category [label] that came from Clue. Before any import recorded [Settings.clueCustomOptions],
+ * a category counts as Clue's only if its key is a Clue type and every option is a known Clue option of that type.
+ */
+fun clueOptionsOf(label: String, s: Settings): Set<String> {
+    if (s.clueCustomOptions.isNotEmpty()) return s.clueCustomOptions[label].orEmpty().toSet()
+    return legacyClueOptions(label, s.customCategories[label].orEmpty())
+}
+
+private fun legacyClueOptions(label: String, options: List<String>): Set<String> {
+    val key = normId(label)
+    val known = clueVocabulary[key]?.takeIf { key in clueCategoryIds } ?: return emptySet()
+    return if (options.isNotEmpty() && options.all { normId(it) in known }) options.toSet() else emptySet()
+}
+
+/**
+ * Settings after a Clue import: new categories and options merged, the options Clue added recorded per category,
+ * and the log-screen choice stored ([showClueOptions] null = no question was asked, keep the stored choice).
+ * [newCustom] keys are already canonicalised onto existing categories.
+ */
+fun withImportedClue(
+    s: Settings,
+    newCustom: Map<String, List<String>>,
+    newOptions: Map<String, List<String>>,
+    showClueOptions: Boolean?,
+): Settings {
+    val clue = LinkedHashMap<String, List<String>>()
+    if (s.clueCustomOptions.isEmpty()) {
+        for ((k, v) in s.customCategories) legacyClueOptions(k, v).takeIf { it.isNotEmpty() }?.let { clue[k] = v.filter { o -> o in it } }
+    } else {
+        clue.putAll(s.clueCustomOptions)
+    }
+    for ((k, opts) in newCustom) {
+        val had = s.customCategories[k].orEmpty()
+        val have = clue[k].orEmpty()
+        val added = opts.filter { it !in had && it !in have }.distinct()
+        if (added.isNotEmpty()) clue[k] = have + added
+    }
+    return s.copy(
+        customCategories = mergeOptionMaps(s.customCategories, newCustom),
+        customOptions = mergeOptionMaps(s.customOptions, newOptions),
+        clueCustomOptions = clue,
+        clueOptionsShown = showClueOptions ?: s.clueOptionsShown,
+    )
+}
 
 internal val AppJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 

@@ -43,9 +43,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -209,6 +213,57 @@ internal fun SetupSecondaryButton(text: String, enabled: Boolean = true, onClick
         modifier = Modifier.fillMaxWidth().height(SetupLayout.SECONDARY_DP.dp),
         colors = ButtonDefaults.textButtonColors(contentColor = Palette.AccentText),
     ) { Text(text, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 15.sp) }
+}
+
+/**
+ * A secondary action that must read as a button: mockup's AssistantSauvegardes (like "Copier"): white pill, 1 dp outline,
+ * ink text, leading icon. Pressed, it turns to the accent tint (pink fill, accent outline, deep accent text).
+ * In a scrolling page Android shows the press only after ~100 ms, so a quick tap would never show it: the tap also
+ * holds the tint for a moment before [onClick] runs (the folder picker would otherwise cover it at once).
+ * [selected] keeps the tint (a folder is chosen; [text] is then its name). [description] replaces [text] for TalkBack.
+ */
+@Composable
+internal fun SetupOutlinedButton(
+    text: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean = false,
+    description: String? = null,
+    onClick: () -> Unit,
+) {
+    val interaction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    var flash by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val on = pressed || flash || selected
+    androidx.compose.material3.OutlinedButton(
+        onClick = {
+            if (!flash) scope.launch {
+                flash = true
+                kotlinx.coroutines.delay(180)
+                onClick()
+                kotlinx.coroutines.delay(400)
+                flash = false
+            }
+        },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+        shape = RoundedCornerShape(24.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (on) Palette.Accent else Palette.Outline),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (on) Palette.AccentTint else Palette.Card,
+            contentColor = if (on) Palette.AccentDeep else Palette.Ink,
+        ),
+        interactionSource = interaction,
+    ) {
+        androidx.compose.material3.Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+        Text(
+            text,
+            modifier = if (description != null) Modifier.semantics { contentDescription = description } else Modifier,
+            fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
+    }
 }
 
 @Composable

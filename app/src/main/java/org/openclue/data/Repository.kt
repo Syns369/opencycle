@@ -17,7 +17,6 @@ import kotlinx.serialization.encodeToString
 import org.openclue.backup.BackupFormat
 import org.openclue.backup.SealedRecord
 import org.openclue.importer.mergeImported
-import org.openclue.importer.mergeOptionMaps
 import org.openclue.core.model.DayEntry
 import org.openclue.core.model.LogEdit
 import org.openclue.core.model.applyEdit
@@ -115,13 +114,15 @@ class Repository(private val db: Db, private val vault: Vault) {
 
     /**
      * Bulk import in one lock hold and one SQLite transaction: every day is merged into the latest stored
-     * entry ([mergeImported]) and the new custom categories / options are added to the settings.
+     * entry ([mergeImported]) and the new custom categories / options are added to the settings, recorded as
+     * Clue's, and shown on the log screen or not ([showClueOptions]; null keeps the stored choice).
      * Returns the number of days written.
      */
     suspend fun importDays(
         days: List<DayEntry>,
         newCustom: Map<String, List<String>>,
         newOptions: Map<String, List<String>> = emptyMap(),
+        showClueOptions: Boolean? = true,
     ): Int = guarded {
         checkWritable()
         val current = _entries.value
@@ -137,11 +138,8 @@ class Repository(private val db: Db, private val vault: Vault) {
             if (m != base && !isEmptyEntry(m)) merged[d.date] = m
         }
         val s = _settings.value
-        if (newCustom.isNotEmpty() || newOptions.isNotEmpty()) checkSettingsWritable()
-        val nextSettings = s.copy(
-            customCategories = mergeOptionMaps(s.customCategories, newCustom),
-            customOptions = mergeOptionMaps(s.customOptions, newOptions),
-        )
+        val nextSettings = withImportedClue(s, newCustom, newOptions, showClueOptions)
+        if (nextSettings != s) checkSettingsWritable()
         val now = System.currentTimeMillis()
         val kv = HashMap<String, ByteArray>()
         val rows = vault.withMaster { master ->

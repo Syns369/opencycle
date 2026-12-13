@@ -245,6 +245,9 @@
         <item quantity="other">%d records cannot be read and will be left out.</item>
     </plurals>
     <string name="import_confirm">Import</string>
+    <string name="import_clue_options_head">Clue options OpenClue doesn\'t have:</string>
+    <string name="import_clue_options_add">Add them to my logging</string>
+    <string name="import_clue_options_stats">Keep them for statistics only</string>
     <plurals name="import_done">
         <item quantity="one">Imported %d day.</item>
         <item quantity="other">Imported %d days.</item>
@@ -275,6 +278,8 @@
     <string name="categories_builtin">Built-in</string>
     <string name="categories_custom">Your categories</string>
     <string name="categories_custom_none">None yet.</string>
+    <string name="categories_clue">Options from Clue</string>
+    <string name="categories_clue_sub">Show them when logging</string>
     <string name="categories_add">Add a category</string>
     <string name="categories_name">Name</string>
     <string name="categories_options">Options, separated by commas</string>
@@ -298,8 +303,9 @@
     <string name="common_done">Done</string>
     <string name="setup_backup_title">Backups</string>
     <string name="setup_backup_intro">Choose a folder for your encrypted backups. Only your recovery phrase opens them.</string>
-    <string name="setup_folder_choose">Choose a backup folder</string>
-    <string name="setup_folder_change">Change backup folder</string>
+    <string name="setup_folder_choose">Choose a folder</string>
+    <string name="setup_folder_chosen_a11y">Backup folder: %1$s. Change folder</string>
+    <string name="setup_folder_lost">This phone can no longer write to your backup folder “%1$s”. Choose it again.</string>
     <string name="setup_auto">Automatic daily backup (while charging)</string>
     <string name="setup_import_title">Import from Clue</string>
     <string name="setup_import_intro">Bring your history over from a Clue export. This is optional.</string>
