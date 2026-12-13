@@ -17,7 +17,7 @@ The root [README](../README.md) is the public page for future users. This file i
 
 ## Left to do
 
-1. **Device test**: install on the phone in USB debugging mode (`just install`) and walk through the 6 screens, backup, restore, Clue import.
+1. **Device test**: install on the phone in USB debugging mode (`just install`) and walk through the 6 screens, backup, restore, Clue import. Check logcat for `SecurityException` after scheduling the backup worker (ACCESS_NETWORK_STATE is removed from the manifest).
 2. **Play Store account and release signing key** (kept outside the repo; the release build is unsigned).
 3. **F-Droid** submission.
 
@@ -40,7 +40,7 @@ Run `just --list`. Main recipes:
 - `just gate`: test + lint + build + no-INTERNET manifest check. Run before declaring work done.
 - `just install`: build and install the debug APK on the connected phone via adb.
 - `just release`: unsigned, minified release APK (`app/build/outputs/apk/release/app-release-unsigned.apk`).
-- `just permissions`: lists the permissions of both APKs with aapt2 and fails on INTERNET.
+- `just permissions`: lists the permissions of both APKs with aapt2 (builds both first) and fails on INTERNET or ACCESS_NETWORK_STATE. Expected: WAKE_LOCK, FOREGROUND_SERVICE, RECEIVE_BOOT_COMPLETED, plus OpenClue's own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION.
 
 Requires JDK 17 and the Android SDK at `%LOCALAPPDATA%\Android\Sdk` (platform 36, build-tools 36.1.0).
 

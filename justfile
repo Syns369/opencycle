@@ -3,7 +3,7 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 export JAVA_HOME := `(Get-ChildItem "C:/Program Files/Eclipse Adoptium/jdk-17*" | Select-Object -First 1).FullName`
-export ANDROID_HOME := "C:/Users/Syns/AppData/Local/Android/Sdk"
+export ANDROID_HOME := env_var_or_default("ANDROID_HOME", env_var("LOCALAPPDATA") + "/Android/Sdk")
 
 adb := ANDROID_HOME + "/platform-tools/adb.exe"
 apk := "app/build/outputs/apk/debug/app-debug.apk"
@@ -27,15 +27,15 @@ lint:
 # Tests + lint + build + check the merged manifest has no INTERNET permission
 gate: test lint build check-manifest
 
-# Fail if the merged debug manifest requests INTERNET
+# Fail if the merged debug manifest requests INTERNET or ACCESS_NETWORK_STATE
 check-manifest:
     ./gradlew.bat processDebugMainManifest
-    $m = Get-ChildItem app/build -Recurse -Filter AndroidManifest.xml | Where-Object { $_.FullName -match 'merged_manifests.debug' } | Select-Object -First 1; if (-not $m) { throw 'merged manifest not found' }; if (Select-String -Path $m.FullName -SimpleMatch 'android.permission.INTERNET' -Quiet) { throw 'INTERNET permission found in merged manifest' }; Write-Host "OK: no INTERNET in $($m.FullName)"
+    $m = Get-ChildItem app/build -Recurse -Filter AndroidManifest.xml | Where-Object { $_.FullName -match 'merged_manifests.debug' } | Select-Object -First 1; if (-not $m) { throw 'merged manifest not found' }; foreach ($p in 'android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE') { if (Select-String -Path $m.FullName -SimpleMatch $p -Quiet) { throw "$p found in merged manifest" } }; Write-Host "OK: no INTERNET/ACCESS_NETWORK_STATE in $($m.FullName)"
 
 # Build the unsigned, minified release APK (signing is done outside the repo)
 release:
     ./gradlew.bat assembleRelease
 
-# Print the permissions of the debug and release APKs (must not include INTERNET)
-permissions:
-    $bt = Get-ChildItem "{{ANDROID_HOME}}/build-tools/36.1.0/aapt2.exe"; foreach ($a in 'app/build/outputs/apk/debug/app-debug.apk','app/build/outputs/apk/release/app-release-unsigned.apk') { Write-Host "== $a"; & $bt.FullName dump permissions $a; if (& $bt.FullName dump permissions $a | Select-String 'android.permission.INTERNET' -SimpleMatch) { throw "INTERNET found in $a" } }
+# Print the permissions of the debug and release APKs (fails on INTERNET or ACCESS_NETWORK_STATE)
+permissions: build release
+    $bt = Get-ChildItem "{{ANDROID_HOME}}/build-tools/36.1.0/aapt2.exe"; foreach ($a in 'app/build/outputs/apk/debug/app-debug.apk','app/build/outputs/apk/release/app-release-unsigned.apk') { Write-Host "== $a"; $out = & $bt.FullName dump permissions $a; $out; foreach ($p in 'android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE') { if ($out | Select-String $p -SimpleMatch) { throw "$p found in $a" } } }
