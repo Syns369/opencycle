@@ -37,6 +37,12 @@ Open questions:
 - Destination of the test user's automatic backup (Syncthing to PC proposed).
 - Check the name (Clue trademark) before publishing.
 
+## Backlog (decided, not built yet)
+
+- **Whole-history screen** ("Toute ton histoire", reached from Statistics): median cycle per year with shortest–longest range, period length per year, regularity per year, most frequent symptoms. Mockup: [mockups/Historique.dc.html](mockups/Historique.dc.html).
+- **PDF export of statistics** (Settings): a report with charts over the whole history, to show a doctor. Generated on the phone with Android's PdfDocument / print system (no network), saved through the file picker.
+- Clue import: translate known Clue option/category ids (FR/EN) and import new categories hidden by default (proposed, awaiting decision).
+
 ## Toolchain (exact versions)
 
 Gradle 9.9.4, AGP 9.5.3 (built-in Kotlin), Kotlin 2.5.0, JDK 17 (Temurin), compileSdk 36, targetSdk 36, minSdk 26, build-tools 36.1.0.
