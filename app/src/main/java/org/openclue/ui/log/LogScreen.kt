@@ -141,16 +141,18 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onBack: () -> Unit, onSettings: 
     }
 }
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun DayHeader(title: String, subtitle: String, canNext: Boolean, onBack: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconTap(AppIcons.Back, stringResource(R.string.log_back), true, onBack)
+        // Closing is done by swiping the sheet down, tapping outside or system back, so the row
+        // only holds day navigation: previous day | date | next day, with the date centred.
+        IconTap(AppIcons.Back, stringResource(R.string.log_prev_day), true, onPrev)
         Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(title, color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
             // Fixed-height line: the row never changes height whether or not a label applies.
             Text(subtitle, Modifier.height(18.dp), color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 13.sp, maxLines = 1)
         }
-        IconTap(AppIcons.Back, stringResource(R.string.log_prev_day), true, onPrev)
         IconTap(AppIcons.Forward, stringResource(R.string.log_next_day), canNext, onNext)
     }
 }
