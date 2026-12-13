@@ -17,3 +17,13 @@ fun formatLong(date: LocalDate, locale: Locale = Locale.getDefault()): String =
 /** "Saturday 12 December 2026" style, localized. */
 fun formatFull(date: LocalDate, locale: Locale = Locale.getDefault()): String =
     date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
+
+/**
+ * Labels for the history bars: "23 December" while every start is in one year,
+ * "23 Dec 2025" for all of them once the cycles span more than one year.
+ */
+fun historyLabels(starts: List<LocalDate>, locale: Locale = Locale.getDefault()): List<String> {
+    if (starts.map { it.year }.distinct().size <= 1) return starts.map { formatDayMonth(it, locale) }
+    val f = DateTimeFormatter.ofPattern("d MMM yyyy", locale)
+    return starts.map { it.format(f) }
+}

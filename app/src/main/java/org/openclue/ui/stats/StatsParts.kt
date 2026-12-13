@@ -37,7 +37,7 @@ import org.openclue.core.stats.Alert
 import org.openclue.core.stats.Phase
 import org.openclue.core.stats.PhaseSymptom
 import org.openclue.core.stats.symptomsByPhase
-import org.openclue.ui.formatDayMonth
+import org.openclue.ui.historyLabels
 import org.openclue.ui.log.categoryLabel
 import org.openclue.ui.log.optionLabel
 import org.openclue.ui.theme.BodyFont
@@ -95,11 +95,13 @@ internal fun History(history: List<Cycle>) {
         ?: history.maxOf { it.length ?: 0 }.coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(R.string.stats_history)
-        for (c in history) {
+        val labels = historyLabels(history.map { it.start })
+        val withYear = history.map { it.start.year }.distinct().size > 1
+        for ((i, c) in history.withIndex()) {
             val excluded = c.isExcluded()
             val len = c.length ?: continue
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(formatDayMonth(c.start), Modifier.width(64.dp), color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 12.sp)
+                Text(labels[i], Modifier.width(if (withYear) 84.dp else 64.dp), color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 12.sp)
                 Box(Modifier.weight(1f)) {
                     Bar(len.toFloat() / longest, excluded)
                 }
