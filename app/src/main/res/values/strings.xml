@@ -348,4 +348,5 @@
     </plurals>
     <string name="history_recurring_none">Nothing has come back in at least 3 cycles yet.</string>
     <string name="history_recurring_note">Over your whole history. Your tendencies, not norms.</string>
+    <string name="history_symptom">%1$s: %2$s</string>
 </resources>
