@@ -121,6 +121,8 @@
     <string name="log_prev_day">Previous day</string>
     <string name="log_next_day">Next day</string>
     <string name="log_day_number">Day %1$d</string>
+    <string name="log_today">Today</string>
+    <string name="log_yesterday">Yesterday</string>
     <string name="log_flow">Flow</string>
     <string name="log_flow_none">None</string>
     <string name="log_flow_spotting">Spotting</string>
