@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import org.openclue.data.ThemeMode
+import org.openclue.data.isDark
 
 /**
  * App colours, light or dark following the phone's setting (mockups: light screens, and *Sombre.dc.html for dark).
@@ -67,11 +69,13 @@ private fun scheme(dark: Boolean): ColorScheme = (if (dark) darkColorScheme() el
     outline = Palette.Outline,
     outlineVariant = Palette.Line,
     error = Palette.Error,
+    // Dialogs: white card (mockup ReglagesTheme), a lighter grey than the cards in dark.
+    surfaceContainerHigh = if (dark) Color(0xFF262626) else Color.White,
 )
 
 @Composable
-fun OpenClueTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun OpenClueTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+    val dark = isDark(mode, isSystemInDarkTheme())
     // The activity is recreated when the phone switches theme; this write only differs on that first composition.
     if (Palette.dark != dark) Palette.dark = dark
     MaterialTheme(colorScheme = scheme(dark), typography = AppTypography, content = content)

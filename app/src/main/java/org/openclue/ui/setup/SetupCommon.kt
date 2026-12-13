@@ -274,3 +274,21 @@ internal fun SetupCard(minHeight: androidx.compose.ui.unit.Dp = androidx.compose
         content = content,
     )
 }
+
+/** Mockup AssistantAccueil: small outlined pill (40 dp, 48 dp touch target) with a globe and the current language. */
+@Composable
+internal fun LanguagePill(name: String, description: String, onClick: () -> Unit) {
+    androidx.compose.material3.OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.heightIn(min = 48.dp).padding(vertical = 4.dp)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        shape = RoundedCornerShape(20.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Palette.Outline),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Palette.Card, contentColor = Palette.Ink),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp),
+    ) {
+        androidx.compose.material3.Icon(org.openclue.ui.AppIcons.Globe, contentDescription = null, modifier = Modifier.size(18.dp))
+        androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+        Text(name, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+    }
+}

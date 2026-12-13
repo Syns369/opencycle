@@ -204,6 +204,13 @@
     <string name="settings_phrase">Phrase de récupération</string>
     <string name="settings_phrase_change">Changer de phrase</string>
     <string name="settings_data">Données</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_theme_system">Selon le téléphone</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_language">Langue</string>
+    <string name="language_a11y">Langue : %1$s. Changer de langue</string>
     <string name="settings_backup_where">Fichier chiffré dans « %1$s ». 10 sauvegardes gardées.</string>
     <string name="settings_folder_title">Dossier</string>
     <string name="settings_export">Exporter en clair</string>
@@ -222,6 +229,7 @@
     <string name="export_failed">L\'export a échoué.</string>
     <string name="export_refused_unreadable">Certaines données n\'ont pas pu être lues : rien n\'a été exporté. Restaure d\'abord une sauvegarde.</string>
     <string name="common_ok">OK</string>
+    <string name="common_close">Fermer</string>
     <string name="settings_import_clue">Importer depuis Clue</string>
     <string name="settings_import_clue_sub">Fichier d\'export de Clue</string>
     <string name="import_password_title">Mot de passe de l\'export</string>

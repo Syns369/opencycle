@@ -217,6 +217,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setAlertsEnabled(on: Boolean) = update { it.copy(alertsDisabled = !on) }
 
+    fun setThemeMode(mode: org.openclue.data.ThemeMode) = update { it.copy(themeMode = mode) }
+
     fun markPhraseSaved() = update { it.copy(phraseSaved = true) }
 
     fun setCategoryVisible(id: String, visible: Boolean) =

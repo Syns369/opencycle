@@ -29,7 +29,18 @@ data class Settings(
     val clueOptionsShown: Boolean = true,
     /** Per custom category label, the options a Clue import added (never options the category already had). */
     val clueCustomOptions: Map<String, List<String>> = emptyMap(),
+    /** Light or dark theme: follow the phone (default), or forced in Settings › Appearance. */
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
 )
+
+@Serializable
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+fun isDark(mode: ThemeMode, systemDark: Boolean): Boolean = when (mode) {
+    ThemeMode.SYSTEM -> systemDark
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+}
 
 /**
  * Options of custom category [label] that came from Clue. Before any import recorded [Settings.clueCustomOptions],

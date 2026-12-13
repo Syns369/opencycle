@@ -24,7 +24,7 @@
       "y": 0
     },
     "Reglages.dc.html": {
-      "h": 1200,
+      "h": 1380,
       "title": "Réglages et sauvegardes",
       "w": 390,
       "x": 2350,
@@ -92,6 +92,27 @@
       "w": 390,
       "h": 1320,
       "title": "Statistiques (sombre)"
+    },
+    "ReglagesTheme.dc.html": {
+      "x": 2820,
+      "y": 520,
+      "w": 390,
+      "h": 420,
+      "title": "Réglages – choix du thème"
+    },
+    "ReglagesLangue.dc.html": {
+      "x": 2820,
+      "y": 1020,
+      "w": 390,
+      "h": 420,
+      "title": "Réglages – choix de la langue"
+    },
+    "AssistantAccueil.dc.html": {
+      "x": 2820,
+      "y": 1560,
+      "w": 390,
+      "h": 844,
+      "title": "Assistant – Accueil (langue)"
     }
   },
   "createdOnFiles": {
@@ -145,7 +166,10 @@
     "Logo.dc.html",
     "MainSombre.dc.html",
     "SaisieSombre.dc.html",
-    "StatsSombre.dc.html"
+    "StatsSombre.dc.html",
+    "ReglagesTheme.dc.html",
+    "ReglagesLangue.dc.html",
+    "AssistantAccueil.dc.html"
   ],
   "pages": [],
   "title": "OpenClue maquettes"

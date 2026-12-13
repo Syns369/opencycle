@@ -59,6 +59,7 @@ object AppIcons {
         "key",
         "M11 15.5a3.5 3.5 0 1 0-7 0a3.5 3.5 0 1 0 7 0", "M10 13l9-9", "M16 7l3 3", "M13.5 9.5l2 2",
     )
+    val Globe = stroked("globe", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0", "M3 12h18", "M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z")
     val Folder = stroked("folder", "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z")
     val Import = stroked("import", "M12 4v11", "M7 10.5l5 5l5-5", "M5 20h14")
     val Plus = stroked("plus", "M12 5v14", "M5 12h14", width = 2.2f)

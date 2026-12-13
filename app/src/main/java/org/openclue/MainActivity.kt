@@ -2,6 +2,8 @@
 package org.openclue
 
 import android.graphics.Color
+import android.app.UiModeManager
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -9,6 +11,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import org.openclue.data.ThemeMode
+import org.openclue.data.isDark
 import org.openclue.ui.AppViewModel
 import org.openclue.ui.OpenClueNav
 import org.openclue.ui.onboarding.SensitiveClipboard
@@ -30,10 +38,42 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         setContent {
-            OpenClueTheme {
+            val settings by vm.settings.collectAsState()
+            val mode = settings.themeMode
+            val dark = isDark(mode, isSystemInDarkTheme())
+            val loaded by vm.loaded.collectAsState()
+            // Forced light/dark: also tell Android (API 31+, kept by the system across launches), so the window
+            // background and -night resources follow. Only once the real settings are loaded, and once per change.
+            LaunchedEffect(mode, loaded) {
+                if (loaded && mode != appliedMode) {
+                    appliedMode = mode
+                    applyNightMode(mode)
+                }
+            }
+            LaunchedEffect(dark) {
+                val bar = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = bar, navigationBarStyle = bar)
+            }
+            OpenClueTheme(mode) {
                 OpenClueNav(vm)
             }
         }
+    }
+
+    private fun applyNightMode(mode: ThemeMode) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val ui = getSystemService(UiModeManager::class.java) ?: return
+        val want = when (mode) {
+            ThemeMode.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
+            ThemeMode.LIGHT -> UiModeManager.MODE_NIGHT_NO
+            ThemeMode.DARK -> UiModeManager.MODE_NIGHT_YES
+        }
+        ui.setApplicationNightMode(want)
+    }
+
+    private companion object {
+        /** Survives the recreation that setApplicationNightMode causes, so the mode is applied once. */
+        var appliedMode: ThemeMode? = null
     }
 
     override fun onResume() {

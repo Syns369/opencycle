@@ -7,6 +7,20 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.LocalContext
+import org.openclue.core.model.AppLanguage
+import org.openclue.ui.Languages
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import org.openclue.data.ThemeMode
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,6 +79,9 @@ fun SettingsScreen(
     }
     var exportAsked by rememberSaveable { mutableStateOf(false) }
     var confirmChange by rememberSaveable { mutableStateOf(false) }
+    var themeAsked by rememberSaveable { mutableStateOf(false) }
+    var languageAsked by rememberSaveable { mutableStateOf(false) }
+    val language = Languages.current(LocalContext.current)
     val jsonSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.JSON.mime)) { sv.export(it, ExportFormat.JSON) }
     val csvSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.CSV.mime)) { sv.export(it, ExportFormat.CSV) }
 
@@ -145,12 +162,32 @@ fun SettingsScreen(
                 ) { sv.setAlertsEnabled(it) }
             }
 
+            // Mockup Reglages: "Apparence" section, one row opening the theme choice (ReglagesTheme).
+            SectionTitle(stringResource(R.string.settings_appearance))
+            SettingsCard {
+                SettingsRow(stringResource(R.string.settings_theme), stringResource(themeLabel(settings.themeMode)), onClick = { themeAsked = true })
+                if (Languages.supported) {
+                    RowDivider()
+                    SettingsRow(stringResource(R.string.settings_language), languageName(language), onClick = { languageAsked = true })
+                }
+            }
+
             PrivacyFooter(stringResource(R.string.settings_footer))
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 
     ClueImportDialogs(clueUi, sv)
+    if (themeAsked) {
+        ChoiceDialog(
+            stringResource(R.string.settings_theme),
+            ThemeMode.entries.map { it to stringResource(themeLabel(it)) },
+            settings.themeMode,
+            onPick = { sv.setThemeMode(it); themeAsked = false },
+            onDismiss = { themeAsked = false },
+        )
+    }
+    if (languageAsked) LanguageDialog { languageAsked = false }
     if (exportAsked) {
         // One "Export unencrypted" row: the warning offers both formats.
         val launch = { format: ExportFormat ->
@@ -191,3 +228,58 @@ private fun folderLabel(treeUri: String?): String =
 /** "primary:Syncthing/OpenClue" -> "Syncthing/OpenClue" (no IO: read from the tree URI itself). */
 internal fun folderName(treeUri: String?): String? =
     treeUri?.let { Uri.parse(it).lastPathSegment }?.substringAfter(':')?.ifEmpty { null }
+
+private fun themeLabel(mode: ThemeMode): Int = when (mode) {
+    ThemeMode.SYSTEM -> R.string.settings_theme_system
+    ThemeMode.LIGHT -> R.string.settings_theme_light
+    ThemeMode.DARK -> R.string.settings_theme_dark
+}
+
+/** Mockups ReglagesTheme / ReglagesLangue: radio rows (whole row is the 48 dp target), "Close". Picking applies at once. */
+@Composable
+internal fun <T> ChoiceDialog(title: String, options: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                for ((value, label) in options) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+                            .selectable(selected = value == selected, role = Role.RadioButton) { onPick(value) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = value == selected, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = Palette.Accent))
+                        Spacer(Modifier.width(14.dp))
+                        Text(label, color = Palette.Ink, fontFamily = BodyFont, fontSize = 16.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close), color = Palette.AccentText) }
+        },
+    )
+}
+
+/** Display name of a language: in its own language, except "follow the phone". */
+@Composable
+internal fun languageName(language: AppLanguage): String = when (language) {
+    AppLanguage.SYSTEM -> stringResource(R.string.settings_theme_system)
+    AppLanguage.EN -> "English"
+    AppLanguage.FR -> "Français"
+}
+
+/** The language choice, shared by Settings and the setup wizard's first screen. */
+@Composable
+internal fun LanguageDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val current = remember { Languages.current(context) }
+    ChoiceDialog(
+        stringResource(R.string.settings_language),
+        AppLanguage.entries.map { it to languageName(it) },
+        current,
+        onPick = { onDismiss(); if (it != current) Languages.set(context, it) },
+        onDismiss = onDismiss,
+    )
+}

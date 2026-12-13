@@ -2,6 +2,13 @@
 package org.openclue.ui.setup
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.ui.platform.LocalContext
+import org.openclue.ui.Languages
+import org.openclue.core.model.AppLanguage
+import org.openclue.core.model.languageFromTags
+import androidx.compose.ui.platform.LocalConfiguration
+import org.openclue.ui.settings.LanguageDialog
+import org.openclue.ui.settings.languageName
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,14 +40,30 @@ import org.openclue.ui.AppIcons
 import org.openclue.ui.theme.Palette
 
 @Composable
-internal fun WelcomeStep(onStart: () -> Unit, onRestore: () -> Unit) = SetupPage(
-    step = SetupStep.WELCOME,
-    actions = {
-        SetupPrimaryButton(stringResource(R.string.setup_start), onClick = onStart)
-        SetupSecondaryButton(stringResource(R.string.welcome_restore), onClick = onRestore)
-    },
-) {
-    SetupHeader(stringResource(R.string.welcome_title), stringResource(R.string.welcome_intro)) { Logo() }
+internal fun WelcomeStep(onStart: () -> Unit, onRestore: () -> Unit) {
+    var languageAsked by remember { mutableStateOf(false) }
+    SetupPage(
+        step = SetupStep.WELCOME,
+        actions = {
+            SetupPrimaryButton(stringResource(R.string.setup_start), onClick = onStart)
+            SetupSecondaryButton(stringResource(R.string.welcome_restore), onClick = onRestore)
+        },
+    ) {
+        // Mockup AssistantAccueil: language pill at the top right (Android 13+, see Languages).
+        if (Languages.supported) {
+            // The pill names the language the app shows now: "follow the phone" resolves to the phone's language
+            // (English when the phone's language is not one the app has).
+            val chosen = Languages.current(LocalContext.current)
+            val shown = if (chosen != AppLanguage.SYSTEM) chosen
+            else languageFromTags(LocalConfiguration.current.locales[0].toLanguageTag()).takeIf { it != AppLanguage.SYSTEM } ?: AppLanguage.EN
+            val name = languageName(shown)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                LanguagePill(name, stringResource(R.string.language_a11y, name)) { languageAsked = true }
+            }
+        }
+        SetupHeader(stringResource(R.string.welcome_title), stringResource(R.string.welcome_intro)) { Logo() }
+    }
+    if (languageAsked) LanguageDialog { languageAsked = false }
 }
 
 private const val PHRASE_CARD_MIN_DP = 176
