@@ -118,7 +118,7 @@
     <string name="log_flow_medium">Moyen</string>
     <string name="log_flow_heavy">Abondant</string>
     <string name="log_note">Note</string>
-    <string name="log_note_hint">Ce qui mérite d\'être retenu</string>
+    <string name="log_note_hint">Ce que tu veux retenir de la journée</string>
     <string name="log_saved">Enregistré</string>
     <string name="log_save_failed">Échec de l\'enregistrement</string>
     <string name="log_categories_link">Afficher, masquer ou ajouter des catégories</string>

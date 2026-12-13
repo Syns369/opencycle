@@ -181,7 +181,7 @@ private fun IconTap(icon: ImageVector, description: String, enabled: Boolean, on
         Modifier.size(48.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, description, Modifier.size(24.dp), tint = if (enabled) Palette.Ink else Palette.Outline)
+        Icon(icon, description, Modifier.size(22.dp), tint = if (enabled) Palette.Ink else Palette.Outline)
     }
 }
 
@@ -211,7 +211,7 @@ private fun LogForm(vm: AppViewModel, day: Long, onCategories: () -> Unit) {
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
             Card(spacing = 12.dp) {
@@ -254,7 +254,7 @@ private fun LogForm(vm: AppViewModel, day: Long, onCategories: () -> Unit) {
                 }
             }
         }
-        // 12 dp gap above the link (22 dp between the cards, less here).
+        // Mockup: 22 dp gap, -14 dp margin, 12 dp link padding = 20 dp from the card to the link text.
         Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onCategories), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.log_categories_link), color = Palette.AccentText, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 14.sp)
         }
