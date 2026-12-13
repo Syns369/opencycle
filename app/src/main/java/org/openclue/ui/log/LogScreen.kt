@@ -64,10 +64,14 @@ import org.openclue.ui.theme.Palette
 
 private const val NOTE_DEBOUNCE_MS = 500L
 
-/** Day log as a full-height modal bottom sheet: swipe down, tap outside, back or the arrow close it. */
+/**
+ * Day log as a full-height modal bottom sheet, hosted by the caller while it is shown. Every way of closing
+ * (swipe down, tap outside, back) plays the hide animation, then calls [onDismissed]. [onCategories] is
+ * called once the sheet has slid away.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LogScreen(vm: AppViewModel, epochDay: Long, onBack: () -> Unit, onSettings: () -> Unit) {
+fun LogScreen(vm: AppViewModel, epochDay: Long, onDismissed: () -> Unit, onCategories: () -> Unit) {
     var day by rememberSaveable { mutableLongStateOf(epochDay) }
     val today by vm.today.collectAsState()
     val entries by vm.entries.collectAsState()
@@ -85,15 +89,18 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onBack: () -> Unit, onSettings: 
     }
     val date = LocalDate.ofEpochDay(day)
     val isFuture = date.isAfter(today)
-    val cycleDay = cycleStarts(entries.values).lastOrNull { !it.isAfter(date) }
-        ?.let { java.time.temporal.ChronoUnit.DAYS.between(it, date).toInt() + 1 }
+    val cycleDay = remember(entries, date) {
+        cycleStarts(entries.values).lastOrNull { !it.isAfter(date) }
+            ?.let { java.time.temporal.ChronoUnit.DAYS.between(it, date).toInt() + 1 }
+    }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-    // Arrow and system back slide the sheet away first; a swipe or a tap outside has already hidden it.
-    val close: () -> Unit = { scope.launch { sheetState.hide() }.invokeOnCompletion { onBack() } }
+    // Always slide the sheet away first (a no-op when a swipe already hid it), then drop it from the host:
+    // the form is disposed afterwards, which flushes a pending note.
+    val close: (() -> Unit) -> Unit = { after -> scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissed(); after() } }
     ModalBottomSheet(
-        onDismissRequest = onBack,
+        onDismissRequest = { close {} },
         sheetState = sheetState,
         containerColor = Palette.Background,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -111,7 +118,7 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onBack: () -> Unit, onSettings: 
                 title = formatShortNumeric(date),
                 subtitle = listOfNotNull(rel, cycle).joinToString(" \u00B7 "),
                 canNext = !date.plusDays(1).isAfter(today),
-                onBack = close,
+                onBack = { close {} },
                 onPrev = { day -= 1 },
                 onNext = { day += 1 },
             )
@@ -131,7 +138,7 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onBack: () -> Unit, onSettings: 
                 // key(day): stepping to another day disposes the form, which flushes a pending note.
                 key(day) {
                     if (loaded) {
-                        LogForm(vm, day, onSettings)
+                        LogForm(vm, day) { close(onCategories) }
                     } else {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Palette.Accent) }
                     }
@@ -168,7 +175,7 @@ private fun IconTap(icon: ImageVector, description: String, enabled: Boolean, on
 }
 
 @Composable
-private fun LogForm(vm: AppViewModel, day: Long, onSettings: () -> Unit) {
+private fun LogForm(vm: AppViewModel, day: Long, onCategories: () -> Unit) {
     val settings by vm.settings.collectAsState()
     val entries by vm.entries.collectAsState()
     // The form mirrors the stored entry; only the note being typed is local. It is kept in memory only
@@ -227,7 +234,7 @@ private fun LogForm(vm: AppViewModel, day: Long, onSettings: () -> Unit) {
             )
             }
         }
-        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onSettings), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onCategories), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.log_categories_link), color = Palette.AccentText, fontFamily = BodyFont, fontSize = 14.sp)
         }
     }

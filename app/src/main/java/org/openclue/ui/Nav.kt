@@ -39,14 +39,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import org.openclue.R
 import org.openclue.ui.calendar.CalendarScreen
 import org.openclue.ui.home.HomeScreen
@@ -64,7 +60,6 @@ import org.openclue.ui.theme.Palette
 
 object Routes {
     const val HOME = "home"
-    const val LOG = "log/{epochDay}"
     const val CALENDAR = "calendar"
     const val STATS = "stats"
     const val SETTINGS = "settings"
@@ -72,8 +67,6 @@ object Routes {
     const val RESTORE = "restore"
     const val PHRASE = "phrase"
     const val CATEGORIES = "categories"
-
-    fun log(epochDay: Long) = "log/$epochDay"
 }
 
 private class Tab(val route: String, val label: Int, val icon: ImageVector)
@@ -98,6 +91,9 @@ fun OpenClueNav(vm: AppViewModel) {
     val sv: SettingsViewModel = viewModel()
     val nav = rememberNavController()
     var confirmNewPhrase by rememberSaveable { mutableStateOf(false) }
+    // The day log is one modal sheet hosted here, driven by state (not a nav destination), so its own
+    // enter/exit animation is the only one running.
+    var logDay by rememberSaveable { mutableStateOf<Long?>(null) }
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination?.route
     // Insets: the Scaffold consumes none. The bottom bar pads for the navigation bar itself, tab
@@ -127,13 +123,13 @@ fun OpenClueNav(vm: AppViewModel) {
             composable(Routes.HOME) {
                 HomeScreen(
                     vm,
-                    onLog = { nav.navigate(Routes.log(it)) },
+                    onLog = { logDay = it },
                     onSettings = { nav.openTab(Routes.SETTINGS) },
                     onPhrase = { confirmNewPhrase = true },
                     onRestore = { nav.navigate(Routes.RESTORE) },
                 )
             }
-            composable(Routes.CALENDAR) { CalendarScreen(vm, onLog = { nav.navigate(Routes.log(it)) }) }
+            composable(Routes.CALENDAR) { CalendarScreen(vm, onLog = { logDay = it }) }
             composable(Routes.STATS) { StatsScreen(vm) }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
@@ -145,16 +141,14 @@ fun OpenClueNav(vm: AppViewModel) {
             }
             composable(Routes.PHRASE) { PhraseScreen(sv, onBack = { nav.popBackStack() }, onSaved = { nav.popBackStack() }) }
             composable(Routes.CATEGORIES) { CategoriesScreen(vm, sv, onBack = { nav.popBackStack() }) }
-            dialog(
-                Routes.LOG,
-                arguments = listOf(navArgument("epochDay") { type = NavType.LongType }),
-                dialogProperties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-            ) {
-                val today by vm.today.collectAsState()
-                val day = it.arguments?.getLong("epochDay") ?: today.toEpochDay()
-                LogScreen(vm, day, onBack = { nav.popBackStack() }, onSettings = { nav.openTab(Routes.SETTINGS) })
-            }
         }
+    }
+    logDay?.let { day ->
+        LogScreen(
+            vm, day,
+            onDismissed = { logDay = null },
+            onCategories = { nav.navigate(Routes.CATEGORIES) },
+        )
     }
     if (confirmNewPhrase) {
         ChangePhraseDialog(
