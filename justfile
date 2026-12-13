@@ -31,3 +31,11 @@ gate: test lint build check-manifest
 check-manifest:
     ./gradlew.bat processDebugMainManifest
     $m = Get-ChildItem app/build -Recurse -Filter AndroidManifest.xml | Where-Object { $_.FullName -match 'merged_manifests.debug' } | Select-Object -First 1; if (-not $m) { throw 'merged manifest not found' }; if (Select-String -Path $m.FullName -SimpleMatch 'android.permission.INTERNET' -Quiet) { throw 'INTERNET permission found in merged manifest' }; Write-Host "OK: no INTERNET in $($m.FullName)"
+
+# Build the unsigned, minified release APK (signing is done outside the repo)
+release:
+    ./gradlew.bat assembleRelease
+
+# Print the permissions of the debug and release APKs (must not include INTERNET)
+permissions:
+    $bt = Get-ChildItem "{{ANDROID_HOME}}/build-tools/36.1.0/aapt2.exe"; foreach ($a in 'app/build/outputs/apk/debug/app-debug.apk','app/build/outputs/apk/release/app-release-unsigned.apk') { Write-Host "== $a"; & $bt.FullName dump permissions $a; if (& $bt.FullName dump permissions $a | Select-String 'android.permission.INTERNET' -SimpleMatch) { throw "INTERNET found in $a" } }

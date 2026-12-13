@@ -46,10 +46,18 @@ The first user tracks her period with Clue. Her health data goes to a third part
 ## Decisions
 
 ### Technical
-- **Kotlin + Jetpack Compose**, Android 8.0 and later (minSdk 26). Local SQLite database (Room). No network dependency, no Google Play Services.
+- **Kotlin + Jetpack Compose**, Android 8.0 and later (minSdk 26). Local SQLite database. No network dependency, no Google Play Services.
 - `android:allowBackup="false"` and empty data-extraction rules: Google's automatic backup and device transfer copy nothing. Only OpenClue's own backup exists.
 - No Internet permission. Backups go through Android's file picker (Storage Access Framework), which writes to the chosen folder or service without the app needing network access.
 - Reminders (later): local notifications, no server.
+
+#### Decisions taken during implementation (2026-12)
+- **Plain `SQLiteOpenHelper`, not Room**: two tables of encrypted blobs, so no annotation processing is needed.
+- **compileSdk 36**, with library versions pinned accordingly (Compose BOM 2026.02.01, navigation-compose 2.9.8, lifecycle 2.10.0): newer releases require compileSdk 37+. Raise them together.
+- **Lint is part of the gate** (`just gate` = test + lint + build + no-INTERNET manifest check). Lint errors fail the build.
+- **Backups are written directly under a unique name**, guarded by a process-wide lock. No temp file and rename: some SAF providers cannot rename.
+- **Symptom statistics use 3 phase windows** (see Statistics) with a minimum sample: a symptom is shown only with at least 3 hits and 5 logged days in the window.
+- **Custom categories and options** are created from Clue imports (categories and values not in the built-in set are kept, not dropped).
 
 ### Encryption (Android Keystore + javax.crypto, no library)
 - **Master secret**: 32 random bytes created on first launch. Kept on the phone wrapped by a non-exportable **Android Keystore** key (hardware-backed when the phone supports it). Below, "the key" = this master secret.

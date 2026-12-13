@@ -4,7 +4,7 @@
 
 OpenClue lets you log your period and how you feel each day. It predicts your next period and shows you your patterns. Everything stays on your phone, encrypted. The app doesn't even have internet access.
 
-> **Status: in development.** There is no APK to download yet. This page describes what the first version will do.
+> **Status: code complete, testing in progress.** Version 1 is written and is being tested on a real phone. There is no APK to download yet. This page describes what the first version does.
 
 *Available in English and French.*
 
@@ -65,7 +65,7 @@ Details and sources are in [docs/design.md](docs/design.md) and the [research re
 
 ## Contributing
 
-The project is in the design phase. The planned behaviour and decisions are in [docs/](docs/). Questions and suggestions are welcome in the issues.
+Version 1 is code complete and in testing. The behaviour and decisions are in [docs/](docs/). Questions and suggestions are welcome in the issues.
 
 ## License
 

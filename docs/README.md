@@ -4,22 +4,46 @@
 
 The root [README](../README.md) is the public page for future users. This file is the project status for development.
 
-## Status (2026-12-12)
+## Status (2026-12-13)
 
-- **Android design approved**: [design.md](design.md). The earlier hosted web-app plan was dropped. Nothing is coded or installed yet.
-- **Mockups v2 (Android)**, to be approved: https://claude.ai/artifact/FmZUiBHqo8nT9Nj6tzXoZB (6 screens: home, daily log, calendar, statistics, first launch with the 6-word phrase, settings and backups; sample data). Fonts Bricolage Grotesque + DM Sans: bundled in the APK (OFL license).
-- Test user's phone: Android (confirmed 2026-12-12).
-- Next steps: 1) approve mockups v2 (developer + test user); 2) implementation plan, then code.
-- Name: **OpenClue**. License: **AGPL-3.0-or-later**. Repository: https://github.com/Syns369/openclue (private, branch `main`).
+- **v1 code complete** on branch `v1`. **Not yet tested on a device.** `just gate` passes (unit tests, lint, debug build, no-INTERNET manifest check) and `just release` builds an unsigned minified APK.
+- Plan: [superpowers/plans/2026-12-12-openclue-v1.md](superpowers/plans/2026-12-12-openclue-v1.md). Design: [design.md](design.md).
+- Mockups (Android, 6 screens): https://claude.ai/artifact/FmZUiBHqo8nT9Nj6tzXoZB
+- Name: **OpenClue**. License: **AGPL-3.0-or-later**. Repository: https://github.com/Syns369/openclue (private).
 - Language: public project in English; app in English and French (see design, "Languages").
-- Open questions: destination of the test user's automatic backup (Syncthing → PC proposed); check the name (Clue trademark) before publishing.
-- Research on prediction algorithms: [report](../reports/cycle-prediction-algorithms.md), applied in the design (Predictions, Statistics, Alerts). Raw research notes in `research_notes/` are in French.
-- Clue import: get a real Clue export file before coding the importer.
+- Research on prediction algorithms: [report](../reports/cycle-prediction-algorithms.md), applied in the design. Raw research notes in `research_notes/` are in French.
+- Clue export format (reverse-engineered for the importer): [clue-export-format.md](clue-export-format.md).
+- Third-party assets and licences: [CREDITS.md](../CREDITS.md).
+
+## Left to do
+
+1. **Device test**: install on the phone in USB debugging mode (`just install`) and walk through the 6 screens, backup, restore, Clue import.
+2. **Play Store account and release signing key** (kept outside the repo; the release build is unsigned).
+3. **F-Droid** submission.
+
+Open questions:
+- Destination of the test user's automatic backup (Syncthing to PC proposed).
+- Check the name (Clue trademark) before publishing.
+
+## Toolchain (exact versions)
+
+Gradle 9.9.4, AGP 9.5.3 (built-in Kotlin), Kotlin 2.5.0, JDK 17 (Temurin), compileSdk 36, targetSdk 36, minSdk 26, build-tools 36.1.0.
+Libraries (from `gradle/libs.versions.toml`): Compose BOM 2026.02.01, activity-compose 1.13.0, navigation-compose 2.9.8, lifecycle 2.10.0, work-runtime-ktx 2.12.0, kotlinx-serialization-json 1.13.0, kotlinx-coroutines-android 1.9.0, documentfile 1.1.0, JUnit 4.13.2.
+Newer Compose BOM 2026.12.00, navigation-compose 2.10.2 and lifecycle 2.11.1 need compileSdk 37+ (not installable here): raise them together with compileSdk.
+
+## Build, test, install
+
+Run `just --list`. Main recipes:
+- `just test`: JVM unit tests.
+- `just lint`: Android lint (errors fail).
+- `just build`: debug APK (`app/build/outputs/apk/debug/app-debug.apk`).
+- `just gate`: test + lint + build + no-INTERNET manifest check. Run before declaring work done.
+- `just install`: build and install the debug APK on the connected phone via adb.
+- `just release`: unsigned, minified release APK (`app/build/outputs/apk/release/app-release-unsigned.apk`).
+- `just permissions`: lists the permissions of both APKs with aapt2 and fails on INTERNET.
+
+Requires JDK 17 and the Android SDK at `%LOCALAPPDATA%\Android\Sdk` (platform 36, build-tools 36.1.0).
 
 ## Development context
 
 - Android Studio (SDK + emulator) on the developer's PC; a phone in USB debugging mode for testing.
-
-## Build versions (2026-12-12)
-
-Gradle 9.9.4, AGP 9.5.3 (built-in Kotlin), Kotlin 2.5.0, JDK 17, compileSdk 36. Compose BOM 2026.12.00, navigation-compose 2.10.2 and lifecycle 2.11.1 require compileSdk 37+ (not installable here), so the build pins Compose BOM 2026.02.01, navigation-compose 2.9.8, lifecycle 2.10.0. Other pins: activity-compose 1.13.0, work-runtime-ktx 2.12.0, kotlinx-serialization-json 1.13.0. Raise them together with compileSdk. Commands: `just --list` (`just gate` = test + build + no-INTERNET manifest check).

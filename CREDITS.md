@@ -40,3 +40,7 @@ used unmodified under the SIL Open Font License 1.1 (https://openfontlicense.org
 ### `dm_sans.ttf`: DM Sans
 - Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 - Source: `ofl/dmsans/DMSans[opsz,wght].ttf`
+
+## Libraries
+
+Apache-2.0 libraries from the Android and Kotlin projects (AndroidX, Jetpack Compose, WorkManager, Kotlin, kotlinx.serialization, kotlinx.coroutines), see the build files (`gradle/libs.versions.toml`, `app/build.gradle.kts`).
