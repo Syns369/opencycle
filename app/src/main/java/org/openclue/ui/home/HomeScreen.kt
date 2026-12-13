@@ -51,9 +51,9 @@ import org.openclue.core.predict.DateRange
 import org.openclue.core.predict.Prediction
 import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
-import org.openclue.ui.formatDayMonth
 import org.openclue.ui.formatLong
 import org.openclue.ui.formatWeekdayDayMonth
+import org.openclue.ui.rangeEnds
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 import org.openclue.ui.theme.TitleFont
@@ -92,19 +92,23 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         // Header as in the mockup: app name left, backup status right, then today's date.
-        Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Header 24 dp below the status bar, then the date 8 dp under it (mockup: main padding-top 8).
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.app_name),
+                    Modifier.weight(1f),
+                    color = Palette.Ink, fontFamily = TitleFont, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+                    letterSpacing = (-0.3).sp,
+                )
+                if (banner == null) BackupLink(settings.lastBackupOk, onSettings)
+            }
             Text(
-                stringResource(R.string.app_name),
-                Modifier.weight(1f),
-                color = Palette.Ink, fontFamily = TitleFont, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+                formatWeekdayDayMonth(today),
+                color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 15.sp,
+                modifier = Modifier.fillMaxWidth(),
             )
-            if (banner == null) BackupLink(settings.lastBackupOk, onSettings)
         }
-        Text(
-            formatWeekdayDayMonth(today),
-            color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 15.sp,
-            modifier = Modifier.fillMaxWidth(),
-        )
         HomeBanners(settings, banner, unreadable, onPhrase, onSettings, onRestore)
         if (forecast == null) {
             CycleRing(null, "", null, Color.Unspecified, stringResource(R.string.home_no_data))
@@ -180,9 +184,9 @@ private fun ForecastCard(f: Prediction.Forecast, today: LocalDate, onLogToday: (
         RangeRow(
             Palette.Accent,
             stringResource(if (f.provisional) R.string.home_next_period_provisional else R.string.home_next_period),
-            f.next,
+            f.next, R.string.home_range,
         )
-        RangeRow(Palette.Fertile, stringResource(R.string.home_fertile), f.fertile)
+        RangeRow(Palette.Fertile, stringResource(R.string.home_fertile), f.fertile, R.string.home_range_from)
         Text(
             stringResource(R.string.home_disclaimer),
             color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 12.sp,
@@ -192,13 +196,14 @@ private fun ForecastCard(f: Prediction.Forecast, today: LocalDate, onLogToday: (
 }
 
 @Composable
-private fun RangeRow(dot: Color, title: String, range: DateRange) {
+private fun RangeRow(dot: Color, title: String, range: DateRange, sentence: Int) {
+    val (from, to) = rangeEnds(range.start, range.end)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.padding(top = 6.dp).size(10.dp).background(dot, CircleShape))
         Column {
             Text(title, color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             Text(
-                stringResource(R.string.home_range, formatDayMonth(range.start), formatDayMonth(range.end)),
+                stringResource(sentence, from, to),
                 color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 15.sp,
             )
         }
@@ -232,10 +237,12 @@ private fun BackupLink(lastOk: Long?, onClick: () -> Unit) {
         val rel = DateUtils.getRelativeTimeSpanString(lastOk, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
         stringResource(R.string.home_backed_up, rel.toString().replaceFirstChar { it.lowercase() })
     }
-    Box(
+    Row(
         Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.CenterEnd,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        Icon(AppIcons.Shield, null, Modifier.size(16.dp), tint = Palette.FertileDark)
         Text(text, color = Palette.FertileDark, fontFamily = BodyFont, fontSize = 13.sp)
     }
 }

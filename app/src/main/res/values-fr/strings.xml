@@ -81,7 +81,7 @@
 
     <!-- Home -->
     <string name="home_day">Jour</string>
-    <string name="home_status_fertile">Fenêtre fertile estimée</string>
+    <string name="home_status_fertile">Fenêtre fertile</string>
     <string name="home_status_period">Règles</string>
     <string name="home_ring_description">Jour %1$d du cycle sur environ %2$d</string>
     <string name="home_no_data">Note tes premières règles pour voir des prévisions</string>
@@ -89,6 +89,7 @@
     <string name="home_next_period_provisional">Prochaines règles (provisoire)</string>
     <string name="home_fertile">Fenêtre fertile estimée</string>
     <string name="home_range">entre le %1$s et le %2$s</string>
+    <string name="home_range_from">du %1$s au %2$s</string>
     <string name="home_disclaimer">Estimations, pas une méthode de contraception.</string>
     <plurals name="home_late_days">
         <item quantity="one">%d jour de retard</item>

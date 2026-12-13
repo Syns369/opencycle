@@ -9,13 +9,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
-private fun stroked(name: String, vararg paths: String, autoMirror: Boolean = false): ImageVector {
+private fun stroked(name: String, vararg paths: String, autoMirror: Boolean = false, width: Float = 2f): ImageVector {
     val b = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = autoMirror)
     for (d in paths) {
         b.addPath(
             pathData = PathParser().parsePathString(d).toNodes(),
             stroke = SolidColor(Color.Black),
-            strokeLineWidth = 2f,
+            strokeLineWidth = width,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         )
@@ -57,5 +57,7 @@ object AppIcons {
     )
     val Folder = stroked("folder", "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z")
     val Import = stroked("import", "M12 4v11", "M7 10.5l5 5l5-5", "M5 20h14")
-    val Plus = stroked("plus", "M12 5v14", "M5 12h14")
+    val Plus = stroked("plus", "M12 5v14", "M5 12h14", width = 2.2f)
+    /** Shield with a check (backup status on Home). */
+    val Shield = stroked("shield", "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z", "M9 12l2 2 4-4", width = 2.2f)
 }
