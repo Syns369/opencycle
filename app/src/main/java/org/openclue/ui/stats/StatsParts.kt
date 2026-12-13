@@ -272,7 +272,8 @@ internal fun AlertCard(alerts: Set<Alert>) {
             // Mockup: 22 dp stroke-2 check circle (#4E6B5E), 12 dp before the text, nudged 1 dp down.
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                 Icon(AppIcons.CheckCircle, null, Modifier.padding(top = 1.dp).size(22.dp), tint = Palette.FertileDark)
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // Mockup: title and body are stacked blocks with no gap between them.
+                Column {
                     Text(stringResource(R.string.stats_no_alert), color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                     Text(stringResource(R.string.stats_no_alert_body), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 13.sp, lineHeight = 19.5.sp)
                 }
