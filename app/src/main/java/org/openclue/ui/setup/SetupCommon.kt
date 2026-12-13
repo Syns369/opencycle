@@ -43,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -211,15 +212,24 @@ internal fun SetupSecondaryButton(text: String, enabled: Boolean = true, onClick
     ) { Text(text, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 15.sp) }
 }
 
-/** A secondary action that must read as a button: mockup's AssistantSauvegardes (like "Copier"): white pill, 1 dp outline, ink text, leading icon. */
+/**
+ * A secondary action that must read as a button: mockup's AssistantSauvegardes (like "Copier"): white pill, 1 dp outline,
+ * ink text, leading icon. Pressed, it turns to the accent tint (pink fill, accent outline, deep accent text).
+ */
 @Composable
 internal fun SetupOutlinedButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    val interaction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
     androidx.compose.material3.OutlinedButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         shape = RoundedCornerShape(24.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Palette.Outline),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Palette.Card, contentColor = Palette.Ink),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (pressed) Palette.Accent else Palette.Outline),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (pressed) Palette.AccentTint else Palette.Card,
+            contentColor = if (pressed) Palette.AccentDeep else Palette.Ink,
+        ),
+        interactionSource = interaction,
     ) {
         androidx.compose.material3.Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
         androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))

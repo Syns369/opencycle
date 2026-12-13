@@ -13,6 +13,7 @@
 <style>
 body{margin:0}
 a{color:#9E2F4F}a:hover{color:#7A1F3B}
+.folder-btn:active{background:#F8E4EA !important;border-color:#B23A5B !important;color:#7A1F3B !important}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #FBF7F3; font-family: 'DM Sans', sans-serif; color: #231B22; padding: 56px 24px 24px; display: flex; flex-direction: column; gap: 22px">
@@ -24,7 +25,7 @@ a{color:#9E2F4F}a:hover{color:#7A1F3B}
     <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A3F47">Choisis un dossier pour tes sauvegardes chiffrées. Seule ta phrase de récupération les ouvre.</p>
   </div>
   <section style="background: #FFFFFF; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
-    <button style="height: 48px; border-radius: 24px; border: 1px solid #DCCFC8; background: #FFFFFF; font: 600 15px 'DM Sans',sans-serif; color: #231B22; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Choisir un dossier</button>
+    <button class="folder-btn" style="height: 48px; border-radius: 24px; border: 1px solid #DCCFC8; background: #FFFFFF; font: 600 15px 'DM Sans',sans-serif; color: #231B22; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Choisir un dossier</button>
     <label style="display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; line-height: 1.4">
       <span style="flex: 1">Sauvegarde quotidienne automatique (pendant la charge)</span>
       <input type="checkbox" disabled aria-label="Sauvegarde quotidienne automatique" style="width: 44px; height: 24px; margin: 0">
