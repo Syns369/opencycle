@@ -135,8 +135,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         _clue.value = ClueUi.Working
         viewModelScope.launch {
             try {
-                repo.importDays(r.days, r.customCategories, r.customOptions)
-                clueDone.trySend(ClueDone(r.days.size, r.skippedRecords))
+                val written = repo.importDays(r.days, r.customCategories, r.customOptions)
+                clueDone.trySend(ClueDone(written, r.skippedRecords))
                 cancelClueImport()
             } catch (e: CancellationException) {
                 throw e

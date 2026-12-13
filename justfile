@@ -20,8 +20,12 @@ test:
 install: build
     & "{{adb}}" install -r {{apk}}
 
-# Tests + build + check the merged manifest has no INTERNET permission
-gate: test build check-manifest
+# Android lint (errors fail)
+lint:
+    ./gradlew.bat lintDebug
+
+# Tests + lint + build + check the merged manifest has no INTERNET permission
+gate: test lint build check-manifest
 
 # Fail if the merged debug manifest requests INTERNET
 check-manifest:

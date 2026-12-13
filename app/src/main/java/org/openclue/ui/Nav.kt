@@ -149,7 +149,8 @@ fun OpenClueNav(vm: AppViewModel) {
             composable(Routes.PHRASE) { PhraseScreen(sv, onBack = { nav.popBackStack() }, onSaved = { nav.popBackStack() }) }
             composable(Routes.CATEGORIES) { CategoriesScreen(vm, sv, onBack = { nav.popBackStack() }) }
             composable(Routes.LOG, arguments = listOf(navArgument("epochDay") { type = NavType.LongType })) {
-                val day = it.arguments?.getLong("epochDay") ?: vm.today.value.toEpochDay()
+                val today by vm.today.collectAsState()
+                val day = it.arguments?.getLong("epochDay") ?: today.toEpochDay()
                 LogScreen(vm, day, onBack = { nav.popBackStack() }, onSettings = { nav.openTab(Routes.SETTINGS) })
             }
         }

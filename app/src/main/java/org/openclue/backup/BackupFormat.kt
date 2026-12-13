@@ -116,9 +116,20 @@ object BackupFormat {
         d.flush()
     }
 
+    private fun readUpTo(input: InputStream, limit: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (out.size() < limit) {
+            val n = input.read(buf, 0, minOf(buf.size, limit - out.size()))
+            if (n < 0) break
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+
     /** @throws BadBackupException; never allocates from an unchecked length. */
     fun read(input: InputStream): BackupContents {
-        val raw = input.readNBytes(MAX_FILE + 1)
+        val raw = readUpTo(input, MAX_FILE + 1)
         if (raw.size > MAX_FILE) throw BadBackupException(BadBackupException.Reason.CORRUPT)
         val bytes = ByteArrayInputStream(raw)
         val d = DataInputStream(bytes)

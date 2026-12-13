@@ -31,7 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -54,10 +54,10 @@ fun SettingsScreen(
 ) {
     val settings by vm.settings.collectAsState()
     val backingUp by sv.backingUp.collectAsState()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
-        sv.messageEvents.collect { snackbar.showSnackbar(context.getString(it)) }
+        sv.messageEvents.collect { snackbar.showSnackbar(resources.getString(it)) }
     }
 
     var enableAfterPick by rememberSaveable { mutableStateOf(false) }
@@ -73,7 +73,7 @@ fun SettingsScreen(
     val clueUi by sv.clueState.collectAsState()
     val clueOpener = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { sv.startClueImport(it) }
     LaunchedEffect(Unit) {
-        sv.clueDoneEvents.collect { snackbar.showSnackbar(context.getString(R.string.import_done, it.days, it.skipped)) }
+        sv.clueDoneEvents.collect { snackbar.showSnackbar(resources.getString(R.string.import_done, it.days, it.skipped)) }
     }
 
     val hasFolder = settings.backupTreeUri != null
@@ -151,7 +151,7 @@ fun SettingsScreen(
                 RowDivider()
                 SettingsRow(stringResource(R.string.settings_export_csv), stringResource(R.string.settings_export_sub), onClick = { pendingExport = ExportFormat.CSV })
                 RowDivider()
-                SettingsRow(stringResource(R.string.settings_import_clue), stringResource(R.string.settings_import_clue_sub), onClick = { clueOpener.launch(arrayOf("application/zip", "application/json", "application/octet-stream")) })
+                SettingsRow(stringResource(R.string.settings_import_clue), stringResource(R.string.settings_import_clue_sub), onClick = { clueOpener.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/json", "application/octet-stream")) })
                 RowDivider()
                 SettingsRow(stringResource(R.string.settings_categories), stringResource(R.string.settings_categories_sub), onClick = onCategories)
                 RowDivider()

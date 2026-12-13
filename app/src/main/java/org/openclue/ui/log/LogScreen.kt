@@ -171,7 +171,7 @@ private fun LogForm(vm: AppViewModel, day: Long, onSettings: () -> Unit) {
         }
         // Custom categories: the stored label is the category id and each option shows as stored.
         for ((label, options) in settings.customCategories) {
-            Section(label) {
+            Section(label.replace('_', ' ')) {
                 TagChips(options, { it }, stored.tags[label].orEmpty()) { vm.edit(day, LogEdit.ToggleTag(label, it)) }
             }
         }

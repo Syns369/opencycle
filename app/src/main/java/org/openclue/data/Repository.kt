@@ -102,6 +102,11 @@ class Repository(private val db: Db, private val vault: Vault) {
     ): Int = guarded {
         checkWritable()
         val current = _entries.value
+        // Names that differ only by case from an existing custom category go into that category.
+        val canon = _settings.value.customCategories.keys.associateBy { it.lowercase() }
+        fun name(n: String) = canon[n.lowercase()] ?: n
+        val days = days.map { d -> d.copy(tags = d.tags.mapKeysMerging(::name)) }
+        val newCustom = newCustom.mapKeysMergingLists(::name)
         val merged = LinkedHashMap<Long, DayEntry>()
         for (d in days) {
             val base = merged[d.date] ?: current[d.date]
@@ -216,4 +221,15 @@ class Repository(private val db: Db, private val vault: Vault) {
             _loadError.value = true
         }
     }
+}
+
+private fun Map<String, List<String>>.mapKeysMerging(f: (String) -> String): Map<String, List<String>> = mapKeysMergingLists(f)
+
+private fun Map<String, List<String>>.mapKeysMergingLists(f: (String) -> String): Map<String, List<String>> {
+    val out = LinkedHashMap<String, List<String>>()
+    for ((k, v) in this) {
+        val key = f(k)
+        out[key] = out[key].orEmpty().let { have -> have + v.filter { it !in have } }
+    }
+    return out
 }

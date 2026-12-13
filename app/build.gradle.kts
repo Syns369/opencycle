@@ -6,6 +6,10 @@ plugins {
 }
 
 android {
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+    }
     namespace = "org.openclue"
     compileSdk = 36
 
