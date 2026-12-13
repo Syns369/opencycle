@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.openclue.core.model.DayEntry
+import org.openclue.core.model.clueCategoryIds
+import org.openclue.core.model.normId
 
 @Serializable
 data class Settings(
@@ -21,7 +23,18 @@ data class Settings(
     val phraseSaved: Boolean = false,
     /** First-launch wizard finished (or a backup was restored through it). */
     val setupDone: Boolean = false,
+    /** Clue's extra options and categories appear on the log screen (asked at import; data is kept either way). */
+    val clueOptionsShown: Boolean = true,
+    /** Custom category labels created by a Clue import. */
+    val clueCategories: Set<String> = emptySet(),
 )
+
+/**
+ * A custom category came from Clue: recorded at import, or, for imports made before that record
+ * existed (empty [Settings.clueCategories]), its key is a known Clue type. The user's own categories never count.
+ */
+fun isClueCategory(label: String, s: Settings): Boolean =
+    label in s.clueCategories || (s.clueCategories.isEmpty() && normId(label) in clueCategoryIds)
 
 internal val AppJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -64,3 +77,7 @@ private fun csvField(raw: String): String {
 
 private fun csvQuote(v: String): String =
     if (v.any { it == ',' || it == '"' || it == '\r' || it == '\n' }) "\"" + v.replace("\"", "\"\"") + "\"" else v
+
+/** Custom categories counted as Clue's by the legacy rule of [isClueCategory], so the first recorded import keeps them. */
+fun legacyClueCategories(s: Settings): Set<String> =
+    if (s.clueCategories.isEmpty()) s.customCategories.keys.filter { normId(it) in clueCategoryIds }.toSet() else emptySet()
