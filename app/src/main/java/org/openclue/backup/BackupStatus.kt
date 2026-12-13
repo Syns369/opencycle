@@ -14,3 +14,8 @@ fun backupBanner(s: Settings, permissionOk: Boolean, nowMillis: Long): BackupBan
     nowMillis - s.lastBackupOk > STALE_AFTER_MS -> BackupBanner.STALE
     else -> null
 }
+
+private const val AUTO_BACKUP_MIN_GAP_MS = 20L * 3600 * 1000
+
+/** False when the last successful backup is under 20 hours old, so re-enabling or re-queuing never piles up files. */
+fun shouldRunAutoBackup(lastOk: Long?, now: Long): Boolean = lastOk == null || now < lastOk || now - lastOk >= AUTO_BACKUP_MIN_GAP_MS

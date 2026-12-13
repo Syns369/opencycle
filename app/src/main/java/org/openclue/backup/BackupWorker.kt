@@ -16,6 +16,8 @@ class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         if (!app.repository.settings.value.autoBackup) return Result.success()
         // Skipped (not failed) while the phrase is unconfirmed: a backup made now would open with a phrase nobody saw.
         if (!app.repository.settings.value.phraseSaved) return Result.success()
+        // A backup already succeeded in the last 20 hours: nothing to add.
+        if (!shouldRunAutoBackup(app.repository.settings.value.lastBackupOk, System.currentTimeMillis())) return Result.success()
         return when (BackupRunner.run(app)) {
             is BackupResult.Success -> Result.success()
             // Failed: lastBackupOk is untouched, so Home keeps warning. Try again a few times.
