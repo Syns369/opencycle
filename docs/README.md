@@ -36,6 +36,7 @@ The root [README](../README.md) is the public page for future users. This file i
 
 - First launch runs a 5-step wizard (`ui/setup/`): welcome (or restore a backup), recovery phrase, backups, Clue import, done. `Settings.setupDone` decides the start destination (setup until true). Step logic is the pure `setupReducer`.
 - The recovery phrase is shown **once**, hidden until tapped, and is never stored (the old `phrase_sealed` row is deleted at startup). Settings only offers "Change phrase", which shows the new phrase once; leaving without confirming keeps `phraseSaved = false` and Home offers a new one.
+- Restore through the wizard: the backup brings back the folder URI but not Android's access to it (lost when the app data is cleared). The Backups step checks the access (`rememberTreePermission`), says the folder must be chosen again, and keeps "Next" off until it is. Restore was tested on the phone 2026-12-13 (backup → `pm clear` → restore with the phrase): data, stats, settings and hidden categories came back identical.
 - Today tab pops to Home (no saved/restored state), so it no longer lands on Settings.
 
 ## Whole history (2026-12-13)
