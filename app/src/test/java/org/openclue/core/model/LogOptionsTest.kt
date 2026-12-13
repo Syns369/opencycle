@@ -4,8 +4,8 @@ package org.openclue.core.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openclue.data.Settings
-import org.openclue.data.isClueCategory
-import org.openclue.data.legacyClueCategories
+import org.openclue.data.clueOptionsOf
+import org.openclue.data.withImportedClue
 import org.openclue.data.settingsFromBytes
 
 class LogOptionsTest {
@@ -23,21 +23,43 @@ class LogOptionsTest {
     @Test fun wholeClueCategoryHiddenIsEmpty() =
         assertEquals(emptyList<String>(), visibleOptions(listOf("bloated", "gassy"), setOf("bloated", "gassy"), emptyList(), showClue = false))
 
-    @Test fun clueCategoryRecognition() {
-        val s = Settings(clueCategories = setOf("digestion"), customCategories = mapOf("digestion" to listOf("bloated"), "Hydration" to listOf("ok")))
-        assertEquals(true, isClueCategory("digestion", s))
-        assertEquals(false, isClueCategory("Hydration", s))
-        // Imports made before clueCategories existed: known Clue keys count.
-        assertEquals(true, isClueCategory("digestion", Settings()))
-        assertEquals(true, isClueCategory("mind", Settings()))
-        // Once recorded, only recorded keys count: a user's own "Hair" stays visible.
-        assertEquals(false, isClueCategory("Hair", s))
+    @Test fun legacyImportRecognisedOnlyWhenAllOptionsAreClue() {
+        val old = Settings(customCategories = mapOf("mind" to listOf("calm", "brain fog"), "Hair" to listOf("shiny"), "Hydration" to listOf("ok")))
+        assertEquals(setOf("calm", "brain fog"), clueOptionsOf("mind", old))
+        assertEquals(emptySet<String>(), clueOptionsOf("Hair", old))
+        assertEquals(emptySet<String>(), clueOptionsOf("Hydration", old))
     }
 
-    @Test fun legacyClueCategoriesOnlyBeforeFirstRecord() {
-        val old = Settings(customCategories = mapOf("digestion" to listOf("bloated"), "Hydration" to listOf("ok")))
-        assertEquals(setOf("digestion"), legacyClueCategories(old))
-        assertEquals(emptySet<String>(), legacyClueCategories(old.copy(clueCategories = setOf("mind"))))
+    @Test fun userCategoryBeforeImportNeverHidden() {
+        val s = Settings(customCategories = mapOf("Hair" to listOf("shiny")))
+        val after = withImportedClue(s, mapOf("digestion" to listOf("bloated")), emptyMap(), showClueOptions = false)
+        assertEquals(emptySet<String>(), clueOptionsOf("Hair", after))
+        assertEquals(setOf("bloated"), clueOptionsOf("digestion", after))
+    }
+
+    @Test fun clueMergedIntoUserCategoryHidesOnlyClueOptions() {
+        val s = Settings(customCategories = mapOf("Mind" to listOf("calm", "yoga time")))
+        val after = withImportedClue(s, mapOf("Mind" to listOf("calm", "brain fog")), emptyMap(), showClueOptions = false)
+        assertEquals(listOf("calm", "yoga time", "brain fog"), after.customCategories["Mind"])
+        assertEquals(setOf("brain fog"), clueOptionsOf("Mind", after))
+    }
+
+    @Test fun legacyRecordKeptByNextImport() {
+        val old = Settings(customCategories = mapOf("mind" to listOf("calm", "brain fog")))
+        val after = withImportedClue(old, mapOf("digestion" to listOf("bloated")), emptyMap(), showClueOptions = true)
+        assertEquals(setOf("calm", "brain fog"), clueOptionsOf("mind", after))
+    }
+
+    @Test fun reimportDoesNotTurnClueOptionsIntoUserOptions() {
+        val first = withImportedClue(Settings(), mapOf("digestion" to listOf("bloated")), emptyMap(), showClueOptions = false)
+        val second = withImportedClue(first, mapOf("digestion" to listOf("bloated", "gassy")), emptyMap(), showClueOptions = false)
+        assertEquals(setOf("bloated", "gassy"), clueOptionsOf("digestion", second))
+    }
+
+    @Test fun importWithoutQuestionKeepsTheSwitch() {
+        val hidden = Settings(clueOptionsShown = false)
+        assertEquals(false, withImportedClue(hidden, emptyMap(), emptyMap(), showClueOptions = null).clueOptionsShown)
+        assertEquals(true, withImportedClue(hidden, emptyMap(), emptyMap(), showClueOptions = true).clueOptionsShown)
     }
 
     @Test fun oldSettingsShowClueOptions() {

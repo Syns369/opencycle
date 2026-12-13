@@ -49,7 +49,7 @@ The root [README](../README.md) is the public page for future users. This file i
 
 - Known Clue categories and options have FR/EN labels (`core/model/ClueVocabulary.kt`, `res/values*/strings_clue.xml`, lookup in `ui/log/Labels.kt`). Stored values are unchanged (`brain fog`); lookups normalise spaces to underscores (`normId`). Unknown ids fall back to `displayName`.
 - The import preview asks whether Clue's extra options go into logging ("Add them to my logging" / "Keep them for statistics only"). Data is imported either way and counts in stats. `Settings.clueOptionsShown` (default true) holds the answer; switch "Options from Clue" in Settings › Categories.
-- Hidden Clue options still show on a day that has them (selected), so they can be unselected (`visibleOptions`). Clue categories are recorded in `Settings.clueCategories`; older imports are recognised by known Clue keys (`isClueCategory`). The user's own categories are never hidden.
+- Hidden Clue options still show on a day that has them (selected), so they can be unselected (`visibleOptions`). The options each import added to a custom category are recorded in `Settings.clueCustomOptions` (`withImportedClue`, `clueOptionsOf`): a user's own category, or her own options in a category Clue merged into, are never hidden. Imports made before that record count a category as Clue's only if its key is a Clue type and all its options are known Clue options. An import with no Clue extras asks nothing and keeps the stored choice.
 - Design: [specs/2026-12-13-clue-import-options-design.md](superpowers/specs/2026-12-13-clue-import-options-design.md).
 
 ## Left to do

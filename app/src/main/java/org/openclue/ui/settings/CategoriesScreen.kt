@@ -40,7 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.openclue.R
-import org.openclue.data.isClueCategory
+import org.openclue.data.clueOptionsOf
 import org.openclue.core.model.CategoryCheck
 import org.openclue.core.model.defaultCategories
 import org.openclue.ui.AppIcons
@@ -78,7 +78,7 @@ fun CategoriesScreen(vm: AppViewModel, sv: SettingsViewModel, onBack: () -> Unit
             }
         }
 
-        if (settings.customOptions.values.any { it.isNotEmpty() } || settings.customCategories.keys.any { isClueCategory(it, settings) }) {
+        if (settings.customOptions.values.any { it.isNotEmpty() } || settings.customCategories.keys.any { clueOptionsOf(it, settings).isNotEmpty() }) {
             SettingsCard {
                 SettingsSwitchRow(stringResource(R.string.categories_clue), stringResource(R.string.categories_clue_sub), settings.clueOptionsShown) { sv.setClueOptionsShown(it) }
             }

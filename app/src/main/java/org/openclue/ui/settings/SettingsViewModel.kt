@@ -141,7 +141,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun confirmClueImport(showClueOptions: Boolean = true) {
+    /** [showClueOptions] null: the preview asked nothing (no Clue extras), keep the stored choice. */
+    fun confirmClueImport(showClueOptions: Boolean? = null) {
         val r = clueResult ?: return
         if (_clue.value is ClueUi.Working) return
         _clue.value = ClueUi.Working
@@ -223,7 +224,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setClueOptionsShown(shown: Boolean) = update { it.copy(clueOptionsShown = shown) }
 
-    fun deleteCustomCategory(label: String) = update { it.copy(customCategories = it.customCategories - label) }
+    fun deleteCustomCategory(label: String) = update { it.copy(customCategories = it.customCategories - label, clueCustomOptions = it.clueCustomOptions - label) }
 
     /** Adds the category when valid; returns the refusal otherwise (the UI shows it). */
     fun addCustomCategory(name: String, optionsText: String): CategoryCheck {

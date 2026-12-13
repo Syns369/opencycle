@@ -122,7 +122,7 @@ fun ClueImportDialogs(state: ClueUi, sv: SettingsViewModel) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { sv.confirmClueImport(showClue) }) { Text(stringResource(R.string.import_confirm), color = Palette.AccentText) }
+                TextButton(onClick = { sv.confirmClueImport(if (state.hasClueOptions) showClue else null) }) { Text(stringResource(R.string.import_confirm), color = Palette.AccentText) }
             },
             dismissButton = {
                 TextButton(onClick = { sv.cancelClueImport() }) { Text(stringResource(R.string.common_cancel), color = Palette.InkSoft) }

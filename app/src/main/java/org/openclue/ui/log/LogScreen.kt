@@ -62,7 +62,7 @@ import org.openclue.core.model.DayEntry
 import org.openclue.core.model.LogEdit
 import org.openclue.core.model.defaultCategories
 import org.openclue.core.model.visibleOptions
-import org.openclue.data.isClueCategory
+import org.openclue.data.clueOptionsOf
 import org.openclue.core.predict.cycleStarts
 import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
@@ -256,7 +256,7 @@ private fun LogForm(vm: AppViewModel, day: Long, onCategories: () -> Unit) {
                 // Custom categories: the stored label is the category id; labels resolve through categoryLabel / optionLabel.
                 for ((label, options) in settings.customCategories) {
                     val selected = stored.tags[label].orEmpty()
-                    val shown = if (isClueCategory(label, settings)) visibleOptions(options, options.toSet(), selected, showClue) else options
+                    val shown = visibleOptions(options, clueOptionsOf(label, settings), selected, showClue)
                     if (shown.isEmpty()) continue
                     Section(categoryLabel(label)) {
                         TagChips(shown, { optionLabel(label, it) }, selected) { vm.edit(day, LogEdit.ToggleTag(label, it)) }
