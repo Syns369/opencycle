@@ -56,12 +56,16 @@ internal fun BackupStep(vm: AppViewModel, sv: SettingsViewModel, onNext: () -> U
         SetupHeader(stringResource(R.string.setup_backup_title), stringResource(R.string.setup_backup_intro), AppIcons.Folder)
         SetupCard {
             val folder = folderName(settings.backupTreeUri) ?: stringResource(R.string.settings_folder_unknown)
-            if (accessOk) {
-                Text(stringResource(R.string.settings_folder, folder), style = MaterialTheme.typography.bodyLarge)
-            } else if (hasFolder) {
+            if (hasFolder && !accessOk) {
                 Text(stringResource(R.string.setup_folder_lost, folder), style = MaterialTheme.typography.bodyLarge, color = Palette.Error)
             }
-            SetupOutlinedButton(stringResource(if (accessOk) R.string.setup_folder_change else R.string.setup_folder_choose), AppIcons.Folder) {
+            // Chosen folder: the button stays tinted and shows its name (mockup AssistantSauvegardesChoisi); tapping it changes folder.
+            SetupOutlinedButton(
+                text = if (accessOk) folder else stringResource(R.string.setup_folder_choose),
+                icon = AppIcons.Folder,
+                selected = accessOk,
+                description = if (accessOk) stringResource(R.string.setup_folder_chosen_a11y, folder) else null,
+            ) {
                 picker.launch(null)
             }
             Row(

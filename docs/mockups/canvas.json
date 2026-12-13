@@ -56,7 +56,14 @@
       "y": 1440,
       "w": 390,
       "h": 844,
-      "title": "Assistant – Sauvegardes"
+      "title": "Assistant – Sauvegardes (aucun dossier)"
+    },
+    "AssistantSauvegardesChoisi.dc.html": {
+      "x": 2350,
+      "y": 1440,
+      "w": 390,
+      "h": 844,
+      "title": "Assistant – Sauvegardes (dossier choisi)"
     }
   },
   "createdOnFiles": {
@@ -96,7 +103,8 @@
     "Bienvenue.dc.html",
     "Reglages.dc.html",
     "Historique.dc.html",
-    "AssistantSauvegardes.dc.html"
+    "AssistantSauvegardes.dc.html",
+    "AssistantSauvegardesChoisi.dc.html"
   ],
   "pages": [],
   "title": "OpenClue maquettes"
