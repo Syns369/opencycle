@@ -53,8 +53,10 @@ import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
 import org.openclue.ui.formatDayMonth
 import org.openclue.ui.formatLong
+import org.openclue.ui.formatWeekdayDayMonth
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
+import org.openclue.ui.theme.TitleFont
 
 @Composable
 fun HomeScreen(
@@ -82,10 +84,24 @@ fun HomeScreen(
 
     Box(Modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
+        // Header as in the mockup: app name left, backup status right, then today's date.
+        Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.app_name),
+                Modifier.weight(1f),
+                color = Palette.Ink, fontFamily = TitleFont, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+            )
+            if (banner == null) BackupLink(settings.lastBackupOk, onSettings)
+        }
+        Text(
+            formatWeekdayDayMonth(today),
+            color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 15.sp,
+            modifier = Modifier.fillMaxWidth(),
+        )
         HomeBanners(settings, banner, unreadable, onPhrase, onSettings, onRestore)
         if (forecast == null) {
             CycleRing(null, "", null, Color.Unspecified, stringResource(R.string.home_no_data))
@@ -130,7 +146,6 @@ fun HomeScreen(
             Box(Modifier.size(10.dp))
             Text(stringResource(R.string.home_log_today), fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
-        if (banner == null) BackupLink(settings.lastBackupOk, onSettings)
     }
     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
@@ -215,9 +230,9 @@ private fun BackupLink(lastOk: Long?, onClick: () -> Unit) {
         stringResource(R.string.home_backed_up, rel.toString())
     }
     Box(
-        Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center,
+        Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.CenterEnd,
     ) {
-        Text(text, color = Palette.AccentText, fontFamily = BodyFont, fontSize = 14.sp)
+        Text(text, color = Palette.FertileDark, fontFamily = BodyFont, fontSize = 13.sp)
     }
 }
