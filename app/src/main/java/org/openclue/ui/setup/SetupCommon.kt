@@ -211,19 +211,19 @@ internal fun SetupSecondaryButton(text: String, enabled: Boolean = true, onClick
     ) { Text(text, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 15.sp) }
 }
 
-/** A secondary action that must read as a button: pill with the mockup's 1 dp chip outline, leading icon. */
+/** A secondary action that must read as a button: mockup's AssistantSauvegardes (like "Copier"): white pill, 1 dp outline, ink text, leading icon. */
 @Composable
 internal fun SetupOutlinedButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     androidx.compose.material3.OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = SetupLayout.SECONDARY_DP.dp),
-        shape = RoundedCornerShape(28.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = RoundedCornerShape(24.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, Palette.Outline),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.AccentText),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Palette.Card, contentColor = Palette.Ink),
     ) {
         androidx.compose.material3.Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
         androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
-        Text(text, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+        Text(text, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
     }
 }
 

@@ -50,6 +50,13 @@
       "w": 390,
       "h": 1480,
       "title": "Toute ton histoire"
+    },
+    "AssistantSauvegardes.dc.html": {
+      "x": 1880,
+      "y": 1440,
+      "w": 390,
+      "h": 844,
+      "title": "Assistant – Sauvegardes"
     }
   },
   "createdOnFiles": {
@@ -88,7 +95,8 @@
     "Stats.dc.html",
     "Bienvenue.dc.html",
     "Reglages.dc.html",
-    "Historique.dc.html"
+    "Historique.dc.html",
+    "AssistantSauvegardes.dc.html"
   ],
   "pages": [],
   "title": "OpenClue maquettes"
