@@ -2,6 +2,11 @@
 package org.openclue.ui.log
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +66,7 @@ import org.openclue.core.predict.cycleStarts
 import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
 import org.openclue.ui.NoPersonalizedLearning
-import org.openclue.ui.formatShortNumeric
+import org.openclue.ui.formatWeekdayDayMonth
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 import org.openclue.ui.theme.TitleFont
@@ -119,10 +124,9 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onDismissed: () -> Unit, onCateg
             }
             val cycle = cycleDay?.let { stringResource(R.string.log_day_number, it) }
             DayHeader(
-                title = formatShortNumeric(date),
+                title = formatWeekdayDayMonth(date),
                 subtitle = listOfNotNull(rel, cycle).joinToString(" \u00B7 "),
                 canNext = !date.plusDays(1).isAfter(today),
-                onBack = { close {} },
                 onPrev = { day -= 1 },
                 onNext = { day += 1 },
             )
@@ -159,26 +163,41 @@ fun LogScreen(vm: AppViewModel, epochDay: Long, onDismissed: () -> Unit, onCateg
     }
 }
 
-@Suppress("UNUSED_PARAMETER")
+/**
+ * Fixed layout: the arrows sit at the two ends of a fixed-height row and the date text lives in a slot of
+ * fixed width (row width minus both 48 dp arrows), so nothing moves with the length of the date.
+ */
 @Composable
-private fun DayHeader(title: String, subtitle: String, canNext: Boolean, onBack: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit) {
-    Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        // Closing is done by swiping the sheet down, tapping outside or system back, so the row
-        // only holds day navigation: previous day | date | next day, with the date centred.
-        IconTap(AppIcons.Back, stringResource(R.string.log_prev_day), true, onPrev)
-        Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, color = Palette.Ink, fontFamily = TitleFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1)
+private fun DayHeader(title: String, subtitle: String, canNext: Boolean, onPrev: () -> Unit, onNext: () -> Unit) {
+    Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp)) {
+        IconTap(AppIcons.Back, stringResource(R.string.log_prev_day), true, onPrev, Modifier.align(Alignment.CenterStart))
+        Column(
+            Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 48.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            BasicText(
+                title,
+                Modifier.fillMaxWidth().height(26.dp),
+                style = TextStyle(
+                    color = Palette.Ink, fontFamily = TitleFont, fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp, textAlign = TextAlign.Center,
+                ),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 20.sp, stepSize = 0.5.sp),
+            )
             // Fixed-height line: the row never changes height whether or not a label applies.
-            Text(subtitle, Modifier.height(18.dp), color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 13.sp, maxLines = 1)
+            Text(
+                subtitle, Modifier.fillMaxWidth().height(18.dp), color = Palette.InkMuted, fontFamily = BodyFont,
+                fontSize = 13.sp, maxLines = 1, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis,
+            )
         }
-        IconTap(AppIcons.Forward, stringResource(R.string.log_next_day), canNext, onNext)
     }
 }
 
 @Composable
-private fun IconTap(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
+private fun IconTap(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        Modifier.size(48.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        modifier.size(48.dp).clip(CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, description, Modifier.size(22.dp), tint = if (enabled) Palette.Ink else Palette.Outline)
@@ -255,7 +274,7 @@ private fun LogForm(vm: AppViewModel, day: Long, onCategories: () -> Unit) {
             }
         }
         // Mockup: 22 dp gap, -14 dp margin, 12 dp link padding = 20 dp from the card to the link text.
-        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onCategories), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onCategories), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.log_categories_link), color = Palette.AccentText, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 14.sp)
         }
     }
