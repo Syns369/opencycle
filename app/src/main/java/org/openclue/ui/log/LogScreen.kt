@@ -175,22 +175,26 @@ private fun DayHeader(title: String, subtitle: String, canNext: Boolean, onPrev:
             Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BasicText(
-                title,
-                Modifier.fillMaxWidth().height(26.dp),
-                style = TextStyle(
-                    color = Palette.Ink, fontFamily = TitleFont, fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp, textAlign = TextAlign.Center,
-                ),
-                maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 20.sp, stepSize = 0.5.sp),
-            )
+            // Fixed 26 dp slot; a shrunk title stays vertically centred in it.
+            Box(Modifier.fillMaxWidth().height(26.dp), contentAlignment = Alignment.Center) {
+                BasicText(
+                    title,
+                    Modifier.fillMaxWidth(),
+                    style = TextStyle(
+                        color = Palette.Ink, fontFamily = TitleFont, fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp, textAlign = TextAlign.Center,
+                    ),
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 20.sp, stepSize = 0.5.sp),
+                )
+            }
             // Fixed-height line: the row never changes height whether or not a label applies.
             Text(
                 subtitle, Modifier.fillMaxWidth().height(18.dp), color = Palette.InkMuted, fontFamily = BodyFont,
                 fontSize = 13.sp, maxLines = 1, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis,
             )
         }
+        IconTap(AppIcons.Forward, stringResource(R.string.log_next_day), canNext, onNext, Modifier.align(Alignment.CenterEnd))
     }
 }
 
