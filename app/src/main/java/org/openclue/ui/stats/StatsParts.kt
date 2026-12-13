@@ -39,12 +39,12 @@ import org.openclue.R
 import org.openclue.core.model.DayEntry
 import org.openclue.core.predict.Cycle
 import org.openclue.core.predict.CycleStatus
-import org.openclue.core.predict.cycleStarts
-import org.openclue.core.predict.cycles
 import org.openclue.core.stats.Alert
 import org.openclue.core.stats.CycleStats
 import org.openclue.core.stats.Phase
 import org.openclue.core.stats.PhaseSymptom
+import org.openclue.core.stats.RECENT_CYCLES
+import org.openclue.core.stats.statCycles
 import org.openclue.core.stats.symptomsByPhase
 import org.openclue.ui.log.categoryLabel
 import org.openclue.ui.log.optionLabel
@@ -54,22 +54,20 @@ import org.openclue.ui.theme.TitleFont
 
 private fun Cycle.isExcluded() = status == CycleStatus.EXCLUDED || status == CycleStatus.FLAGGED
 
-/** The mockup's bar chart shows the last 6 cycles. */
-private const val HISTORY_CYCLES = 6
 private const val TOP_SYMPTOMS = 5
 
 internal class StatsData(val history: List<Cycle>, val completeCycles: Int, val symptoms: List<PhaseSymptom>)
 
 internal fun statsData(entries: Collection<DayEntry>, today: LocalDate, confirmed: Set<LocalDate>): StatsData {
-    val complete = cycles(cycleStarts(entries), confirmed).filter { it.length != null }
-    val usable = complete.count { it.status == CycleStatus.OK || it.status == CycleStatus.CONFIRMED }
+    val usable = statCycles(entries, confirmed)
     // One line per symptom: its most frequent phase; then the most frequent overall.
     val top = symptomsByPhase(entries, today, confirmed)
         .groupBy { it.tag to it.value }
         .map { (_, v) -> v.maxBy { it.frequency } }
         .sortedWith(compareByDescending<PhaseSymptom> { it.frequency }.thenByDescending { it.hits })
         .take(TOP_SYMPTOMS)
-    return StatsData(complete.takeLast(HISTORY_CYCLES), usable, top)
+    // The bar chart shows the cycles behind the tiles (Stats.dc.html: the last 6).
+    return StatsData(usable.takeLast(RECENT_CYCLES), usable.size, top)
 }
 
 /**
@@ -175,7 +173,7 @@ private fun Bar(height: Dp, hatched: Boolean, solid: Boolean) {
 @Composable
 internal fun Regularity(s: CycleStats) {
     // Needs at least 3 cycles to say anything about regularity.
-    val spread = if (s.cycleCount < 3) null else s.spread12m
+    val spread = if (s.regularityCount < 3) null else s.spread12m
     Card(10.dp) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             CardTitle(stringResource(R.string.stats_tile_regularity), Modifier.weight(1f))
@@ -195,6 +193,7 @@ internal fun Regularity(s: CycleStats) {
         } else {
             Body(pluralStringResource(R.plurals.stats_spread_text, spread, spread))
             s.medianCld?.let { Body(pluralStringResource(R.plurals.stats_cld_text, it, it)) }
+            Small(stringResource(R.string.stats_regularity_window))
         }
     }
 }

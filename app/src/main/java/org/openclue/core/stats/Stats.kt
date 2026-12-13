@@ -13,6 +13,11 @@ import org.openclue.core.predict.cycleStarts
 import org.openclue.core.predict.cycles
 import org.openclue.core.predict.median
 
+/**
+ * Tiles (median cycle, min/max, median period, [cycleCount]) cover the last `recentCycles` stat
+ * cycles, the set the predictions use. Regularity fields ([spread12m], [medianCld], [veryVariable],
+ * [outside24to38], [regularityCount]) cover the cycles started in the last 12 months.
+ */
 data class CycleStats(
     val medianCycle: Int?,
     val minCycle: Int?,
@@ -24,6 +29,7 @@ data class CycleStats(
     val veryVariable: Boolean,
     val outside24to38: Int,
     val cycleCount: Int,
+    val regularityCount: Int,
 )
 
 enum class Phase { PERIOD, MID, PREMENSTRUAL }
@@ -52,6 +58,10 @@ internal const val MIN_SYMPTOM_DAYS = 5
 internal const val SIX_MONTHS_DAYS = 182L
 internal const val TWELVE_MONTHS_DAYS = 365L
 
+/** Same window as the predictions (last 6 retained cycles). */
+const val RECENT_CYCLES = 6
+const val SYMPTOM_CYCLES = 12
+
 /** A period: first flow day and its length (consecutive flow days, 1-day gaps allowed). */
 internal data class Period(val start: LocalDate, val length: Int)
 
@@ -75,6 +85,10 @@ internal fun statCycles(entries: Collection<DayEntry>, confirmed: Set<LocalDate>
         it.length != null && (it.status == CycleStatus.OK || it.status == CycleStatus.CONFIRMED)
     }
 
+/** The last [n] stat cycles, oldest first. */
+internal fun recentStatCycles(entries: Collection<DayEntry>, confirmed: Set<LocalDate>, n: Int): List<Cycle> =
+    statCycles(entries, confirmed).takeLast(n)
+
 internal fun spread(cycles: List<Cycle>, from: LocalDate, to: LocalDate): Int? {
     val lengths = cycles.filter { it.start in from..to }.mapNotNull { it.length }
     return if (lengths.size < 2) null else lengths.max() - lengths.min()
@@ -87,28 +101,33 @@ fun cycleStats(
     entries: Collection<DayEntry>,
     today: LocalDate,
     confirmed: Set<LocalDate> = emptySet(),
+    recentCycles: Int = RECENT_CYCLES,
 ): CycleStats {
     val complete = statCycles(entries, confirmed)
-    val lengths = complete.mapNotNull { it.length }
-    val clds = lengths.zipWithNext { a, b -> abs(b - a) }
-    val medianCld = roundedMedian(clds)
+    val recent = complete.takeLast(recentCycles)
+    val lengths = recent.mapNotNull { it.length }
+    val recentStarts = recent.mapTo(HashSet()) { it.start }
+    val yearFrom = today.minusDays(TWELVE_MONTHS_DAYS)
+    val year = complete.filter { it.start in yearFrom..today }.mapNotNull { it.length }
+    val medianCld = roundedMedian(year.zipWithNext { a, b -> abs(b - a) })
     return CycleStats(
         medianCycle = roundedMedian(lengths),
         minCycle = lengths.minOrNull(),
         maxCycle = lengths.maxOrNull(),
-        medianPeriod = roundedMedian(periods(entries).map { it.length }),
+        medianPeriod = roundedMedian(periods(entries).filter { it.start in recentStarts }.map { it.length }),
         spread6m = spread(complete, today.minusDays(SIX_MONTHS_DAYS), today),
-        spread12m = spread(complete, today.minusDays(TWELVE_MONTHS_DAYS), today),
+        spread12m = spread(complete, yearFrom, today),
         medianCld = medianCld,
         veryVariable = medianCld != null && medianCld > 9,
-        outside24to38 = lengths.count { it < 24 || it > 38 },
+        outside24to38 = year.count { it < 24 || it > 38 },
         cycleCount = lengths.size,
+        regularityCount = year.size,
     )
 }
 
 /**
- * Symptom frequency by phase over complete cycles that count for statistics (OK or CONFIRMED;
- * excluded and flagged cycles are ignored). Empty below 3 such cycles; a symptom is returned only
+ * Symptom frequency by phase over the last [symptomCycles] complete cycles that count for statistics
+ * (OK or CONFIRMED; excluded and flagged cycles are ignored). Empty below 3 such cycles; a symptom is returned only
  * with at least 3 sightings over at least 5 logged days in the phase.
  */
 @Suppress("UNUSED_PARAMETER") // `today` kept for the public contract
@@ -116,8 +135,9 @@ fun symptomsByPhase(
     entries: Collection<DayEntry>,
     today: LocalDate,
     confirmed: Set<LocalDate> = emptySet(),
+    symptomCycles: Int = SYMPTOM_CYCLES,
 ): List<PhaseSymptom> {
-    val complete = statCycles(entries, confirmed)
+    val complete = recentStatCycles(entries, confirmed, symptomCycles)
     if (complete.size < 3) return emptyList()
     val byDay = entries.associateBy { it.date }
     val logged = mutableMapOf<Phase, Int>()

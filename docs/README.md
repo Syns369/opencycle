@@ -21,6 +21,12 @@ The root [README](../README.md) is the public page for future users. This file i
 - Press feedback follows each element's shape (clip before `clickable`/`selectable`): pill on chips and buttons, circle on arrows and calendar days, pill around the bottom-bar icon (overflowing the 22 dp icon slot so the bar layout does not change).
 - Kept on purpose, unlike the mockups: calendar disclaimer line, Settings "Alerts" switch, no "Show my phrase", wizard structure. Stats table shows phase + days (the stats core has no per-day / per-cycle symptom timing).
 
+## Statistics windows (2026-12-13)
+
+- Tiles (median cycle, median period over the periods that start those cycles, shortest–longest) and the cycle-length chart use the last 6 complete OK/CONFIRMED cycles, the set the predictions use; subtitle "Over your last N cycles" (N ≤ 6).
+- Regularity keeps the 12-month FIGO window (spread, median cycle-to-cycle difference, gate on `regularityCount` ≥ 3), with an "Over the last 12 months" line. Symptoms by phase use the last 12 stat cycles. Alerts keep their 6-month rules.
+- Windows are parameters: `cycleStats(recentCycles = 6)`, `symptomsByPhase(symptomCycles = 12)`.
+
 ## Onboarding and recovery phrase (2026-12-13)
 
 - First launch runs a 5-step wizard (`ui/setup/`): welcome (or restore a backup), recovery phrase, backups, Clue import, done. `Settings.setupDone` decides the start destination (setup until true). Step logic is the pure `setupReducer`.

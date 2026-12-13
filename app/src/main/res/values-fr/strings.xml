@@ -156,6 +156,7 @@
         <item quantity="one">Sur %d cycle</item>
         <item quantity="other">Sur tes %d derniers cycles</item>
     </plurals>
+    <string name="stats_regularity_window">Sur les 12 derniers mois</string>
     <string name="stats_tile_range">Plus court – long</string>
     <string name="stats_days_short">%d j</string>
     <string name="stats_durations">Durée des cycles</string>
