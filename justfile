@@ -36,6 +36,16 @@ check-manifest:
 release:
     ./gradlew.bat assembleRelease
 
+# Release APK signed with the local DEBUG key, installed on the phone: to test the R8 build on a device (not for publishing)
+release-test: release
+    $bt = "{{ANDROID_HOME}}/build-tools/36.1.0"; $out = "app/build/outputs/apk/release/app-release-debugsigned.apk"; & "$bt/zipalign.exe" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$out.tmp"; & "$bt/apksigner.bat" sign --ks "$env:USERPROFILE/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --out $out "$out.tmp"; Remove-Item "$out.tmp"; & "{{adb}}" install -r $out
+
+# Play Store bundle (AAB), signed with the upload key named by OPENCLUE_SIGNING (see app/build.gradle.kts)
+bundle:
+    if (-not $env:OPENCLUE_SIGNING) { throw 'Set OPENCLUE_SIGNING to the signing .properties file (kept outside the repo)' }
+    ./gradlew.bat bundleRelease
+    Write-Host "AAB: app/build/outputs/bundle/release/app-release.aab"
+
 # Print the permissions of the debug and release APKs (fails on INTERNET or ACCESS_NETWORK_STATE)
 permissions: build release
     $bt = Get-ChildItem "{{ANDROID_HOME}}/build-tools/36.1.0/aapt2.exe"; foreach ($a in 'app/build/outputs/apk/debug/app-debug.apk','app/build/outputs/apk/release/app-release-unsigned.apk') { Write-Host "== $a"; $out = & $bt.FullName dump permissions $a; $out; foreach ($p in 'android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE') { if ($out | Select-String $p -SimpleMatch) { throw "$p found in $a" } } }
