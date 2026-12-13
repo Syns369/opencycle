@@ -41,7 +41,7 @@ fun StatsScreen(vm: AppViewModel) {
     val data = remember(entries, confirmed, today) { statsData(entries.values, today, confirmed) }
 
     Column(
-        Modifier.fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         ScreenTitle(R.string.stats_title)
