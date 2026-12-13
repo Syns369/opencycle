@@ -275,8 +275,20 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         _phrase.value = PhraseUi.Hidden
     }
 
+    /** False when some stored data could not be read: an export would silently miss it. */
+    fun canExport(): Boolean {
+        if (!repo.hasUnreadableData) return true
+        messages.trySend(R.string.export_refused_unreadable)
+        return false
+    }
+
     fun export(uri: Uri?, format: ExportFormat) {
         if (uri == null) return
+        if (repo.hasUnreadableData) {
+            ignoring { DocumentsContract.deleteDocument(resolver, uri) }
+            messages.trySend(R.string.export_refused_unreadable)
+            return
+        }
         viewModelScope.launch {
             val ok = try {
                 withContext(Dispatchers.IO) {

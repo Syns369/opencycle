@@ -219,6 +219,7 @@
     <string name="export_confirm">Export</string>
     <string name="export_done">Export saved</string>
     <string name="export_failed">The export failed.</string>
+    <string name="export_refused_unreadable">Some data could not be read, so nothing was exported. Restore a backup first.</string>
     <string name="common_ok">OK</string>
     <string name="settings_import_clue">Import from Clue</string>
     <string name="settings_import_clue_sub">Your Clue export (.zip or measurements.json)</string>
@@ -248,6 +249,7 @@
     <string name="banner_phrase_sub">Without it your backups cannot be opened.</string>
     <string name="banner_backup_never">Not backed up yet. Set up a backup folder.</string>
     <string name="banner_backup_stale">Your last backup is more than 7 days old.</string>
+    <string name="banner_unreadable">Some data could not be read. Restore a backup?</string>
     <string name="banner_backup_no_access">OpenClue lost access to the backup folder. Choose it again.</string>
     <string name="categories_title">Logging categories</string>
     <string name="categories_builtin">Built-in</string>

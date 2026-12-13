@@ -219,6 +219,7 @@
     <string name="export_confirm">Exporter</string>
     <string name="export_done">Export enregistré</string>
     <string name="export_failed">L\'export a échoué.</string>
+    <string name="export_refused_unreadable">Certaines données n\'ont pas pu être lues : rien n\'a été exporté. Restaure d\'abord une sauvegarde.</string>
     <string name="common_ok">OK</string>
     <string name="settings_import_clue">Importer depuis Clue</string>
     <string name="settings_import_clue_sub">Votre export Clue (.zip ou measurements.json)</string>
@@ -248,6 +249,7 @@
     <string name="banner_phrase_sub">Sans elle, tes sauvegardes ne peuvent pas être ouvertes.</string>
     <string name="banner_backup_never">Pas encore sauvegardé. Choisis un dossier de sauvegarde.</string>
     <string name="banner_backup_stale">Ta dernière sauvegarde date de plus de 7 jours.</string>
+    <string name="banner_unreadable">Certaines données n\'ont pas pu être lues. Restaurer une sauvegarde ?</string>
     <string name="banner_backup_no_access">OpenClue n\'a plus accès au dossier de sauvegarde. Choisis-le à nouveau.</string>
     <string name="categories_title">Catégories de saisie</string>
     <string name="categories_builtin">Intégrées</string>

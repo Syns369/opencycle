@@ -134,6 +134,7 @@ fun OpenClueNav(vm: AppViewModel) {
                     onLog = { nav.navigate(Routes.log(it)) },
                     onSettings = { nav.openTab(Routes.SETTINGS) },
                     onPhrase = { nav.navigate(Routes.PHRASE) },
+                    onRestore = { nav.navigate(Routes.RESTORE) },
                 )
             }
             composable(Routes.CALENDAR) { CalendarScreen(vm, onLog = { nav.navigate(Routes.log(it)) }) }

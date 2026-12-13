@@ -147,9 +147,9 @@ fun SettingsScreen(
 
             SectionTitle(stringResource(R.string.settings_data))
             SettingsCard {
-                SettingsRow(stringResource(R.string.settings_export_json), stringResource(R.string.settings_export_sub), onClick = { pendingExport = ExportFormat.JSON })
+                SettingsRow(stringResource(R.string.settings_export_json), stringResource(R.string.settings_export_sub), onClick = { if (sv.canExport()) pendingExport = ExportFormat.JSON })
                 RowDivider()
-                SettingsRow(stringResource(R.string.settings_export_csv), stringResource(R.string.settings_export_sub), onClick = { pendingExport = ExportFormat.CSV })
+                SettingsRow(stringResource(R.string.settings_export_csv), stringResource(R.string.settings_export_sub), onClick = { if (sv.canExport()) pendingExport = ExportFormat.CSV })
                 RowDivider()
                 SettingsRow(stringResource(R.string.settings_import_clue), stringResource(R.string.settings_import_clue_sub), onClick = { clueOpener.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/json", "application/octet-stream")) })
                 RowDivider()

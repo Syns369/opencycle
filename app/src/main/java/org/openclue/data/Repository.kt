@@ -32,6 +32,9 @@ class Repository(private val db: Db, private val vault: Vault) {
     private val _settings = MutableStateFlow(Settings())
     private val _unreadable = MutableStateFlow(0)
     private val _loadError = MutableStateFlow(false)
+
+    /** The stored settings blob failed to decrypt: it must never be overwritten with defaults. */
+    @Volatile private var settingsUnreadable = false
     private val _ready = MutableStateFlow(false)
     private val lock = Mutex()
     private val loaded = CompletableDeferred<Unit>()
@@ -48,6 +51,9 @@ class Repository(private val db: Db, private val vault: Vault) {
 
     /** True when the database itself could not be read; writes are refused until a reload works. */
     val loadError: StateFlow<Boolean> = _loadError
+
+    /** True when something stored could not be read (rows, settings or the whole database). */
+    val hasUnreadableData: Boolean get() = _loadError.value || _unreadable.value > 0
 
     init {
         scope.launch {
@@ -114,6 +120,7 @@ class Repository(private val db: Db, private val vault: Vault) {
             if (m != base && !isEmptyEntry(m)) merged[d.date] = m
         }
         val s = _settings.value
+        if (newCustom.isNotEmpty() || newOptions.isNotEmpty()) checkSettingsWritable()
         val nextSettings = s.copy(
             customCategories = mergeOptionMaps(s.customCategories, newCustom),
             customOptions = mergeOptionMaps(s.customOptions, newOptions),
@@ -133,8 +140,10 @@ class Repository(private val db: Db, private val vault: Vault) {
         merged.size
     }
 
+    /** @throws IllegalStateException when the stored settings could not be read (they are kept as they are). */
     suspend fun updateSettings(f: (Settings) -> Settings) = guarded {
         checkWritable()
+        checkSettingsWritable()
         val next = f(_settings.value)
         val sealed = vault.withMaster { Vault.sealSettings(it, settingsToBytes(next)) }
         db.putKv(Db.SETTINGS_SEALED, sealed)
@@ -157,8 +166,10 @@ class Repository(private val db: Db, private val vault: Vault) {
         }
     }
 
+    /** @throws IllegalStateException when some data could not be read: an export would silently miss it. */
     suspend fun exportJson(out: OutputStream) {
         loaded.await()
+        checkExportable()
         withContext(Dispatchers.IO) {
             val clean = _settings.value.copy(backupTreeUri = null, lastBackupOk = null)
             out.write(exportToJson(_entries.value.values.sortedBy { it.date }, clean).toByteArray(Charsets.UTF_8))
@@ -168,6 +179,7 @@ class Repository(private val db: Db, private val vault: Vault) {
 
     suspend fun exportCsv(out: OutputStream) {
         loaded.await()
+        checkExportable()
         withContext(Dispatchers.IO) {
             out.write(entriesToCsv(_entries.value.values.sortedBy { it.date }).toByteArray(Charsets.UTF_8))
             out.flush()
@@ -183,11 +195,20 @@ class Repository(private val db: Db, private val vault: Vault) {
         if (_loadError.value) throw IllegalStateException("storage could not be read")
     }
 
+    private fun checkSettingsWritable() {
+        if (settingsUnreadable) throw IllegalStateException("stored settings could not be read")
+    }
+
+    private fun checkExportable() {
+        if (hasUnreadableData) throw IllegalStateException("some data could not be read")
+    }
+
     /** Caller holds [lock]. Never throws: a database failure sets [loadError]. */
     private fun loadLocked() {
         try {
             if (!vault.isInitialized) {
                 _entries.value = emptyMap(); _settings.value = Settings(); _unreadable.value = 0
+                settingsUnreadable = false
                 _loadError.value = false
                 return
             }
@@ -196,6 +217,7 @@ class Repository(private val db: Db, private val vault: Vault) {
             var bad = 0
             val loadedDays = HashMap<Long, DayEntry>()
             var settings = Settings()
+            var settingsBad = false
             try {
                 vault.withMaster { master ->
                     val dayCipher = BlockCipher(master, DAY_INFO)
@@ -213,14 +235,17 @@ class Repository(private val db: Db, private val vault: Vault) {
                             settings = settingsFromBytes(BlockCipher(master, SETTINGS_INFO).open(settingsBlob, SETTINGS_AAD))
                         } catch (_: Exception) {
                             bad++
+                            settingsBad = true
                         }
                     }
                 }
             } catch (_: Exception) {
                 // Keystore key lost or unusable: everything is unreadable, never a crash.
                 bad = rows.size + (if (settingsBlob != null) 1 else 0)
+                settingsBad = settingsBlob != null
                 loadedDays.clear()
             }
+            settingsUnreadable = settingsBad
             _unreadable.value = bad
             _entries.value = loadedDays
             _settings.value = settings

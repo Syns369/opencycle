@@ -44,7 +44,15 @@ fun rememberTreePermission(treeUri: String?): Boolean {
 
 /** Banners shown above everything else on Home; each opens the screen that fixes it. */
 @Composable
-fun HomeBanners(settings: Settings, banner: BackupBanner?, onPhrase: () -> Unit, onSettings: () -> Unit) {
+fun HomeBanners(
+    settings: Settings,
+    banner: BackupBanner?,
+    unreadable: Boolean,
+    onPhrase: () -> Unit,
+    onSettings: () -> Unit,
+    onRestore: () -> Unit,
+) {
+    if (unreadable) Banner(stringResource(R.string.banner_unreadable), null, onRestore)
     if (!settings.phraseSaved) {
         Banner(stringResource(R.string.banner_phrase), stringResource(R.string.banner_phrase_sub), onPhrase)
     }

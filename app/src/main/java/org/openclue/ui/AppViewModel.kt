@@ -58,6 +58,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val entries: StateFlow<Map<Long, DayEntry>> = repo.entries
     val settings: StateFlow<Settings> = repo.settings
 
+    /** Something stored could not be read (rows, settings or the database): Home offers a restore. */
+    val dataUnreadable: StateFlow<Boolean> = combine(repo.unreadableDays, repo.loadError) { n, err -> n > 0 || err }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     private val _today = MutableStateFlow(LocalDate.now())
 
     /** Local date; refreshed at local midnight and on resume. */

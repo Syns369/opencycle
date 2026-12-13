@@ -57,7 +57,14 @@ import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 
 @Composable
-fun HomeScreen(vm: AppViewModel, onLog: (Long) -> Unit, onSettings: () -> Unit, onPhrase: () -> Unit) {
+fun HomeScreen(
+    vm: AppViewModel,
+    onLog: (Long) -> Unit,
+    onSettings: () -> Unit,
+    onPhrase: () -> Unit,
+    onRestore: () -> Unit,
+) {
+    val unreadable by vm.dataUnreadable.collectAsState()
     val prediction by vm.prediction.collectAsState()
     val entries by vm.entries.collectAsState()
     val settings by vm.settings.collectAsState()
@@ -79,7 +86,7 @@ fun HomeScreen(vm: AppViewModel, onLog: (Long) -> Unit, onSettings: () -> Unit, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        HomeBanners(settings, banner, onPhrase, onSettings)
+        HomeBanners(settings, banner, unreadable, onPhrase, onSettings, onRestore)
         if (forecast == null) {
             CycleRing(null, "", null, Color.Unspecified, stringResource(R.string.home_no_data))
             Text(
