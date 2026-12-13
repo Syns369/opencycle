@@ -227,15 +227,15 @@ internal fun Symptoms(data: StatsData) {
 @Composable
 private fun TableRow(a: @Composable () -> Unit, b: @Composable () -> Unit, c: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth()) {
-        Box(Modifier.weight(0.4f).padding(horizontal = 4.dp, vertical = 10.dp)) { a() }
-        Box(Modifier.weight(0.4f).padding(horizontal = 4.dp, vertical = 10.dp)) { b() }
-        Box(Modifier.weight(0.2f).padding(horizontal = 4.dp, vertical = 10.dp), contentAlignment = Alignment.TopEnd) { c() }
+        Box(Modifier.weight(0.34f).padding(horizontal = 4.dp, vertical = 10.dp)) { a() }
+        Box(Modifier.weight(0.43f).padding(horizontal = 4.dp, vertical = 10.dp)) { b() }
+        Box(Modifier.weight(0.23f).padding(horizontal = 4.dp, vertical = 10.dp), contentAlignment = Alignment.TopEnd) { c() }
     }
 }
 
 @Composable
 private fun HeaderCell(text: String, align: TextAlign = TextAlign.Start) =
-    Text(text, color = Palette.InkMuted, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 12.sp, textAlign = align)
+    Text(text, color = Palette.InkMuted, fontFamily = BodyFont, fontWeight = FontWeight.Medium, fontSize = 12.sp, textAlign = align, maxLines = 1, softWrap = false)
 
 @Composable
 private fun SymptomRow(s: PhaseSymptom) {
