@@ -50,6 +50,7 @@ import org.openclue.core.model.defaultCategories
 import org.openclue.core.predict.cycleStarts
 import org.openclue.ui.AppIcons
 import org.openclue.ui.AppViewModel
+import org.openclue.ui.NoPersonalizedLearning
 import org.openclue.ui.formatFull
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
@@ -139,11 +140,13 @@ private fun IconTap(icon: ImageVector, description: String, enabled: Boolean, on
 private fun LogForm(vm: AppViewModel, day: Long, onSettings: () -> Unit) {
     val settings by vm.settings.collectAsState()
     val entries by vm.entries.collectAsState()
-    // The form mirrors the stored entry; only the note being typed is local (and survives rotation).
+    // The form mirrors the stored entry; only the note being typed is local. It is kept in memory only
+    // (never in the saved instance state, which Android may write to disk in clear): a rotation disposes
+    // the form, which flushes a pending note to the encrypted store first.
     val stored = entries[day] ?: DayEntry(day)
-    var note by rememberSaveable(day) { mutableStateOf(stored.note) }
+    var note by remember(day) { mutableStateOf(stored.note) }
     // Only user typing makes the note dirty; a clean note follows the stored one.
-    var dirty by rememberSaveable(day) { mutableStateOf(false) }
+    var dirty by remember(day) { mutableStateOf(false) }
     LaunchedEffect(stored.note) { if (!dirty) note = stored.note }
 
     LaunchedEffect(note, dirty) {
@@ -176,6 +179,7 @@ private fun LogForm(vm: AppViewModel, day: Long, onSettings: () -> Unit) {
             }
         }
         Section(stringResource(R.string.log_note)) {
+            NoPersonalizedLearning {
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it; dirty = true },
@@ -190,6 +194,7 @@ private fun LogForm(vm: AppViewModel, day: Long, onSettings: () -> Unit) {
                     unfocusedContainerColor = Palette.Card,
                 ),
             )
+            }
         }
         Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onSettings), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.log_categories_link), color = Palette.AccentText, fontFamily = BodyFont, fontSize = 14.sp)
