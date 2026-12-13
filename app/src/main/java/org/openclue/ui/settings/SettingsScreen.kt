@@ -49,7 +49,7 @@ fun SettingsScreen(
     vm: AppViewModel,
     sv: SettingsViewModel,
     onRestore: () -> Unit,
-    onShowPhrase: () -> Unit,
+    onPhrase: () -> Unit,
     onCategories: () -> Unit,
 ) {
     val settings by vm.settings.collectAsState()
@@ -143,8 +143,6 @@ fun SettingsScreen(
 
             SectionTitle(stringResource(R.string.settings_phrase))
             SettingsCard {
-                SettingsRow(stringResource(R.string.settings_phrase_show), onClick = onShowPhrase)
-                RowDivider()
                 SettingsRow(stringResource(R.string.settings_phrase_change), onClick = { confirmChange = true })
             }
 
@@ -190,22 +188,17 @@ fun SettingsScreen(
         )
     }
     if (confirmChange) {
-        AlertDialog(
-            onDismissRequest = { confirmChange = false },
-            title = { Text(stringResource(R.string.phrase_change_title)) },
-            text = { Text(stringResource(R.string.phrase_change_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmChange = false
-                    sv.changePhrase()
-                    onShowPhrase()
-                }) { Text(stringResource(R.string.phrase_change_confirm), color = Palette.AccentText) }
+        ChangePhraseDialog(
+            onConfirm = {
+                confirmChange = false
+                sv.changePhrase()
+                onPhrase()
             },
-            dismissButton = { TextButton(onClick = { confirmChange = false }) { Text(stringResource(R.string.common_cancel), color = Palette.InkSoft) } },
+            onDismiss = { confirmChange = false },
         )
     }
 }
 
 /** "primary:Syncthing/OpenClue" -> "Syncthing/OpenClue" (no IO: read from the tree URI itself). */
-private fun folderName(treeUri: String?): String? =
+internal fun folderName(treeUri: String?): String? =
     treeUri?.let { Uri.parse(it).lastPathSegment }?.substringAfter(':')?.ifEmpty { null }

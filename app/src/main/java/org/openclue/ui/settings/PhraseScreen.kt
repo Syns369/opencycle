@@ -14,17 +14,21 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,15 +37,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.openclue.R
+import org.openclue.ui.setup.PhraseReveal
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
-import org.openclue.ui.onboarding.PhraseBlock
 
-/** Shows the 6 words (Print / Copy as on Welcome); after "Change phrase" it also explains old backups. */
+/**
+ * Shows a NEW phrase once (hidden until tapped, Print / Copy, "I have saved it"). The phrase is never stored,
+ * so leaving without confirming keeps phraseSaved = false and Home offers to generate another one.
+ */
 @Composable
 fun PhraseScreen(sv: SettingsViewModel, onBack: () -> Unit, onSaved: () -> Unit) {
     val state by sv.phrase.collectAsState()
-    LaunchedEffect(Unit) { if (sv.phrase.value == PhraseUi.Hidden) sv.showPhrase() }
+    var ack by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { sv.forgetPhrase() } }
     Column(
         Modifier.fillMaxSize().background(Palette.Background).systemBarsPadding()
@@ -54,15 +61,13 @@ fun PhraseScreen(sv: SettingsViewModel, onBack: () -> Unit, onSaved: () -> Unit)
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             when (val s = state) {
-                is PhraseUi.Shown -> {
-                    PhraseBlock(s.words)
-                    Text(
-                        stringResource(if (s.changed) R.string.phrase_changed_note else R.string.welcome_note),
-                        style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft,
-                    )
-                }
+                is PhraseUi.Shown -> PhraseReveal(s.words, ack, { ack = it }, stringResource(R.string.phrase_changed_note))
                 PhraseUi.Failed -> Text(stringResource(R.string.phrase_error), color = Palette.Error, style = MaterialTheme.typography.bodyMedium)
-                else -> Row(
+                PhraseUi.Hidden -> {
+                    Text(stringResource(R.string.phrase_gone), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedButton(onClick = { sv.changePhrase() }) { Text(stringResource(R.string.phrase_generate)) }
+                }
+                PhraseUi.Loading -> Row(
                     Modifier.fillMaxWidth().padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -77,13 +82,27 @@ fun PhraseScreen(sv: SettingsViewModel, onBack: () -> Unit, onSaved: () -> Unit)
                 sv.markPhraseSaved()
                 onSaved()
             },
-            enabled = state is PhraseUi.Shown,
+            enabled = state is PhraseUi.Shown && ack,
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Palette.Accent, contentColor = Color.White),
-        ) { Text(stringResource(R.string.phrase_done), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = BodyFont) }
+        ) { Text(stringResource(R.string.common_done), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = BodyFont) }
         OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(24.dp)) {
             Text(stringResource(R.string.log_back), color = Palette.Ink, fontFamily = BodyFont)
         }
     }
+}
+
+/** Confirmation before a new phrase is generated (from Settings, and from the Home banner). */
+@Composable
+fun ChangePhraseDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.phrase_change_title)) },
+        text = { Text(stringResource(R.string.phrase_change_body)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.phrase_change_confirm), color = Palette.AccentText) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = Palette.InkSoft) } },
+    )
 }

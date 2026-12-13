@@ -60,6 +60,8 @@ class Repository(private val db: Db, private val vault: Vault) {
     init {
         scope.launch {
             try {
+                // Migration: older installs stored the phrase sealed; it must not stay on disk.
+                try { db.deleteKvs(Db.LEGACY_PHRASE_SEALED) } catch (_: Exception) { /* loadLocked reports DB failures */ }
                 lock.withLock { loadLocked() }
             } finally {
                 loaded.complete(Unit)
@@ -86,8 +88,6 @@ class Repository(private val db: Db, private val vault: Vault) {
         val next = _settings.value.copy(phraseSaved = false)
         vault.changePhrase(settingsToBytes(next)).also { _settings.value = next }
     }
-
-    suspend fun phrase(): List<String> = guarded { vault.phrase() }
 
     /**
      * Applies [edit] to the entry stored for [day] inside the lock, so an import or restore running

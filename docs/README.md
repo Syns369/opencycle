@@ -15,6 +15,12 @@ The root [README](../README.md) is the public page for future users. This file i
 - Clue export format (reverse-engineered for the importer): [clue-export-format.md](clue-export-format.md).
 - Third-party assets and licences: [CREDITS.md](../CREDITS.md).
 
+## Onboarding and recovery phrase (2026-12-13)
+
+- First launch runs a 5-step wizard (`ui/setup/`): welcome (or restore a backup), recovery phrase, backups, Clue import, done. `Settings.setupDone` decides the start destination (setup until true). Step logic is the pure `setupReducer`.
+- The recovery phrase is shown **once**, hidden until tapped, and is never stored (the old `phrase_sealed` row is deleted at startup). Settings only offers "Change phrase", which shows the new phrase once; leaving without confirming keeps `phraseSaved = false` and Home offers a new one.
+- Today tab pops to Home (no saved/restored state), so it no longer lands on Settings.
+
 ## Left to do
 
 1. **Device test**: install on the phone in USB debugging mode (`just install`) and walk through the 6 screens, backup, restore, Clue import. Check logcat for `SecurityException` after scheduling the backup worker (ACCESS_NETWORK_STATE is removed from the manifest).

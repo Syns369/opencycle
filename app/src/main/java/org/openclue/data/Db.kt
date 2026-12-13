@@ -30,6 +30,11 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "openclue.db",
         db.transaction { for ((k, v) in pairs) insertWithOnConflict("kv", null, kvValues(k, v), SQLiteDatabase.CONFLICT_REPLACE) }
     }
 
+    /** Deletes the given kv rows in one transaction (no-op for rows that do not exist). */
+    fun deleteKvs(vararg keys: String) {
+        writableDatabase.transaction { for (k in keys) delete("kv", "k = ?", arrayOf(k)) }
+    }
+
     /** @throws IllegalStateException if a vault already exists. */
     fun insertNewVault(kv: Map<String, ByteArray>) {
         writableDatabase.transaction {
@@ -88,7 +93,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "openclue.db",
     companion object {
         const val MASTER_WRAPPED = "master_wrapped"
         const val PHRASE_ENVELOPE = "phrase_envelope"
-        const val PHRASE_SEALED = "phrase_sealed"
+        /** Old installs stored the phrase sealed here; it is no longer written and is deleted at startup. */
+        const val LEGACY_PHRASE_SEALED = "phrase_sealed"
         const val SETTINGS_SEALED = "settings_sealed"
     }
 }

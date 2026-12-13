@@ -2,7 +2,6 @@
 package org.openclue.ui
 
 import android.app.Activity
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
@@ -25,8 +24,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,7 +50,8 @@ import org.openclue.ui.calendar.CalendarScreen
 import org.openclue.ui.home.HomeScreen
 import org.openclue.ui.log.LogScreen
 import org.openclue.ui.onboarding.RestoreScreen
-import org.openclue.ui.onboarding.WelcomeScreen
+import org.openclue.ui.setup.SetupScreen
+import org.openclue.ui.settings.ChangePhraseDialog
 import org.openclue.ui.settings.CategoriesScreen
 import org.openclue.ui.settings.PhraseScreen
 import org.openclue.ui.settings.SettingsScreen
@@ -64,7 +66,7 @@ object Routes {
     const val CALENDAR = "calendar"
     const val STATS = "stats"
     const val SETTINGS = "settings"
-    const val WELCOME = "welcome"
+    const val SETUP = "setup"
     const val RESTORE = "restore"
     const val PHRASE = "phrase"
     const val CATEGORIES = "categories"
@@ -93,11 +95,7 @@ fun OpenClueNav(vm: AppViewModel) {
     val context = LocalContext.current
     val sv: SettingsViewModel = viewModel()
     val nav = rememberNavController()
-    // Home is always the start destination; first launch puts welcome on top (restored by the
-    // NavController itself after process death, so only navigate when home is still current).
-    LaunchedEffect(startRoute) {
-        if (startRoute == Routes.WELCOME && nav.currentDestination?.route == Routes.HOME) nav.navigate(Routes.WELCOME)
-    }
+    var confirmNewPhrase by rememberSaveable { mutableStateOf(false) }
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination?.route
     // Insets: the Scaffold consumes none. The bottom bar pads for the navigation bar itself, tab
@@ -107,15 +105,12 @@ fun OpenClueNav(vm: AppViewModel) {
         containerColor = Palette.Background,
         bottomBar = { if (Tabs.any { it.route == current }) BottomBar(nav, current) },
     ) { padding ->
-        NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.padding(padding)) {
-            composable(Routes.WELCOME) {
-                BackHandler { (context as? Activity)?.finish() }
-                WelcomeScreen(
-                    vm,
-                    onContinue = {
-                        nav.navigate(Routes.SETTINGS) { popUpTo(Routes.WELCOME) { inclusive = true } }
-                    },
-                    onRestore = { nav.navigate(Routes.RESTORE) },
+        NavHost(nav, startDestination = startRoute, modifier = Modifier.padding(padding)) {
+            composable(Routes.SETUP) {
+                SetupScreen(
+                    vm, sv,
+                    onFinished = { nav.navigate(Routes.HOME) { popUpTo(Routes.SETUP) { inclusive = true } } },
+                    onExit = { (context as? Activity)?.finish() },
                 )
             }
             composable(Routes.RESTORE) {
@@ -132,7 +127,7 @@ fun OpenClueNav(vm: AppViewModel) {
                     vm,
                     onLog = { nav.navigate(Routes.log(it)) },
                     onSettings = { nav.openTab(Routes.SETTINGS) },
-                    onPhrase = { nav.navigate(Routes.PHRASE) },
+                    onPhrase = { confirmNewPhrase = true },
                     onRestore = { nav.navigate(Routes.RESTORE) },
                 )
             }
@@ -142,7 +137,7 @@ fun OpenClueNav(vm: AppViewModel) {
                 SettingsScreen(
                     vm, sv,
                     onRestore = { nav.navigate(Routes.RESTORE) },
-                    onShowPhrase = { nav.navigate(Routes.PHRASE) },
+                    onPhrase = { nav.navigate(Routes.PHRASE) },
                     onCategories = { nav.navigate(Routes.CATEGORIES) },
                 )
             }
@@ -154,6 +149,16 @@ fun OpenClueNav(vm: AppViewModel) {
                 LogScreen(vm, day, onBack = { nav.popBackStack() }, onSettings = { nav.openTab(Routes.SETTINGS) })
             }
         }
+    }
+    if (confirmNewPhrase) {
+        ChangePhraseDialog(
+            onConfirm = {
+                confirmNewPhrase = false
+                sv.changePhrase()
+                nav.navigate(Routes.PHRASE)
+            },
+            onDismiss = { confirmNewPhrase = false },
+        )
     }
 }
 

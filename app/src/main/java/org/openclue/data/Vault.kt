@@ -16,16 +16,14 @@ import org.openclue.crypto.Phrase
 
 internal const val DAY_INFO = "openclue-day-v1"
 internal const val SETTINGS_INFO = "openclue-settings-v1"
-internal const val PHRASE_INFO = "openclue-phrase-v1"
 internal val SETTINGS_AAD = "settings".toByteArray(Charsets.UTF_8)
-internal val PHRASE_AAD = "phrase".toByteArray(Charsets.UTF_8)
 
 /** Master key and recovery phrase. Use the app-wide instances (one [KeystoreWrap], one [Db]). */
 class Vault(private val ctx: Context, private val db: Db, private val keystore: KeystoreWrap) {
     val isInitialized: Boolean get() = db.getKv(Db.MASTER_WRAPPED) != null
 
     /**
-     * First run: new master, new phrase. Returns the 6 words to show once.
+     * First run: new master, new phrase. Returns the 6 words to show once (the phrase is never stored).
      * Use through [Repository.createVault] so state is reloaded under the repository lock.
      * @throws IllegalStateException if a vault already exists.
      */
@@ -39,7 +37,6 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
                 mapOf(
                     Db.MASTER_WRAPPED to keystore.wrap(master),
                     Db.PHRASE_ENVELOPE to EnvelopeCodec.encode(PhraseEnvelope.create(master, normalized)),
-                    Db.PHRASE_SEALED to sealPhrase(master, normalized),
                     Db.SETTINGS_SEALED to sealSettings(master, settingsToBytes(Settings())),
                 ),
             )
@@ -65,19 +62,11 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
             val kv = mapOf(
                 Db.MASTER_WRAPPED to keystore.wrap(master),
                 Db.PHRASE_ENVELOPE to EnvelopeCodec.encode(contents.envelope),
-                Db.PHRASE_SEALED to sealPhrase(master, normalized),
                 Db.SETTINGS_SEALED to (contents.settings ?: sealSettings(master, settingsToBytes(Settings()))),
             )
             db.replaceAll(kv, contents.days)
         } finally {
             master.fill(0)
-        }
-    }
-
-    suspend fun phrase(): List<String> = withContext(Dispatchers.IO) {
-        withMaster { master ->
-            val sealed = db.getKv(Db.PHRASE_SEALED) ?: error("no phrase stored")
-            String(BlockCipher(master, PHRASE_INFO).open(sealed, PHRASE_AAD), Charsets.UTF_8).split(" ")
         }
     }
 
@@ -92,7 +81,6 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
             db.putKvs(
                 mapOf(
                     Db.PHRASE_ENVELOPE to EnvelopeCodec.encode(PhraseEnvelope.create(master, normalized)),
-                    Db.PHRASE_SEALED to sealPhrase(master, normalized),
                     Db.SETTINGS_SEALED to sealSettings(master, settingsJson),
                 ),
             )
@@ -118,9 +106,6 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
         val words = ctx.assets.open("words_$lang.txt").bufferedReader().use { r -> r.readLines().filter { it.isNotEmpty() } }
         return Phrase.generate(words)
     }
-
-    private fun sealPhrase(master: ByteArray, normalized: String) =
-        BlockCipher(master, PHRASE_INFO).seal(normalized.toByteArray(Charsets.UTF_8), PHRASE_AAD)
 
     companion object {
         fun sealSettings(master: ByteArray, json: ByteArray): ByteArray =
