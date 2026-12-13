@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -74,6 +75,12 @@ internal object SetupLayout {
     const val BADGE_TO_TITLE_DP = 20
     const val TITLE_TO_BODY_DP = 12
     const val BADGE_TOP_DP = TOP_BAR_DP + PAGE_TOP_DP
+
+    /** Button slots: a primary and a secondary are always reserved, so the area below the page never changes height. */
+    const val PRIMARY_DP = 56
+    const val SECONDARY_DP = 48
+    const val ACTION_GAP_DP = 12
+    const val ACTIONS_DP = PRIMARY_DP + ACTION_GAP_DP + SECONDARY_DP
 }
 
 /** What the current page wants in the pinned button area; set by [SetupPage], drawn by [SetupFrame]. */
@@ -115,10 +122,14 @@ internal fun SetupFrame(state: SetupState, onBack: () -> Unit, page: @Composable
             ) { step -> page(step) }
         }
         PageDots(state.pageIndex)
+        Spacer(Modifier.height(20.dp))
+        // Fixed height with the primary slot first: a page without a secondary button leaves its slot empty
+        // (nothing to see or focus), so the dots and the weighted page area keep the same size on every page.
         Column(
-            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.fillMaxWidth().height(SetupLayout.ACTIONS_DP.dp).padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(SetupLayout.ACTION_GAP_DP.dp),
         ) { host.actions?.invoke(this) }
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -184,7 +195,7 @@ internal fun SetupPrimaryButton(text: String, enabled: Boolean = true, onClick: 
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().height(56.dp),
+        modifier = Modifier.fillMaxWidth().height(SetupLayout.PRIMARY_DP.dp),
         shape = RoundedCornerShape(28.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Palette.Accent, contentColor = Color.White),
     ) { Text(text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = BodyFont) }
@@ -195,7 +206,7 @@ internal fun SetupSecondaryButton(text: String, enabled: Boolean = true, onClick
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().height(48.dp),
+        modifier = Modifier.fillMaxWidth().height(SetupLayout.SECONDARY_DP.dp),
         shape = RoundedCornerShape(24.dp),
         border = BorderStroke(1.dp, Palette.Outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.Ink),
@@ -203,9 +214,9 @@ internal fun SetupSecondaryButton(text: String, enabled: Boolean = true, onClick
 }
 
 @Composable
-internal fun SetupCard(content: @Composable ColumnScope.() -> Unit) {
+internal fun SetupCard(minHeight: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(Palette.Card, RoundedCornerShape(18.dp)).padding(18.dp),
+        Modifier.fillMaxWidth().heightIn(min = minHeight).background(Palette.Card, RoundedCornerShape(18.dp)).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         content = content,
     )
