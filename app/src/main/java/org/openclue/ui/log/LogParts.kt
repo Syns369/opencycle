@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +56,7 @@ fun FlowButtons(selected: Flow?, onSelect: (Flow?) -> Unit) {
                     .height(64.dp)
                     .background(if (on) Palette.AccentTint else Palette.Card, shape)
                     .border(if (on) 2.dp else 1.dp, if (on) Palette.Accent else Palette.Outline, shape)
+                    .clip(shape)
                     .selectable(selected = on, role = Role.RadioButton) { onSelect(if (on) null else c.flow) }
                     .padding(horizontal = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -100,6 +102,7 @@ fun TagChips(
                     .height(40.dp)
                     .background(if (on) Palette.Ink else Palette.Card, shape)
                     .border(1.dp, if (on) Palette.Ink else Palette.Outline, shape)
+                    .clip(shape)
                     .selectable(selected = on, role = Role.Checkbox) { onToggle(o) }
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,

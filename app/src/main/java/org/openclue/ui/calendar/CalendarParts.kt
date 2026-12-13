@@ -4,6 +4,8 @@ package org.openclue.ui.calendar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,9 +20,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
@@ -73,7 +78,9 @@ internal fun DayCell(
         cell = cell.background(if (state.provisional) Palette.FertileBandProvisional else Palette.FertileBand)
     }
     val description = describe(day, state)
-    if (onClick != null) cell = cell.clickable(role = Role.Button, onClick = onClick)
+    // The full cell is the touch target, but the press ripple is a circle on the disc (the cell carries the square fertile band).
+    val press = remember { MutableInteractionSource() }
+    if (onClick != null) cell = cell.clickable(interactionSource = press, indication = null, role = Role.Button, onClick = onClick)
     Box(cell.semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(Disc).drawBehind {
@@ -114,6 +121,7 @@ internal fun DayCell(
                         .size(LoggedDot).background(if (state.spotting) Palette.Accent else Palette.InkMuted, CircleShape),
                 )
             }
+            if (onClick != null) Box(Modifier.size(Disc).clip(CircleShape).indication(press, ripple()))
         }
     }
 }
@@ -229,7 +237,7 @@ internal fun DayCard(day: LocalDate, cycleDay: Int?, entry: DayEntry?, onEdit: (
         val text = summary(entry).ifEmpty { stringResource(R.string.cal_nothing_logged) }
         Text(text, color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 14.sp, lineHeight = 21.sp)
         if (onEdit != null) {
-            Box(Modifier.heightIn(min = 36.dp).clickable(role = Role.Button, onClick = onEdit), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.heightIn(min = 36.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onEdit), contentAlignment = Alignment.CenterStart) {
                 Text(
                     stringResource(R.string.cal_edit_day), Modifier.padding(vertical = 8.dp),
                     color = Palette.AccentText, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,

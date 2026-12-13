@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,7 +66,7 @@ fun PhraseReveal(words: List<String>, acknowledged: Boolean, onAcknowledged: (Bo
     PhraseBlock(words)
     Text(note, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
             .toggleable(value = acknowledged, role = Role.Checkbox, onValueChange = onAcknowledged),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
