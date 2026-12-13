@@ -58,6 +58,10 @@ object AppIcons {
     val Folder = stroked("folder", "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z")
     val Import = stroked("import", "M12 4v11", "M7 10.5l5 5l5-5", "M5 20h14")
     val Plus = stroked("plus", "M12 5v14", "M5 12h14", width = 2.2f)
+    /** Shield with a check at stroke 2 (Settings backup card). */
+    val ShieldThin = stroked("shield-thin", "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z", "M9 12l2 2 4-4")
+    /** Padlock (Settings privacy footer). */
+    val Lock = stroked("lock", "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z", "M8 11V8a4 4 0 0 1 8 0v3")
     /** Shield with a check (backup status on Home). */
     val Shield = stroked("shield", "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z", "M9 12l2 2 4-4", width = 2.2f)
 }
