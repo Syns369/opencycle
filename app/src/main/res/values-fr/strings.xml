@@ -225,7 +225,7 @@
     <string name="settings_import_clue">Importer depuis Clue</string>
     <string name="settings_import_clue_sub">Fichier d\'export de Clue</string>
     <string name="import_password_title">Mot de passe de l\'export</string>
-    <string name="import_password_body">Cet export est protégé. Saisissez le mot de passe choisi lors du téléchargement depuis Clue.</string>
+    <string name="import_password_body">Cet export est protégé. Saisis le mot de passe que tu as choisi en téléchargeant ton export depuis Clue.</string>
     <string name="import_password_wrong">Mot de passe incorrect.</string>
     <string name="import_password_open">Ouvrir</string>
     <string name="import_note_weight">Poids</string>
