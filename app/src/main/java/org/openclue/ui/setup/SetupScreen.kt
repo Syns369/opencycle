@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package org.openclue.ui.setup
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import org.openclue.ui.AppViewModel
+import org.openclue.ui.onboarding.RestoreScreen
+import org.openclue.ui.settings.SettingsViewModel
+
+/**
+ * First-launch wizard: one route with its own step stack ([SetupViewModel], saved across process death).
+ * System back goes to the previous step; from the first screen it leaves the app.
+ */
+@Composable
+fun SetupScreen(vm: AppViewModel, sv: SettingsViewModel, onFinished: () -> Unit, onExit: () -> Unit) {
+    val setup: SetupViewModel = viewModel()
+    val state by setup.state.collectAsState()
+    BackHandler { if (state.canGoBack) setup.dispatch(SetupAction.Back) else onExit() }
+    if (state.restoring) {
+        RestoreScreen(vm, onBack = { setup.dispatch(SetupAction.Back) }, onDone = { setup.dispatch(SetupAction.Restored) })
+        return
+    }
+    when (state.step) {
+        SetupStep.WELCOME -> WelcomeStep(
+            onStart = { setup.dispatch(SetupAction.Next) },
+            onRestore = { setup.dispatch(SetupAction.OpenRestore) },
+        )
+        SetupStep.PHRASE -> PhraseStep(setup, state)
+        SetupStep.BACKUPS -> BackupStep(vm, sv, state, onNext = { setup.dispatch(SetupAction.Next) }, onLater = { setup.dispatch(SetupAction.Skip) })
+        SetupStep.IMPORT -> ImportStep(sv, state, onNext = { setup.dispatch(SetupAction.Next) }, onSkip = { setup.dispatch(SetupAction.Skip) })
+        SetupStep.DONE -> DoneStep(setup, onFinished)
+    }
+}

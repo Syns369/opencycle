@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
@@ -33,12 +34,6 @@ import org.openclue.core.stats.CycleStats
 import org.openclue.core.stats.alerts
 import org.openclue.core.stats.cycleStats
 import org.openclue.data.Settings
-
-sealed interface WelcomeState {
-    data object Creating : WelcomeState
-    data class Ready(val words: List<String>) : WelcomeState
-    data object Failed : WelcomeState
-}
 
 sealed interface RestoreState {
     data object Idle : RestoreState
@@ -84,50 +79,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         alerts(e.values, t, s.alertsDisabled, s.confirmedCycles.toDates())
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
-    private val _welcome = MutableStateFlow<WelcomeState>(WelcomeState.Creating)
-    val welcome: StateFlow<WelcomeState> = _welcome
-    private var creating = false
-
     private val _restore = MutableStateFlow<RestoreState>(RestoreState.Idle)
     val restoreState: StateFlow<RestoreState> = _restore
-
-    /** Creates the vault once; safe to call on every composition or double tap. */
-    fun ensureVault() {
-        if (creating || _welcome.value is WelcomeState.Ready) return
-        creating = true
-        _welcome.value = WelcomeState.Creating
-        viewModelScope.launch {
-            try {
-                // After process death the vault may already exist: show its words instead of creating.
-                val exists = withContext(Dispatchers.IO) { clue.vault.isInitialized }
-                _welcome.value = WelcomeState.Ready(if (exists) repo.phrase() else repo.createVault())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _welcome.value = WelcomeState.Failed
-            } finally {
-                creating = false
-            }
-        }
-    }
-
-    /** Welcome's Continue: the user has seen the words (Home nags while this is false). */
-    fun markPhraseSaved() {
-        viewModelScope.launch {
-            try {
-                repo.updateSettings { it.copy(phraseSaved = true) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                // The banner on Home stays and offers to show the phrase again.
-            }
-        }
-    }
-
-    /** The words must not outlive the welcome screen in memory. */
-    fun forgetWords() {
-        if (_welcome.value is WelcomeState.Ready) _welcome.value = WelcomeState.Creating
-    }
 
     fun restore(uri: Uri?, phrase: String) {
         if (_restore.value == RestoreState.Working) return
@@ -223,8 +176,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         viewModelScope.launch {
+            repo.isLoaded.first { it }
             val initialized = withContext(Dispatchers.IO) { clue.vault.isInitialized }
-            _start.value = if (initialized) ROUTE_HOME else ROUTE_WELCOME
+            // Unreadable stored settings must not send an existing user back into the wizard: Home offers a restore.
+            val done = initialized && (settings.value.setupDone || repo.hasUnreadableData)
+            _start.value = if (done) ROUTE_HOME else ROUTE_SETUP
         }
     }
 
@@ -246,6 +202,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         const val ROUTE_HOME = "home"
-        const val ROUTE_WELCOME = "welcome"
+        const val ROUTE_SETUP = "setup"
     }
 }

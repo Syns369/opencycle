@@ -38,7 +38,7 @@ import java.time.LocalDate
 sealed interface PhraseUi {
     data object Hidden : PhraseUi
     data object Loading : PhraseUi
-    data class Shown(val words: List<String>, val changed: Boolean) : PhraseUi
+    data class Shown(val words: List<String>) : PhraseUi
     data object Failed : PhraseUi
 }
 
@@ -232,24 +232,9 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         if (gen == phraseGen) _phrase.value = ui
     }
 
-    fun showPhrase() {
-        if (_phrase.value == PhraseUi.Loading) return
-        _phrase.value = PhraseUi.Loading
-        val gen = phraseGen
-        viewModelScope.launch {
-            val ui = try {
-                PhraseUi.Shown(repo.phrase(), changed = false)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                PhraseUi.Failed
-            }
-            setPhrase(gen, ui)
-        }
-    }
-
-    /** New phrase; it counts as unsaved until the user confirms. */
+    /** New phrase, shown once; it counts as unsaved until the user confirms on the phrase screen. */
     fun changePhrase() {
+        if (_phrase.value == PhraseUi.Loading) return
         _phrase.value = PhraseUi.Loading
         val gen = phraseGen
         viewModelScope.launch {
@@ -262,7 +247,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             // phraseSaved = false was written with the new phrase, in one transaction.
-            setPhrase(gen, PhraseUi.Shown(words, changed = true))
+            setPhrase(gen, PhraseUi.Shown(words))
         }
     }
 
