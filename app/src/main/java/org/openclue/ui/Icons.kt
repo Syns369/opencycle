@@ -48,9 +48,9 @@ object AppIcons {
         "M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2",
         "M6 14h12v7H6z",
     )
-    val Back = stroked("back", "M15 5l-7 7l7 7", autoMirror = true)
-    val Forward = stroked("forward", "M9 5l7 7l-7 7", autoMirror = true)
-    val Check = stroked("check", "M5 12.5l4.5 4.5L19 7.5")
+    val Back = stroked("back", "M15 5l-7 7l7 7", autoMirror = true, width = 2.2f)
+    val Forward = stroked("forward", "M9 5l7 7l-7 7", autoMirror = true, width = 2.2f)
+    val Check = stroked("check", "M5 12l5 5L20 7", width = 2.5f)
     val Key = stroked(
         "key",
         "M11 15.5a3.5 3.5 0 1 0-7 0a3.5 3.5 0 1 0 7 0", "M10 13l9-9", "M16 7l3 3", "M13.5 9.5l2 2",

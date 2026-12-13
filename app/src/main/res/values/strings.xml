@@ -118,7 +118,7 @@
     <string name="log_flow_medium">Medium</string>
     <string name="log_flow_heavy">Heavy</string>
     <string name="log_note">Note</string>
-    <string name="log_note_hint">Anything worth remembering</string>
+    <string name="log_note_hint">What you want to remember about the day</string>
     <string name="log_saved">Saved</string>
     <string name="log_save_failed">Could not save</string>
     <string name="log_categories_link">Show, hide or add categories</string>
