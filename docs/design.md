@@ -62,15 +62,18 @@ The first user tracks her period with Clue. Her health data goes to a third part
 ### Encryption (Android Keystore + javax.crypto, no library)
 - **Master secret**: 32 random bytes created on first launch. Kept on the phone wrapped by a non-exportable **Android Keystore** key (hardware-backed when the phone supports it). Below, "the key" = this master secret.
 - **Local data**: each day = one block encrypted with AES-256-GCM using a key derived (HKDF-SHA-256) from the master secret; the date is the associated data so a block cannot be moved to another day. Settings and custom categories: a separate block. No code at launch (unlocking the phone is enough); optional fingerprint lock later.
-- **Recovery phrase**: **6 words** drawn at random from a 7,776-word list (≈ 77 bits; 6 rather than 5 because backup files may end up in a cloud). One word list per app language (English, French). Shown on first launch, to be kept in a password manager or on paper. "Print" button (Android's print system, which can also save as PDF; no network) and "Copy" button.
+- **Recovery phrase**: **6 words** drawn at random from a 7,776-word list (≈ 77 bits; 6 rather than 5 because backup files may end up in a cloud). One word list per app language (English, French). **Shown once only** (decided 2026-12-13): hidden behind a "Show my recovery phrase" button during setup, to be kept in a password manager or on paper, then never viewable again — it is not stored on the phone. "Print" button (Android's print system, which can also save as PDF; no network) and "Copy" button.
 - **Backup file** `.openclue`: header (version, 16-byte salt, iterations) + master secret encrypted with a key derived from the phrase (PBKDF2-HMAC-SHA-256, 600,000 iterations), then the body sealed as **one** AES-256-GCM payload (key derived from the master secret, the header as associated data) holding the settings and every day's encrypted block with its date. Nothing but the header is in clear: no dates, no per-day sizes. Unreadable without the phrase, wherever it is stored.
 - **Restore** (new phone, reinstalled app): pick the file, type the 6 words → same master secret, the whole history comes back.
-- **Change phrase**: the master secret is re-wrapped; older backups can still be opened with the old phrase (to be shown on screen).
+- **Change phrase**: the master secret is re-wrapped; the new phrase is shown once; older backups can still be opened with the old phrase (said on screen). Automatic backups pause until the new phrase is confirmed.
 - **Compromised phrase**: new master secret, everything re-encrypted, old backups to be deleted.
 
 ### Languages
 - **Public project in English** (decided 2026-12-12): README, docs, code, comments, commit messages, issues, main Play Store listing. Conversations with Claude stay in French.
 - **App in English and French** from v1: a single app, strings translated with Android resources (`values/strings.xml` in English, `values-fr/strings.xml` in French), language following the phone's. On the Play Store: one listing translated into both languages (not two apps).
+
+### First-launch setup (decided 2026-12-13)
+Before reaching the app, a setup wizard: 0) welcome — "Set up OpenClue" or "Restore a backup"; 1) recovery phrase (hidden until tapped, Print/Copy, "I have saved it" checkbox); 2) backups — choose a folder and turn on the daily automatic backup, or later; 3) import from Clue, or skip; 4) done. Restoring skips steps 1 and 3. The app opens on Home only once setup is done.
 
 ### Daily log
 - Saved locally on every tap; "Saved" is shown. No "Send" button.
