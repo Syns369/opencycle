@@ -27,6 +27,9 @@ object Palette {
     val SavedText = Color(0xFF4E6B5E)
     val DotEmpty = Color(0xFFB9A9A2)
     val OnInk = Color.White
+    /** Calendar: estimated fertile window band behind the day cells (lighter while provisional). */
+    val FertileBand = Color(0xFFDCEBE4)
+    val FertileBandProvisional = Color(0xFFEBF3EF)
 }
 
 private val Scheme = lightColorScheme(

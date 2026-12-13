@@ -129,7 +129,10 @@
     <string name="cal_legend_spotting">Spotting</string>
     <string name="cal_legend_predicted">Règles prévues</string>
     <string name="cal_legend_fertile">Fenêtre fertile estimée</string>
-    <string name="cal_legend_ovulation">Ovulation estimée</string>
+    <string name="cal_legend_logged">Jour noté</string>
+    <string name="cal_summary_item">%1$s : %2$s</string>
+    <string name="cal_nothing_logged">Rien de noté ce jour-là.</string>
+    <string name="cal_edit_day">Modifier ce jour</string>
     <string name="cal_legend_today">Aujourd\'hui</string>
     <string name="stats_title">Statistiques</string>
     <string name="stats_empty">Les statistiques apparaissent quand tu as noté deux règles à la suite. Note le premier jour de chaque règle et elles se construiront ici.</string>

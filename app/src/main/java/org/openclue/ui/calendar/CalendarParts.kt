@@ -7,18 +7,22 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -33,70 +37,86 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import org.openclue.R
+import org.openclue.core.model.DayEntry
+import org.openclue.core.model.Flow
 import org.openclue.ui.formatFull
+import org.openclue.ui.formatWeekdayDayMonth
+import org.openclue.ui.log.categoryLabel
+import org.openclue.ui.log.optionLabel
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 
-internal val CellSize = 48.dp
-internal val RowGap = 4.dp
-internal val MonthGridHeight: Dp = CellSize * 6 + RowGap * 5
+/** Calendrier.dc.html: 44 dp rows 6 dp apart, a 40 dp disc in each cell. */
+internal val CellHeight = 44.dp
+internal val RowGap = 6.dp
+internal fun gridHeight(rows: Int): Dp = CellHeight * rows + RowGap * (rows - 1)
 
-private val FertilePale = Palette.Fertile.copy(alpha = 0.28f)
-private val FertileProvisional = Palette.Fertile.copy(alpha = 0.14f)
-private val DotSize = 5.dp
 private val Disc = 40.dp
+private val LoggedDot = 4.dp
+
+/** How a day of the neighbouring months is drawn: greyed, period days as a faded disc. */
+private const val OUTSIDE_PERIOD_ALPHA = 0.45f
 
 @Composable
-internal fun DayCell(day: LocalDate?, state: DayState?, modifier: Modifier, onClick: (() -> Unit)?) {
-    // The whole 48 dp cell is the touch target; the 40 dp disc is only what is drawn.
-    var cell = modifier.height(CellSize)
+internal fun DayCell(
+    day: LocalDate?,
+    state: DayState?,
+    outside: Boolean,
+    selected: Boolean,
+    modifier: Modifier,
+    onClick: (() -> Unit)?,
+) {
+    // The whole cell (full column width, 44 dp) is the touch target and carries the fertile band.
+    var cell = modifier.height(CellHeight)
     if (day == null || state == null) return Box(cell)
+    if (state.fertile && !outside) {
+        cell = cell.background(if (state.provisional) Palette.FertileBandProvisional else Palette.FertileBand)
+    }
     val description = describe(day, state)
     if (onClick != null) cell = cell.clickable(role = Role.Button, onClick = onClick)
     Box(cell.semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(Disc).drawBehind {
                 val r = size.minDimension / 2
-                val fill = when {
-                    state.period -> Palette.Accent
-                    state.fertile -> if (state.provisional) FertileProvisional else FertilePale
-                    else -> Color.Transparent
-                }
-                drawCircle(fill, r)
-                // Always dashed; a provisional forecast gets shorter dashes and a lighter colour.
+                if (state.period) drawCircle(Palette.Accent, r, alpha = if (outside) OUTSIDE_PERIOD_ALPHA else 1f)
+                if (outside) return@drawBehind
+                // Always dashed with equal dashes; a provisional forecast is lighter with shorter dashes.
                 if (state.predictedPeriod) {
                     val color = if (state.provisional) Palette.Accent.copy(alpha = 0.6f) else Palette.Accent
                     drawDashedRing(color, 2.dp.toPx(), r, GRID_DASHES, if (state.provisional) 0.45f else 0.6f)
                 }
-                // Inset so the predicted outline stays visible when today is also predicted.
-                if (state.today) drawCircle(Palette.Ink, r - 4.dp.toPx(), style = Stroke(1.5.dp.toPx()))
+                // Selected day (today by default): 2 dp solid ring on the disc edge, inset when the day is
+                // also predicted so the dashed outline stays visible.
+                if (selected) {
+                    val w = 2.dp.toPx()
+                    val inset = if (state.predictedPeriod) 3.dp.toPx() else 0f
+                    drawCircle(Palette.Ink, r - w / 2 - inset, style = Stroke(w))
+                }
             },
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 day.dayOfMonth.toString(),
-                Modifier.padding(bottom = 3.dp),
                 color = when {
                     state.period -> Color.White
+                    outside -> Palette.DotEmpty
+                    state.predictedPeriod -> Palette.AccentDeep
                     onClick == null -> Palette.InkMuted
                     else -> Palette.Ink
                 },
                 fontFamily = BodyFont,
-                fontWeight = if (state.today) FontWeight.SemiBold else FontWeight.Normal,
-                fontSize = 15.sp,
+                fontWeight = if (state.today && !outside) FontWeight.Bold else FontWeight.Medium,
+                fontSize = 14.sp,
             )
-            if (state.spotting || state.ovulation) {
-                Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    if (state.spotting) Dot(if (state.period) Color.White else Palette.Accent)
-                    if (state.ovulation) Dot(Palette.FertileDark)
-                }
+            if (!outside && !state.period && (state.logged || state.spotting)) {
+                Box(
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = if (selected) 5.dp else 4.dp)
+                        .size(LoggedDot).background(if (state.spotting) Palette.Accent else Palette.InkMuted, CircleShape),
+                )
             }
         }
     }
 }
-
-@Composable
-private fun Dot(color: Color) = Box(Modifier.size(DotSize).clip(CircleShape).background(color))
 
 @Composable
 private fun describe(day: LocalDate, s: DayState): String {
@@ -105,7 +125,7 @@ private fun describe(day: LocalDate, s: DayState): String {
         if (s.spotting) add(stringResource(R.string.cal_legend_spotting))
         if (s.predictedPeriod) add(stringResource(R.string.cal_legend_predicted))
         if (s.fertile) add(stringResource(R.string.cal_legend_fertile))
-        if (s.ovulation) add(stringResource(R.string.cal_legend_ovulation))
+        if (s.logged) add(stringResource(R.string.cal_legend_logged))
         if (s.today) add(stringResource(R.string.cal_legend_today))
     }
     return (listOf(formatFull(day)) + parts).joinToString(", ")
@@ -126,52 +146,95 @@ private fun DrawScope.drawDashedRing(color: Color, strokeWidth: Float, outerRadi
     drawCircle(color, r, style = Stroke(strokeWidth, pathEffect = dash))
 }
 
-private val SwatchSize = 14.dp
+/** Legend swatches as in the mockup: 14 dp disc, 12 dp dashed ring, 14 dp rounded square, 5 dp dots. */
+private class Swatch(val label: Int, val size: Dp, val draw: DrawScope.() -> Unit)
 
-/** Legend swatches, drawn with the same primitives as the grid cells. */
-private fun DrawScope.swatch(kind: Int) {
-    val r = size.minDimension / 2
-    when (kind) {
-        R.string.cal_legend_period -> drawCircle(Palette.Accent, r)
-        R.string.cal_legend_spotting -> drawCircle(Palette.Accent, DotSize.toPx() / 2)
-        R.string.cal_legend_predicted -> drawDashedRing(Palette.Accent, 1.5.dp.toPx(), r, LEGEND_DASHES, 0.6f)
-        R.string.cal_legend_fertile -> drawCircle(FertilePale, r)
-        R.string.cal_legend_ovulation -> drawCircle(Palette.FertileDark, DotSize.toPx() / 2)
-        else -> drawCircle(Palette.Ink, r - 0.75.dp.toPx(), style = Stroke(1.5.dp.toPx()))
-    }
-}
-
-private val LegendKeys = listOf(
-    R.string.cal_legend_period, R.string.cal_legend_spotting,
-    R.string.cal_legend_predicted, R.string.cal_legend_fertile,
-    R.string.cal_legend_ovulation, R.string.cal_legend_today,
+private val Swatches = listOf(
+    Swatch(R.string.cal_legend_period, 14.dp) { drawCircle(Palette.Accent, size.minDimension / 2) },
+    Swatch(R.string.cal_legend_predicted, 12.dp) {
+        drawDashedRing(Palette.Accent, 1.5.dp.toPx(), size.minDimension / 2, LEGEND_DASHES, 0.6f)
+    },
+    Swatch(R.string.cal_legend_fertile, 14.dp) {
+        drawRoundRect(Palette.FertileBand, cornerRadius = CornerRadius(4.dp.toPx()))
+    },
+    Swatch(R.string.cal_legend_logged, 5.dp) { drawCircle(Palette.InkMuted, size.minDimension / 2) },
+    Swatch(R.string.cal_legend_spotting, 5.dp) { drawCircle(Palette.Accent, size.minDimension / 2) },
 )
 
-/** Two equal columns, 14 dp swatches, 13 sp labels, 12 dp between rows. */
+/** Wrapping legend (10 dp between lines, 16 dp between keys), 12 sp labels, 6 dp swatch gap. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Legend(provisional: Boolean) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        for (pair in LegendKeys.chunked(2)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                for (key in pair) Key(key, Modifier.weight(1f))
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        for (s in Swatches) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Canvas(Modifier.size(s.size)) { s.draw(this) }
+                Text(stringResource(s.label), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 12.sp)
             }
         }
     }
     if (provisional) {
-        Text(
-            stringResource(R.string.cal_provisional),
-            Modifier.padding(top = 8.dp),
-            color = Palette.InkMuted,
-            fontFamily = BodyFont,
-            fontSize = 12.sp,
-        )
+        Text(stringResource(R.string.cal_provisional), color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 12.sp)
     }
 }
 
+/** "Pain: cramps, back · Mood: calm", flow first; options lower-cased as in the mockup. */
 @Composable
-private fun Key(label: Int, modifier: Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Canvas(Modifier.size(SwatchSize)) { swatch(label) }
-        Text(stringResource(label), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 13.sp)
+private fun summary(entry: DayEntry?): String {
+    if (entry == null) return ""
+    val parts = mutableListOf<String>()
+    val flowLabel = when (entry.flow) {
+        Flow.NONE -> R.string.log_flow_none
+        Flow.SPOTTING -> R.string.log_flow_spotting
+        Flow.LIGHT -> R.string.log_flow_light
+        Flow.MEDIUM -> R.string.log_flow_medium
+        Flow.HEAVY -> R.string.log_flow_heavy
+        null -> null
+    }
+    if (flowLabel != null) {
+        parts += stringResource(R.string.cal_summary_item, stringResource(R.string.log_flow), stringResource(flowLabel).lowercase())
+    }
+    for ((cat, options) in entry.tags) {
+        if (options.isEmpty()) continue
+        val values = options.map { optionLabel(cat, it).replaceFirstChar { c -> c.lowercase() } }
+        parts += stringResource(R.string.cal_summary_item, categoryLabel(cat), values.joinToString(", "))
+    }
+    if (entry.note.isNotBlank()) parts += stringResource(R.string.log_note)
+    return parts.joinToString(" · ")
+}
+
+/** Card for the selected day: date and cycle day, what was logged, "Edit this day". */
+@Composable
+internal fun DayCard(day: LocalDate, cycleDay: Int?, entry: DayEntry?, onEdit: (() -> Unit)?) {
+    Column(
+        Modifier.fillMaxWidth().background(Palette.Card, RoundedCornerShape(18.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            Text(
+                formatWeekdayDayMonth(day), Modifier.weight(1f).alignByBaseline(),
+                color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+            )
+            if (cycleDay != null) {
+                Text(
+                    stringResource(R.string.log_day_number, cycleDay), Modifier.alignByBaseline(),
+                    color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 13.sp,
+                )
+            }
+        }
+        val text = summary(entry).ifEmpty { stringResource(R.string.cal_nothing_logged) }
+        Text(text, color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 14.sp, lineHeight = 21.sp)
+        if (onEdit != null) {
+            Box(Modifier.heightIn(min = 36.dp).clickable(role = Role.Button, onClick = onEdit), contentAlignment = Alignment.CenterStart) {
+                Text(
+                    stringResource(R.string.cal_edit_day), Modifier.padding(vertical = 8.dp),
+                    color = Palette.AccentText, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                )
+            }
+        }
     }
 }

@@ -16,6 +16,8 @@ data class DayState(
     val fertile: Boolean = false,
     val ovulation: Boolean = false,
     val today: Boolean = false,
+    /** Something is logged that day (flow, a tag or a note). */
+    val logged: Boolean = false,
     /** The forecast rests on fewer than 3 cycles. */
     val provisional: Boolean = false,
 )
@@ -31,12 +33,13 @@ fun dayStates(
     prediction: Prediction,
     today: LocalDate,
 ): Map<LocalDate, DayState> {
-    val flows = entries.associate { it.date to (it.flow ?: Flow.NONE) }
+    val byDay = entries.associateBy { it.date }
     val forecast = prediction as? Prediction.Forecast
     val out = LinkedHashMap<LocalDate, DayState>()
     for (n in 1..month.lengthOfMonth()) {
         val day = month.atDay(n)
-        val flow = flows[day.toEpochDay()] ?: Flow.NONE
+        val entry = byDay[day.toEpochDay()]
+        val flow = entry?.flow ?: Flow.NONE
         val period = flow >= Flow.LIGHT
         out[day] = DayState(
             period = period,
@@ -46,11 +49,16 @@ fun dayStates(
             fertile = forecast != null && day in forecast.fertile.start..forecast.fertile.end,
             ovulation = forecast != null && day in forecast.ovulation.start..forecast.ovulation.end,
             today = day == today,
+            logged = entry != null && (entry.flow != null || entry.tags.values.any { it.isNotEmpty() } || entry.note.isNotBlank()),
             provisional = forecast?.provisional == true,
         )
     }
     return out
 }
+
+/** Week rows needed to show [month] in a grid whose weeks start on [weekStart] (4 to 6). */
+fun weekRows(month: YearMonth, weekStart: DayOfWeek): Int =
+    (leadingBlanks(month.atDay(1).dayOfWeek, weekStart) + month.lengthOfMonth() + 6) / 7
 
 /** Blank cells before the 1st of a month in a grid whose weeks start on [weekStart]. */
 fun leadingBlanks(firstOfMonth: DayOfWeek, weekStart: DayOfWeek): Int = (firstOfMonth.value - weekStart.value + 7) % 7

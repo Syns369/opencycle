@@ -1,7 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.ui.calendar
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import java.time.temporal.ChronoUnit
+import org.openclue.core.predict.cycleStarts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +23,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -59,16 +70,21 @@ fun CalendarScreen(vm: AppViewModel, onLog: (Long) -> Unit) {
     val pager = rememberPagerState(initialPage = PAST_PAGES, pageCount = { PAST_PAGES + FUTURE_MONTHS + 1 })
     val scope = rememberCoroutineScope()
     val month = anchor.plusMonths((pager.currentPage - PAST_PAGES).toLong())
+    // The day shown in the card under the grid: today until another past day is tapped.
+    var selectedEpoch by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
+    val selected = LocalDate.ofEpochDay(selectedEpoch)
+    val rows = weekRows(month, firstDay)
+    val gridHeight by animateDpAsState(gridHeight(rows), label = "calendar-grid-height")
 
     Column(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
-                onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
-                enabled = pager.currentPage > 0,
-            ) { Icon(AppIcons.Back, stringResource(R.string.cal_prev_month), tint = Palette.Ink) }
+            MonthArrow(AppIcons.Back, stringResource(R.string.cal_prev_month), pager.currentPage > 0) {
+                scope.launch { pager.animateScrollToPage(pager.currentPage - 1) }
+            }
             Text(
                 month.atDay(1).format(MonthLabel.withLocale(locale)).replaceFirstChar { it.titlecase(locale) },
                 Modifier.weight(1f),
@@ -78,24 +94,39 @@ fun CalendarScreen(vm: AppViewModel, onLog: (Long) -> Unit) {
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp,
             )
-            IconButton(
-                onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
-                enabled = pager.currentPage < pager.pageCount - 1,
-            ) { Icon(AppIcons.Forward, stringResource(R.string.cal_next_month), tint = Palette.Ink) }
+            MonthArrow(AppIcons.Forward, stringResource(R.string.cal_next_month), pager.currentPage < pager.pageCount - 1) {
+                scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
+            }
         }
         WeekdayHeader(firstDay, locale)
-        HorizontalPager(pager, Modifier.fillMaxWidth().height(MonthGridHeight)) { page ->
+        HorizontalPager(pager, Modifier.fillMaxWidth().height(gridHeight)) { page ->
             MonthGrid(
-                anchor.plusMonths((page - PAST_PAGES).toLong()), firstDay, entries.values, prediction, today, onLog,
-            )
+                anchor.plusMonths((page - PAST_PAGES).toLong()), firstDay, entries.values, prediction, today, selected,
+            ) { selectedEpoch = it.toEpochDay() }
         }
         Legend((prediction as? Prediction.Forecast)?.provisional == true)
+        val cycleDay = remember(entries, selected) {
+            cycleStarts(entries.values).lastOrNull { !it.isAfter(selected) }
+                ?.let { ChronoUnit.DAYS.between(it, selected).toInt() + 1 }
+        }
+        DayCard(
+            selected, cycleDay, entries[selectedEpoch],
+            onEdit = if (selected.isAfter(today)) null else ({ onLog(selectedEpoch) }),
+        )
         Text(
             stringResource(R.string.home_disclaimer),
             color = Palette.InkMuted,
             fontFamily = BodyFont,
             fontSize = 12.sp,
         )
+    }
+}
+
+/** 44 dp previous / next month button with a 20 dp chevron. */
+@Composable
+private fun MonthArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(Modifier.size(44.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(icon, description, Modifier.size(20.dp), tint = if (enabled) Palette.Ink else Palette.Outline)
     }
 }
 
@@ -109,13 +140,13 @@ private fun WeekdayHeader(first: DayOfWeek, locale: Locale) {
                 textAlign = TextAlign.Center,
                 color = Palette.InkMuted,
                 fontFamily = BodyFont,
-                fontWeight = FontWeight.Medium,
                 fontSize = 12.sp,
             )
         }
     }
 }
 
+/** Only the weeks the month needs; the leading and trailing cells show the neighbouring months' days, greyed. */
 @Composable
 private fun MonthGrid(
     month: YearMonth,
@@ -123,21 +154,29 @@ private fun MonthGrid(
     entries: Collection<DayEntry>,
     prediction: Prediction,
     today: LocalDate,
-    onLog: (Long) -> Unit,
+    selected: LocalDate,
+    onSelect: (LocalDate) -> Unit,
 ) {
-    val states = remember(month, entries, prediction, today) { dayStates(month, entries, prediction, today) }
+    val states = remember(month, entries, prediction, today) {
+        dayStates(month.minusMonths(1), entries, prediction, today) +
+            dayStates(month, entries, prediction, today) +
+            dayStates(month.plusMonths(1), entries, prediction, today)
+    }
     val lead = leadingBlanks(month.atDay(1).dayOfWeek, first)
+    val gridStart = month.atDay(1).minusDays(lead.toLong())
     Column(verticalArrangement = Arrangement.spacedBy(RowGap)) {
-        for (row in 0 until 6) {
+        for (row in 0 until weekRows(month, first)) {
             Row(Modifier.fillMaxWidth()) {
                 for (col in 0 until 7) {
-                    val n = row * 7 + col - lead + 1
-                    val day = if (n in 1..month.lengthOfMonth()) month.atDay(n) else null
+                    val day = gridStart.plusDays((row * 7 + col).toLong())
+                    val outside = YearMonth.from(day) != month
                     DayCell(
                         day,
-                        day?.let { states[it] },
-                        Modifier.weight(1f),
-                        onClick = if (day != null && day <= today) ({ onLog(day.toEpochDay()) }) else null,
+                        states[day],
+                        outside,
+                        selected = !outside && day == selected,
+                        modifier = Modifier.weight(1f),
+                        onClick = if (!outside && day <= today) ({ onSelect(day) }) else null,
                     )
                 }
             }
