@@ -91,35 +91,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _restore = MutableStateFlow<RestoreState>(RestoreState.Idle)
     val restoreState: StateFlow<RestoreState> = _restore
 
-    init {
-        viewModelScope.launch {
-            while (true) {
-                val now = java.time.ZonedDateTime.now()
-                val next = now.toLocalDate().plusDays(1).atStartOfDay(ZoneId.systemDefault())
-                delay(maxOf(1000L, java.time.Duration.between(now, next).toMillis() + 500))
-                refreshToday()
-            }
-        }
-        viewModelScope.launch {
-            for ((day, edit) in saves) {
-                try {
-                    repo.edit(day, edit)
-                    _saveFailed.value = false
-                    _saveTick.value++
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    _saveFailed.value = true
-                    failEvents.trySend(Unit)
-                }
-            }
-        }
-        viewModelScope.launch {
-            val initialized = withContext(Dispatchers.IO) { clue.vault.isInitialized }
-            _start.value = if (initialized) ROUTE_HOME else ROUTE_WELCOME
-        }
-    }
-
     /** Creates the vault once; safe to call on every composition or double tap. */
     fun ensureVault() {
         if (creating || _welcome.value is WelcomeState.Ready) return
@@ -225,6 +196,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** One-shot: emits once per failed write (Home shows a snackbar). */
     val saveFailedEvents = failEvents.receiveAsFlow()
+
+    // Declared after every property it uses: viewModelScope runs on Main.immediate, so these
+    // coroutines start synchronously inside the constructor.
+    init {
+        viewModelScope.launch {
+            while (true) {
+                val now = java.time.ZonedDateTime.now()
+                val next = now.toLocalDate().plusDays(1).atStartOfDay(ZoneId.systemDefault())
+                delay(maxOf(1000L, java.time.Duration.between(now, next).toMillis() + 500))
+                refreshToday()
+            }
+        }
+        viewModelScope.launch {
+            for ((day, edit) in saves) {
+                try {
+                    repo.edit(day, edit)
+                    _saveFailed.value = false
+                    _saveTick.value++
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    _saveFailed.value = true
+                    failEvents.trySend(Unit)
+                }
+            }
+        }
+        viewModelScope.launch {
+            val initialized = withContext(Dispatchers.IO) { clue.vault.isInitialized }
+            _start.value = if (initialized) ROUTE_HOME else ROUTE_WELCOME
+        }
+    }
 
     /** "No, it was real": the cycle starting on [startEpochDay] counts in the statistics. */
     fun confirmCycle(startEpochDay: Long) {
