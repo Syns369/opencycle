@@ -24,7 +24,10 @@ fun alerts(
 
     val allPeriods = periods(entries)
     val recent = allPeriods.filter { it.start in from..today }
-    if (recent.size in 1..2) out += Alert.FEW_PERIODS
+    // Only judged once 6 months are logged: a new user with 2 months of data is not "few periods".
+    val earliest = entries.minOfOrNull { it.date }
+    val longEnough = earliest != null && earliest <= from.toEpochDay()
+    if (longEnough && recent.size in 1..2) out += Alert.FEW_PERIODS
     if (recent.count { it.length >= 10 } >= 2) out += Alert.PROLONGED
 
     // Spotting outside periods, counted per cycle.

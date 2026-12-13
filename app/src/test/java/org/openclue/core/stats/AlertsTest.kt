@@ -35,12 +35,23 @@ class AlertsTest {
         assertEquals(emptySet<Alert>(), alerts(e, today, false))
     }
 
+    /** A non-period entry logged 6+ months ago: the history is long enough to judge. */
+    private val oldNote = DayEntry(today.minusDays(182).toEpochDay(), null, emptyMap(), "note")
+
     @Test fun fewPeriodsWithTwoStarts() {
-        assertEquals(setOf(Alert.FEW_PERIODS), alerts(entriesFromStarts("2026-09-01", "2026-10-01"), today, false))
+        assertEquals(setOf(Alert.FEW_PERIODS), alerts(entriesFromStarts("2026-09-01", "2026-10-01") + oldNote, today, false))
     }
 
     @Test fun fewPeriodsWithOneStart() {
-        assertEquals(setOf(Alert.FEW_PERIODS), alerts(entriesFromStarts("2026-11-01"), today, false))
+        assertEquals(setOf(Alert.FEW_PERIODS), alerts(entriesFromStarts("2026-11-01") + oldNote, today, false))
+    }
+
+    @Test fun shortHistoryIsNotFewPeriods() {
+        // New user: two months logged, two periods. Not enough history to flag anything.
+        assertEquals(emptySet<Alert>(), alerts(entriesFromStarts("2026-10-12", "2026-11-10"), today, false))
+        // One day short of 6 months is still too short.
+        val almost = DayEntry(today.minusDays(181).toEpochDay(), null, emptyMap(), "note")
+        assertEquals(emptySet<Alert>(), alerts(entriesFromStarts("2026-11-01") + almost, today, false))
     }
 
     @Test fun noPeriodsAtAllIsNotFewPeriods() {
