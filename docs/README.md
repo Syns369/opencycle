@@ -18,6 +18,7 @@ The root [README](../README.md) is the public page for future users. This file i
 ## UI aligned with the mockups (2026-12-13)
 
 - Every screen re-checked against `docs/mockups/`. Calendar: fertile window is a band behind the cells, logged days get a dot, neighbour-month days are greyed, and tapping a past day selects it for the day card ("Edit this day" opens the log). Statistics: vertical cycle-length chart (last 6), regularity card, symptom table, alert card. Settings: backup status card with "Back up now", single "Export unencrypted" row (dialog picks JSON or CSV).
+- Press feedback follows each element's shape (clip before `clickable`/`selectable`): pill on chips and buttons, circle on arrows and calendar days, pill around the bottom-bar icon (overflowing the 22 dp icon slot so the bar layout does not change).
 - Kept on purpose, unlike the mockups: calendar disclaimer line, Settings "Alerts" switch, no "Show my phrase", wizard structure. Stats table shows phase + days (the stats core has no per-day / per-cycle symptom timing).
 
 ## Onboarding and recovery phrase (2026-12-13)

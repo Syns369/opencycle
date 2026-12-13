@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -31,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -61,7 +63,7 @@ fun CategoriesScreen(vm: AppViewModel, sv: SettingsViewModel, onBack: () -> Unit
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(
-                Modifier.size(48.dp).clickable(role = Role.Button, onClick = onBack),
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) { Icon(AppIcons.Back, stringResource(R.string.log_back), Modifier.size(24.dp), tint = Palette.Ink) }
             ScreenTitle(stringResource(R.string.categories_title))
@@ -84,7 +86,7 @@ fun CategoriesScreen(vm: AppViewModel, sv: SettingsViewModel, onBack: () -> Unit
                 if (i > 0) RowDivider()
                 SettingsRow(displayName(label), opts.joinToString(", ", transform = ::displayName)) {
                     Box(
-                        Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { deleting = label }.padding(horizontal = 4.dp),
+                        Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { deleting = label }.padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(

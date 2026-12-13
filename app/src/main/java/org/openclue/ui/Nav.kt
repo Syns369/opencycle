@@ -3,6 +3,8 @@ package org.openclue.ui
 
 import android.app.Activity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,22 +16,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -186,15 +193,21 @@ private fun BottomBar(nav: NavHostController, current: String?) {
             for (tab in Tabs) {
                 val selected = tab.route == current
                 val tint = if (selected) Palette.AccentText else Palette.InkMuted
+                // Whole cell is the touch target; the press ripple is a pill around the icon only.
+                val press = remember { MutableInteractionSource() }
                 Column(
                     Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .selectable(selected = selected, role = Role.Tab) { nav.openTab(tab.route) },
+                        .selectable(selected = selected, interactionSource = press, indication = null, role = Role.Tab) { nav.openTab(tab.route) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 ) {
-                    Icon(tab.icon, null, Modifier.size(22.dp), tint = tint)
+                    // The 56x32 pill overflows the 22 dp icon slot (requiredSize), so the bar layout stays as in the mockup.
+                    Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.requiredSize(width = 56.dp, height = 32.dp).clip(RoundedCornerShape(16.dp)).indication(press, ripple()))
+                        Icon(tab.icon, null, Modifier.size(22.dp), tint = tint)
+                    }
                     Text(
                         stringResource(tab.label),
                         color = tint,
