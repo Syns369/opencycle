@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OpenClue – Accueil (sombre)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F08FAA}a:hover{color:#F6B3C6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #121212; font-family: 'DM Sans', sans-serif; color: #F2F2F2; display: flex; flex-direction: column">
+  <header style="padding: 24px 24px 0; display: flex; justify-content: space-between; align-items: center">
+    <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.3px">OpenClue</div>
+    <a href="Reglages.dc.html" style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #9CCBB8; text-decoration: none; padding: 12px 0">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      Sauvegardé hier
+    </a>
+  </header>
+  <main style="flex: 1; padding: 8px 24px 0; display: flex; flex-direction: column; gap: 20px">
+    <div style="font-size: 15px; color: #A3A3A3">Samedi 12 décembre</div>
+    <div style="position: relative; width: 300px; height: 300px; align-self: center">
+      <svg width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="Cycle : jour 17 sur environ 29, dans la fenêtre fertile estimée">
+        <defs>
+          <radialGradient id="oc-core" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#1E1E1E"/><stop offset="0.7" stop-color="#232323"/><stop offset="1" stop-color="#262626"/></radialGradient>
+          <linearGradient id="oc-track" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#242424"/><stop offset="1" stop-color="#333333"/></linearGradient>
+          <linearGradient id="oc-period" x1="0" y1="0" x2="0" y2="1"><stop offset="0.45" stop-color="#E0607E"/><stop offset="0.75" stop-color="{{accent}}"/></linearGradient>
+          <linearGradient id="oc-fertile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ED3BE"/><stop offset="0.6" stop-color="#5E9F8A"/><stop offset="1" stop-color="#4F9580"/></linearGradient>
+          <filter id="oc-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#F2F2F2" flood-opacity="0.28"/></filter>
+        </defs>
+        <circle cx="150" cy="150" r="104" fill="url(#oc-core)"/>
+        <g transform="rotate(-90 150 150)" fill="none" stroke-width="22" stroke-linecap="round">
+          <circle cx="150" cy="150" r="120" stroke="url(#oc-track)" stroke-linecap="butt"/>
+          <circle cx="150" cy="150" r="120" stroke="url(#oc-period)" stroke-dasharray="108 754" stroke-dashoffset="-11"/>
+          <circle cx="150" cy="150" r="120" stroke="url(#oc-fertile)" stroke-dasharray="264 754" stroke-dashoffset="-245"/>
+          <circle cx="150" cy="150" r="120" stroke="{{accent}}" stroke-opacity="0.3" stroke-dasharray="30 754" stroke-dashoffset="-713"/>
+        </g>
+        <circle cx="99" cy="259" r="13" fill="#1E1E1E" filter="url(#oc-shadow)"/>
+        <circle cx="99" cy="259" r="7" fill="#F2F2F2"/>
+      </svg>
+      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+        <div style="font-size: 14px; color: #A3A3A3">Jour</div>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 72px; line-height: 1; letter-spacing: -2px">17</h1>
+        <div style="font-size: 14px; color: #9CCBB8; font-weight: 600">Fenêtre fertile</div>
+      </div>
+    </div>
+    <section style="background: #1E1E1E; border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; gap: 12px; align-items: flex-start">
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: {{accent}}; margin-top: 6px; flex: none"></span>
+        <div>
+          <div style="font-weight: 600; font-size: 16px">Prochaines règles</div>
+          <div style="font-size: 15px; color: #CACACA">entre le 23 et le 27 décembre</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: flex-start">
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: #6FA493; margin-top: 6px; flex: none"></span>
+        <div>
+          <div style="font-weight: 600; font-size: 16px">Fenêtre fertile estimée</div>
+          <div style="font-size: 15px; color: #CACACA">du 5 au 15 décembre</div>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: #A3A3A3; border-top: 1px solid #2C2C2C; padding-top: 10px">Estimations, pas une méthode de contraception.</div>
+    </section>
+    <a href="Saisie.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border-radius: 28px; background: {{accent}}; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 17px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Noter aujourd'hui
+    </a>
+  </main>
+  <nav aria-label="Navigation principale" style="height: 72px; border-top: 1px solid #2C2C2C; background: #1E1E1E; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600; text-decoration: none; color: #F08FAA">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Aujourd'hui</a>
+    <a href="Calendrier.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #A3A3A3">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendrier</a>
+    <a href="Stats.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #A3A3A3">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistiques</a>
+    <a href="Reglages.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #A3A3A3">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#B23A5B","options":["#B23A5B","#C2553A","#7A4FA0","#2F6F8F"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#B23A5B' };
+  }
+}
+</script>
+</body>
+</html>

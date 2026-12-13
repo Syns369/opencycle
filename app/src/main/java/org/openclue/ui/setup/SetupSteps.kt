@@ -109,7 +109,7 @@ private fun Logo() {
         val r = 13f / 36f * size.width
         val tl = Offset(size.width / 2 - r, size.height / 2 - r)
         val sz = Size(2 * r, 2 * r)
-        drawArc(Color(0xFFEDE4DE), 0f, 360f, false, tl, sz, style = Stroke(stroke))
+        drawArc(Palette.Line, 0f, 360f, false, tl, sz, style = Stroke(stroke))
         val sweep = 360f / 82f
         drawArc(Palette.Accent, -90f, 22f * sweep, false, tl, sz, style = Stroke(stroke))
         drawArc(Palette.Fertile, -90f + 34f * sweep, 26f * sweep, false, tl, sz, style = Stroke(stroke))

@@ -74,9 +74,8 @@ fun ringSegments(f: Prediction.Forecast, entries: Collection<DayEntry>): RingSeg
     )
 }
 
-private val PeriodStops = arrayOf(0.45f to Color(0xFFE0607E), 0.75f to Palette.Accent)
+private val PeriodStops get() = arrayOf(0.45f to Color(0xFFE0607E), 0.75f to Palette.Accent)
 private val FertileStops = arrayOf(0f to Color(0xFF9ED3BE), 0.6f to Color(0xFF5E9F8A), 1f to Color(0xFF3F7F6C))
-private val TrackStops = arrayOf(0f to Color(0xFFF1E7E2), 1f to Color(0xFFE7DAD4))
 
 /** 300 dp ring drawn on a 300-unit grid (stroke 22, radius 120) and scaled to the canvas. */
 @Composable
@@ -118,7 +117,7 @@ private fun DrawScope.drawRing(seg: RingSegments?) {
     // Core disc: oc-core is cx 50% cy 42% r 60% of the 208-unit disc box.
     drawCircle(
         Brush.radialGradient(
-            0f to Color.White, 0.7f to Color(0xFFFDF3F0), 1f to Color(0xFFF6E6E4),
+            0f to Palette.RingDisc[0], 0.7f to Palette.RingDisc[1], 1f to Palette.RingDisc[2],
             center = Offset(c.x, (46f + 0.42f * 208f) * k), radius = 0.6f * 208f * k,
         ),
         radius = 104f * k, center = c,
@@ -130,7 +129,7 @@ private fun DrawScope.drawRing(seg: RingSegments?) {
     val diagStart = Offset(30f * k, 270f * k)
     val diagEnd = Offset(270f * k, 30f * k)
     drawArc(
-        Brush.linearGradient(*TrackStops, start = diagStart, end = diagEnd),
+        Brush.linearGradient(0f to Palette.RingTrack[0], 1f to Palette.RingTrack[1], start = diagStart, end = diagEnd),
         0f, 360f, false, box, boxSize, style = Stroke(sw),
     )
     if (seg == null) return
@@ -151,12 +150,12 @@ private fun DrawScope.drawRing(seg: RingSegments?) {
     for (run in seg.period) {
         arc(run, Brush.linearGradient(*PeriodStops, start = Offset(30f * k, 0f), end = Offset(270f * k, 0f)))
     }
-    // Today marker: white disc with a soft shadow and a dark dot.
+    // Today marker: card-coloured disc with a soft shadow and an ink dot.
     val a = ((seg.cycleDay - 0.5f) / seg.length) * 2f * PI.toFloat() - PI.toFloat() / 2f
     val m = Offset(c.x + r * cos(a), c.y + r * sin(a))
     for ((grow, alpha) in listOf(4f to 0.05f, 3f to 0.06f, 2f to 0.08f, 1f to 0.1f)) {
-        drawCircle(Palette.Ink.copy(alpha = alpha), (13f + grow) * k, m + Offset(0f, 2f * k))
+        drawCircle(Palette.Shadow.copy(alpha = alpha), (13f + grow) * k, m + Offset(0f, 2f * k))
     }
-    drawCircle(Color.White, 13f * k, m)
+    drawCircle(Palette.Card, 13f * k, m)
     drawCircle(Palette.Ink, 7f * k, m)
 }

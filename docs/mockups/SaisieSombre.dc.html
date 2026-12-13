@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OpenClue – Saisie du jour (sombre)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F08FAA}a:hover{color:#F6B3C6}
+.chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid #3D3D3D;background:#1E1E1E;font:500 14px 'DM Sans',sans-serif;color:#F2F2F2}
+.on{background:#F2F2F2;border-color:#F2F2F2;color:#121212}
+.lab{font-weight:600;font-size:15px;margin:0}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1340px; box-sizing: border-box; background: #121212; font-family: 'DM Sans', sans-serif; color: #F2F2F2; padding: 20px 20px 32px; display: flex; flex-direction: column; gap: 22px">
+  <header style="display: flex; align-items: center; justify-content: space-between">
+    <a href="Main.dc.html" aria-label="Retour" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #F2F2F2">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div style="text-align: center">
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px">Samedi 12 décembre</h1>
+      <div style="font-size: 13px; color: #A3A3A3">Jour 17</div>
+    </div>
+    <div style="width: 44px"></div>
+  </header>
+  <div role="status" style="align-self: center; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #9CCBB8; background: #1C2F28; padding: 6px 12px; border-radius: 14px">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+    Enregistré
+  </div>
+
+  <section style="background: #1E1E1E; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <h2 class="lab">Flux</h2>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
+      <button style="height: 64px; border-radius: 14px; border: 1px solid #3D3D3D; background: #1E1E1E; font: 500 10px 'DM Sans',sans-serif; color: #F2F2F2; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px"><span style="height: 22px; display: flex; align-items: center"><span style="width: 14px; height: 14px; border-radius: 7px; border: 1.5px solid #6A6A6A"></span></span>Aucun</button>
+      <button style="height: 64px; border-radius: 14px; border: 1px solid #3D3D3D; background: #1E1E1E; font: 500 10px 'DM Sans',sans-serif; color: #F2F2F2; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px"><span style="height: 22px; display: flex; align-items: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: #B23A5B"></span></span>Spotting</button>
+      <button style="height: 64px; border-radius: 14px; border: 1px solid #3D3D3D; background: #1E1E1E; font: 500 10px 'DM Sans',sans-serif; color: #F2F2F2; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px"><span style="height: 22px; display: flex; align-items: center"><span style="width: 12px; height: 12px; border-radius: 6px; background: #B23A5B"></span></span>Léger</button>
+      <button aria-pressed="true" style="height: 64px; border-radius: 14px; border: 2px solid #B23A5B; background: #3A1F28; font: 600 10px 'DM Sans',sans-serif; color: #F6B3C6; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px"><span style="height: 22px; display: flex; align-items: center"><span style="width: 16px; height: 16px; border-radius: 8px; background: #B23A5B"></span></span>Moyen</button>
+      <button style="height: 64px; border-radius: 14px; border: 1px solid #3D3D3D; background: #1E1E1E; font: 500 10px 'DM Sans',sans-serif; color: #F2F2F2; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px"><span style="height: 22px; display: flex; align-items: center"><span style="width: 20px; height: 20px; border-radius: 10px; background: #B23A5B"></span></span>Abondant</button>
+    </div>
+  </section>
+
+  <section style="background: #1E1E1E; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="lab">Douleurs</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button class="chip on" aria-pressed="true">Crampes</button><button class="chip">Tête</button><button class="chip on" aria-pressed="true">Dos</button><button class="chip">Seins</button><button class="chip">Ventre</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="lab">Humeur</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button class="chip">Joyeuse</button><button class="chip on" aria-pressed="true">Calme</button><button class="chip">Sensible</button><button class="chip">Irritable</button><button class="chip">Triste</button><button class="chip">Anxieuse</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="lab">Énergie</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button class="chip on" aria-pressed="true">Basse</button><button class="chip">Normale</button><button class="chip">Haute</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="lab">Sommeil</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button class="chip">Mauvais</button><button class="chip on" aria-pressed="true">Moyen</button><button class="chip">Bon</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="lab">Peau</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button class="chip">Nette</button><button class="chip">Boutons</button><button class="chip">Sèche</button><button class="chip">Grasse</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="lab">Libido</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button class="chip">Basse</button><button class="chip">Normale</button><button class="chip">Haute</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="lab">Pertes</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button class="chip">Sèches</button><button class="chip">Collantes</button><button class="chip">Crémeuses</button><button class="chip">Blanc d'œuf</button>
+      </div>
+    </div>
+  </section>
+
+  <section style="background: #1E1E1E; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <label for="note" class="lab">Note</label>
+    <textarea id="note" rows="3" placeholder="Ce que tu veux retenir de la journée" style="box-sizing: border-box; width: 100%; border: 1px solid #3D3D3D; border-radius: 12px; padding: 12px; font: 400 15px 'DM Sans',sans-serif; color: #F2F2F2; background: #121212; resize: none"></textarea>
+  </section>
+
+  <a href="Reglages.dc.html" style="align-self: center; font-size: 14px; font-weight: 500; padding: 12px; margin-top: -14px">Afficher, masquer ou ajouter des catégories</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1340}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

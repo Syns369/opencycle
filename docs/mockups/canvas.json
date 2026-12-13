@@ -71,6 +71,27 @@
       "w": 880,
       "h": 460,
       "title": "Logo – pistes (C retenue)"
+    },
+    "MainSombre.dc.html": {
+      "x": 0,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "Accueil (sombre)"
+    },
+    "SaisieSombre.dc.html": {
+      "x": 470,
+      "y": 3300,
+      "w": 390,
+      "h": 1340,
+      "title": "Saisie du jour (sombre)"
+    },
+    "StatsSombre.dc.html": {
+      "x": 1410,
+      "y": 3300,
+      "w": 390,
+      "h": 1320,
+      "title": "Statistiques (sombre)"
     }
   },
   "createdOnFiles": {
@@ -83,7 +104,8 @@
   },
   "noteOrder": [
     "titre",
-    "exemple"
+    "exemple",
+    "sombre"
   ],
   "notes": {
     "exemple": {
@@ -100,6 +122,14 @@
       "w": 240,
       "x": 0,
       "y": -300
+    },
+    "sombre": {
+      "x": 0,
+      "y": 3020,
+      "text": "Mode sombre (proposition)",
+      "kind": "title1",
+      "maxW": 1800,
+      "w": 240
     }
   },
   "order": [
@@ -112,7 +142,10 @@
     "Historique.dc.html",
     "AssistantSauvegardes.dc.html",
     "AssistantSauvegardesChoisi.dc.html",
-    "Logo.dc.html"
+    "Logo.dc.html",
+    "MainSombre.dc.html",
+    "SaisieSombre.dc.html",
+    "StatsSombre.dc.html"
   ],
   "pages": [],
   "title": "OpenClue maquettes"

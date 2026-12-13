@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OpenClue – Statistiques (sombre)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F08FAA}a:hover{color:#F6B3C6}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:10px 4px;border-bottom:1px solid #2C2C2C;text-align:left;vertical-align:top}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:none}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1320px; box-sizing: border-box; background: #121212; font-family: 'DM Sans', sans-serif; color: #F2F2F2; display: flex; flex-direction: column">
+  <main style="flex: 1; padding: 24px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+    <div>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 26px">Statistiques</h1>
+      <div style="font-size: 14px; color: #A3A3A3">Sur tes 6 derniers cycles</div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="background: #1E1E1E; border-radius: 16px; padding: 14px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+        <div style="font-size: 12px; color: #A3A3A3">Cycle médian</div>
+        <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 28px">29 j</div>
+      </div>
+      <div style="background: #1E1E1E; border-radius: 16px; padding: 14px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+        <div style="font-size: 12px; color: #A3A3A3">Règles</div>
+        <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 28px">5 j</div>
+      </div>
+      <div style="background: #1E1E1E; border-radius: 16px; padding: 14px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+        <div style="font-size: 12px; color: #A3A3A3">Plus court – long</div>
+        <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 28px">27–31</div>
+      </div>
+    </div>
+
+    <section style="background: #1E1E1E; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Durée des cycles</h2>
+      <div role="img" aria-label="Durées : juin 28 jours, juillet 30, août 29, septembre 27, octobre 31, novembre 29" style="height: 150px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end">
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="font-size: 12px; font-weight: 600">{{b.v}}</div>
+            <div style="{{b.style}}"></div>
+            <div style="font-size: 11px; color: #A3A3A3">{{b.m}}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-size: 12px; color: #A3A3A3">En plein : cycles à la médiane (29 jours)</div>
+    </section>
+
+    <section style="background: #1E1E1E; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Régularité</h2>
+        <span style="font-size: 13px; font-weight: 600; color: #B5DDCC; background: #1C2F28; padding: 4px 10px; border-radius: 12px">Régulier</span>
+      </div>
+      <div style="font-size: 12px; color: #A3A3A3; margin-top: -6px">Sur les 12 derniers mois</div>
+      <div style="font-size: 14px; color: #CACACA; line-height: 1.5">4 jours entre ton cycle le plus court et le plus long. Repère médical : 7 jours au plus.</div>
+      <div style="font-size: 14px; color: #CACACA; line-height: 1.5">D'un cycle à l'autre, l'écart est en général de 2 jours.</div>
+    </section>
+
+    <section style="background: #1E1E1E; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Symptômes selon la phase</h2>
+      <table class="t" style="width: 100%; font-size: 14px">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 40%; font-size: 12px; font-weight: 500; color: #A3A3A3">Symptôme</th>
+            <th scope="col" style="width: 40%; font-size: 12px; font-weight: 500; color: #A3A3A3">Quand</th>
+            <th scope="col" style="width: 20%; font-size: 12px; font-weight: 500; color: #A3A3A3; text-align: right">Fréquence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight: 500">Crampes</th><td style="color: #CACACA">1er et 2e jour</td><td style="text-align: right; font-weight: 600">5 cycles / 6</td></tr>
+          <tr><th scope="row" style="font-weight: 500">Fatigue</th><td style="color: #CACACA">3 jours avant les règles</td><td style="text-align: right; font-weight: 600">4 / 6</td></tr>
+          <tr><th scope="row" style="font-weight: 500">Boutons</th><td style="color: #CACACA">5 jours avant les règles</td><td style="text-align: right; font-weight: 600">3 / 6</td></tr>
+          <tr><th scope="row" style="font-weight: 500">Humeur sensible</th><td style="color: #CACACA">2 jours avant les règles</td><td style="text-align: right; font-weight: 600">3 / 6</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size: 12px; color: #A3A3A3">Tes tendances, pas des normes.</div>
+    </section>
+
+    <a href="Historique.dc.html" style="background: #1E1E1E; border-radius: 18px; padding: 16px; min-height: 44px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: #F2F2F2">
+      <span style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 16px; font-weight: 600">Toute ton histoire</span>
+        <span style="font-size: 13px; color: #A3A3A3">Évolution année par année, depuis le début</span>
+      </span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+
+    <section style="background: #1E1E1E; border-radius: 18px; padding: 16px; display: flex; gap: 12px; align-items: flex-start">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9CCBB8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+      <div>
+        <div style="font-size: 15px; font-weight: 600">Aucune alerte</div>
+        <div style="font-size: 13px; color: #CACACA; line-height: 1.5">Rien d'inhabituel sur les 6 derniers mois (cycles, durée des règles, saignements).</div>
+      </div>
+    </section>
+  </main>
+  <nav aria-label="Navigation principale" style="height: 72px; border-top: 1px solid #2C2C2C; background: #1E1E1E; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #A3A3A3">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Aujourd'hui</a>
+    <a href="Calendrier.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #A3A3A3">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendrier</a>
+    <a href="Stats.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600; text-decoration: none; color: #F08FAA">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistiques</a>
+    <a href="Reglages.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; color: #A3A3A3">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const data = [['juin', 28], ['juil.', 30], ['août', 29], ['sept.', 27], ['oct.', 31], ['nov.', 29]];
+    const bars = data.map(([m, v]) => ({
+      m, v,
+      style: 'width: 100%; border-radius: 8px 8px 3px 3px; background: #B23A5B; opacity: ' + (v === 29 ? 1 : 0.75) + '; height: ' + Math.round((v - 20) * 9) + 'px; '
+    }));
+    return { bars };
+  }
+}
+</script>
+</body>
+</html>
