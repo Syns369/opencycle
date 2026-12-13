@@ -68,11 +68,11 @@ import org.openclue.ui.theme.Palette
  */
 internal object SetupLayout {
     const val TOP_BAR_DP = 56
-    const val PAGE_TOP_DP = 32
+    const val PAGE_TOP_DP = 12
     const val PAGE_SIDE_DP = 24
     const val PAGE_BOTTOM_DP = 16
-    const val BADGE_DP = 72
-    const val BADGE_TO_TITLE_DP = 20
+    const val BADGE_DP = 56
+    const val BADGE_TO_TITLE_DP = 16
     const val TITLE_TO_BODY_DP = 12
     const val BADGE_TOP_DP = TOP_BAR_DP + PAGE_TOP_DP
 

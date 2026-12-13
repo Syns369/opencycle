@@ -96,7 +96,7 @@ internal fun PhraseBlock(words: List<String>) {
                         Modifier
                             .weight(1f)
                             .background(Palette.Chip, RoundedCornerShape(12.dp))
-                            .padding(12.dp)
+                            .padding(horizontal = 12.dp, vertical = 9.dp)
                             .semantics(mergeDescendants = true) { contentDescription = desc },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
