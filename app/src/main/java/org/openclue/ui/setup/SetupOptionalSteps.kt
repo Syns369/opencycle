@@ -61,7 +61,7 @@ internal fun BackupStep(vm: AppViewModel, sv: SettingsViewModel, onNext: () -> U
             } else if (hasFolder) {
                 Text(stringResource(R.string.setup_folder_lost, folder), style = MaterialTheme.typography.bodyLarge, color = Palette.Error)
             }
-            SetupSecondaryButton(stringResource(if (accessOk) R.string.setup_folder_change else R.string.setup_folder_choose)) {
+            SetupOutlinedButton(stringResource(if (accessOk) R.string.setup_folder_change else R.string.setup_folder_choose), AppIcons.Folder) {
                 picker.launch(null)
             }
             Row(
