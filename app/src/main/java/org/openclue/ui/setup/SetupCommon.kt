@@ -2,6 +2,8 @@
 package org.openclue.ui.setup
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -102,12 +104,12 @@ internal fun SetupFrame(state: SetupState, onBack: () -> Unit, page: @Composable
             AnimatedContent(
                 targetState = state.step,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.TopStart,
                 transitionSpec = {
-                    val dir = if (targetState.ordinal >= initialState.ordinal) 1 else -1
-                    val move = tween<IntOffset>(PAGE_MS, easing = FastOutSlowInEasing)
-                    val fade = tween<Float>(PAGE_MS, easing = FastOutSlowInEasing)
-                    (slideInHorizontally(move) { dir * it / 4 } + fadeIn(fade)) togetherWith
-                        (slideOutHorizontally(move) { -dir * it / 4 } + fadeOut(fade))
+                    // Fade-through only: the user found the horizontal slide made pages look like
+                    // they moved up and down. Old page fades out, then the new one fades in.
+                    (fadeIn(tween(PAGE_MS / 2, delayMillis = PAGE_MS / 2, easing = FastOutSlowInEasing)) togetherWith
+                        fadeOut(tween(PAGE_MS / 2, easing = FastOutSlowInEasing))) using SizeTransform(clip = false) { _, _ -> snap() }
                 },
                 label = "setupPage",
             ) { step -> page(step) }
