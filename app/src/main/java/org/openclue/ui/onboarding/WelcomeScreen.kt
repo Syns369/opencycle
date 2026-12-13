@@ -101,6 +101,7 @@ fun WelcomeScreen(vm: AppViewModel, onContinue: () -> Unit, onRestore: () -> Uni
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Button(
                 onClick = {
+                    vm.markPhraseSaved()
                     vm.forgetWords()
                     onContinue()
                 },
@@ -122,7 +123,7 @@ fun WelcomeScreen(vm: AppViewModel, onContinue: () -> Unit, onRestore: () -> Uni
 }
 
 @Composable
-private fun PhraseBlock(words: List<String>) {
+internal fun PhraseBlock(words: List<String>) {
     val context = LocalContext.current
     var copied by remember { mutableStateOf(false) }
     val title = stringResource(R.string.print_title)

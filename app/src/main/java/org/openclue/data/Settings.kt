@@ -16,6 +16,7 @@ data class Settings(
     val autoBackup: Boolean = false,
     val backupTreeUri: String? = null,
     val lastBackupOk: Long? = null, // epoch millis
+    val phraseSaved: Boolean = false,
 )
 
 internal val AppJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }

@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package org.openclue.backup
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import kotlinx.coroutines.flow.first
+import org.openclue.OpenClueApp
+
+class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val app = applicationContext as OpenClueApp
+        // Switched off since this run was queued: nothing to do.
+        if (!app.vault.isInitialized) return Result.success()
+        app.repository.isLoaded.first { it }
+        if (!app.repository.settings.value.autoBackup) return Result.success()
+        return when (BackupRunner.run(app)) {
+            is BackupResult.Success -> Result.success()
+            // Failed: lastBackupOk is untouched, so Home keeps warning. Try again a few times.
+            is BackupResult.Failure -> if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
+        }
+    }
+
+    companion object {
+        const val MAX_RETRIES = 3
+    }
+}

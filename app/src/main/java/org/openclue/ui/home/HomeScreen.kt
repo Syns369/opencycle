@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import org.openclue.R
+import org.openclue.backup.backupBanner
 import org.openclue.core.model.Flow
 import org.openclue.core.predict.Cycle
 import org.openclue.core.predict.DateRange
@@ -56,13 +57,15 @@ import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
 
 @Composable
-fun HomeScreen(vm: AppViewModel, onLog: (Long) -> Unit, onSettings: () -> Unit) {
+fun HomeScreen(vm: AppViewModel, onLog: (Long) -> Unit, onSettings: () -> Unit, onPhrase: () -> Unit) {
     val prediction by vm.prediction.collectAsState()
     val entries by vm.entries.collectAsState()
     val settings by vm.settings.collectAsState()
     val stats by vm.stats.collectAsState()
     val today by vm.today.collectAsState()
     val forecast = prediction as? Prediction.Forecast
+    val permissionOk = rememberTreePermission(settings.backupTreeUri)
+    val banner = backupBanner(settings, permissionOk, System.currentTimeMillis())
 
     val snackbar = remember { SnackbarHostState() }
     val failedText = stringResource(R.string.log_save_failed)
@@ -76,6 +79,7 @@ fun HomeScreen(vm: AppViewModel, onLog: (Long) -> Unit, onSettings: () -> Unit) 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        HomeBanners(settings, banner, onPhrase, onSettings)
         if (forecast == null) {
             CycleRing(null, "", null, Color.Unspecified, stringResource(R.string.home_no_data))
             Text(
@@ -119,7 +123,7 @@ fun HomeScreen(vm: AppViewModel, onLog: (Long) -> Unit, onSettings: () -> Unit) 
             Box(Modifier.size(10.dp))
             Text(stringResource(R.string.home_log_today), fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
-        BackupLink(settings.lastBackupOk, onSettings)
+        if (banner == null) BackupLink(settings.lastBackupOk, onSettings)
     }
     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }

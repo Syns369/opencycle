@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -50,6 +51,10 @@ import org.openclue.ui.home.HomeScreen
 import org.openclue.ui.log.LogScreen
 import org.openclue.ui.onboarding.RestoreScreen
 import org.openclue.ui.onboarding.WelcomeScreen
+import org.openclue.ui.settings.CategoriesScreen
+import org.openclue.ui.settings.PhraseScreen
+import org.openclue.ui.settings.SettingsScreen
+import org.openclue.ui.settings.SettingsViewModel
 import org.openclue.ui.stats.StatsScreen
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
@@ -62,6 +67,8 @@ object Routes {
     const val SETTINGS = "settings"
     const val WELCOME = "welcome"
     const val RESTORE = "restore"
+    const val PHRASE = "phrase"
+    const val CATEGORIES = "categories"
 
     fun log(epochDay: Long) = "log/$epochDay"
 }
@@ -85,6 +92,7 @@ fun OpenClueNav(vm: AppViewModel) {
         return
     }
     val context = LocalContext.current
+    val sv: SettingsViewModel = viewModel()
     val nav = rememberNavController()
     // Home is always the start destination; first launch puts welcome on top (restored by the
     // NavController itself after process death, so only navigate when home is still current).
@@ -121,11 +129,25 @@ fun OpenClueNav(vm: AppViewModel) {
                 )
             }
             composable(Routes.HOME) {
-                HomeScreen(vm, onLog = { nav.navigate(Routes.log(it)) }, onSettings = { nav.openTab(Routes.SETTINGS) })
+                HomeScreen(
+                    vm,
+                    onLog = { nav.navigate(Routes.log(it)) },
+                    onSettings = { nav.openTab(Routes.SETTINGS) },
+                    onPhrase = { nav.navigate(Routes.PHRASE) },
+                )
             }
             composable(Routes.CALENDAR) { CalendarScreen(vm, onLog = { nav.navigate(Routes.log(it)) }) }
             composable(Routes.STATS) { StatsScreen(vm) }
-            composable(Routes.SETTINGS) { Placeholder(R.string.nav_settings, true) }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(
+                    vm, sv,
+                    onRestore = { nav.navigate(Routes.RESTORE) },
+                    onShowPhrase = { nav.navigate(Routes.PHRASE) },
+                    onCategories = { nav.navigate(Routes.CATEGORIES) },
+                )
+            }
+            composable(Routes.PHRASE) { PhraseScreen(sv, onBack = { nav.popBackStack() }, onSaved = { nav.popBackStack() }) }
+            composable(Routes.CATEGORIES) { CategoriesScreen(vm, sv, onBack = { nav.popBackStack() }) }
             composable(Routes.LOG, arguments = listOf(navArgument("epochDay") { type = NavType.LongType })) {
                 val day = it.arguments?.getLong("epochDay") ?: vm.today.value.toEpochDay()
                 LogScreen(vm, day, onBack = { nav.popBackStack() }, onSettings = { nav.openTab(Routes.SETTINGS) })
@@ -169,13 +191,5 @@ private fun BottomBar(nav: NavHostController, current: String?) {
                 }
             }
         }
-    }
-}
-
-/** Stands in until the real screens of Tasks 8-10 replace it. */
-@Composable
-private fun Placeholder(title: Int, hasBottomBar: Boolean) {
-    Box(Modifier.fillMaxSize().then(if (hasBottomBar) Modifier.statusBarsPadding() else Modifier.systemBarsPadding()), contentAlignment = Alignment.Center) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
     }
 }

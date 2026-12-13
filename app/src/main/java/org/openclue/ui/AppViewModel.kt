@@ -137,6 +137,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Welcome's Continue: the user has seen the words (Home nags while this is false). */
+    fun markPhraseSaved() {
+        viewModelScope.launch {
+            try {
+                repo.updateSettings { it.copy(phraseSaved = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // The banner on Home stays and offers to show the phrase again.
+            }
+        }
+    }
+
     /** The words must not outlive the welcome screen in memory. */
     fun forgetWords() {
         if (_welcome.value is WelcomeState.Ready) _welcome.value = WelcomeState.Creating
