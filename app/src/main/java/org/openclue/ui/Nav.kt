@@ -61,6 +61,7 @@ import org.openclue.ui.settings.CategoriesScreen
 import org.openclue.ui.settings.PhraseScreen
 import org.openclue.ui.settings.SettingsScreen
 import org.openclue.ui.settings.SettingsViewModel
+import org.openclue.ui.stats.HistoryScreen
 import org.openclue.ui.stats.StatsScreen
 import org.openclue.ui.theme.BodyFont
 import org.openclue.ui.theme.Palette
@@ -74,6 +75,8 @@ object Routes {
     const val RESTORE = "restore"
     const val PHRASE = "phrase"
     const val CATEGORIES = "categories"
+    /** Whole history, under the Statistics tab. */
+    const val HISTORY = "history"
 }
 
 private class Tab(val route: String, val label: Int, val icon: ImageVector)
@@ -102,13 +105,15 @@ fun OpenClueNav(vm: AppViewModel) {
     // enter/exit animation is the only one running.
     var logDay by rememberSaveable { mutableStateOf<Long?>(null) }
     val backStack by nav.currentBackStackEntryAsState()
-    val current = backStack?.destination?.route
+    val route = backStack?.destination?.route
+    // Screens under a tab keep that tab selected in the bottom bar.
+    val current = if (route == Routes.HISTORY) Routes.STATS else route
     // Insets: the Scaffold consumes none. The bottom bar pads for the navigation bar itself, tab
     // screens pad for the status bar, and screens without a bottom bar pad for both bars.
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         containerColor = Palette.Background,
-        bottomBar = { if (Tabs.any { it.route == current }) BottomBar(nav, current) },
+        bottomBar = { if (Tabs.any { it.route == current }) BottomBar(nav, current, route) },
     ) { padding ->
         NavHost(nav, startDestination = startRoute, modifier = Modifier.padding(padding)) {
             composable(Routes.SETUP) {
@@ -137,7 +142,8 @@ fun OpenClueNav(vm: AppViewModel) {
                 )
             }
             composable(Routes.CALENDAR) { CalendarScreen(vm, onLog = { logDay = it }) }
-            composable(Routes.STATS) { StatsScreen(vm) }
+            composable(Routes.STATS) { StatsScreen(vm, onHistory = { nav.navigate(Routes.HISTORY) }) }
+            composable(Routes.HISTORY) { HistoryScreen(vm, onBack = { nav.popBackStack() }) }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
                     vm, sv,
@@ -186,7 +192,7 @@ private fun NavHostController.openTab(route: String) {
 }
 
 @Composable
-private fun BottomBar(nav: NavHostController, current: String?) {
+private fun BottomBar(nav: NavHostController, current: String?, route: String?) {
     Column(Modifier.fillMaxWidth().background(Palette.Card).navigationBarsPadding()) {
         HorizontalDivider(color = Palette.Line)
         Row(Modifier.fillMaxWidth().height(72.dp)) {
@@ -199,7 +205,10 @@ private fun BottomBar(nav: NavHostController, current: String?) {
                     Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .selectable(selected = selected, interactionSource = press, indication = null, role = Role.Tab) { nav.openTab(tab.route) },
+                        .selectable(selected = selected, interactionSource = press, indication = null, role = Role.Tab) {
+                            // On a screen under this tab, the tab returns to its root.
+                            if (selected && route != tab.route) nav.popBackStack(tab.route, inclusive = false) else nav.openTab(tab.route)
+                        },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 ) {

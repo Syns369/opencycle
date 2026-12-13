@@ -309,4 +309,43 @@
     <string name="setup_open">Open OpenClue</string>
     <string name="setup_finish_error">Could not finish the setup. Try again.</string>
     <string name="setup_phrase_save_error">Could not save your choice. Try again.</string>
+    <!-- Whole history (Historique.dc.html) -->
+    <string name="history_card">Your whole history</string>
+    <string name="history_card_sub">Year by year, since the beginning</string>
+    <string name="history_title">Your whole history</string>
+    <string name="history_range">From %1$s to %2$s</string>
+    <string name="history_tile_cycles">Cycles logged</string>
+    <string name="history_not_enough">Not enough history yet for a year-by-year view.</string>
+    <string name="history_cycle_chart">Cycle length, year by year</string>
+    <string name="history_cycle_desc">Median cycle per year: %s. The thin lines show the shortest and longest cycle of each year.</string>
+    <string name="history_legend_median">Median</string>
+    <string name="history_legend_range">Shortest – longest</string>
+    <plurals name="history_trend_shorter">
+        <item quantity="one">Your cycles have become about %1$d day shorter since %2$d.</item>
+        <item quantity="other">Your cycles have become about %1$d days shorter since %2$d.</item>
+    </plurals>
+    <plurals name="history_trend_longer">
+        <item quantity="one">Your cycles have become about %1$d day longer since %2$d.</item>
+        <item quantity="other">Your cycles have become about %1$d days longer since %2$d.</item>
+    </plurals>
+    <string name="history_trend_stable">Your cycle length has stayed about the same since %d.</string>
+    <string name="history_period_chart">Period length, year by year</string>
+    <string name="history_period_desc">Median period length per year: %s.</string>
+    <string name="history_year_value">%1$d: %2$d</string>
+    <string name="history_regularity">Regularity, year by year</string>
+    <plurals name="history_gap">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="history_regularity_note">Gap between the shortest and longest cycle of the year. Medical reference: 7 days at most.</string>
+    <string name="history_recurring">What comes back most</string>
+    <string name="history_when_period">during your period</string>
+    <string name="history_when_mid">mid-cycle</string>
+    <string name="history_when_premenstrual">just before your period</string>
+    <plurals name="history_recurring_line">
+        <item quantity="one">%1$s %2$s, in %3$d cycle out of %4$d.</item>
+        <item quantity="other">%1$s %2$s, in %3$d cycles out of %4$d.</item>
+    </plurals>
+    <string name="history_recurring_none">Nothing has come back in at least 3 cycles yet.</string>
+    <string name="history_recurring_note">Over your whole history. Your tendencies, not norms.</string>
 </resources>

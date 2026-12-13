@@ -32,6 +32,9 @@ object Palette {
     val FertileBandProvisional = Color(0xFFEBF3EF)
     /** Statistics: text of the "Regular" pill (on SavedBg). */
     val RegularText = Color(0xFF2F5E4E)
+    /** Whole history: shortest–longest range bar and period-length bars (drawn at 80 %). */
+    val RangeBar = Color(0xFFE7B9C7)
+    val PeriodBar = Color(0xFFE0607E)
 }
 
 private val Scheme = lightColorScheme(

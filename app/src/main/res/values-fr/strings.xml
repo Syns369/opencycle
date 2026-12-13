@@ -309,4 +309,43 @@
     <string name="setup_open">Ouvrir OpenClue</string>
     <string name="setup_finish_error">Impossible de terminer la configuration. Réessaie.</string>
     <string name="setup_phrase_save_error">Impossible d\'enregistrer ton choix. Réessaie.</string>
+    <!-- Toute ton histoire (Historique.dc.html) -->
+    <string name="history_card">Toute ton histoire</string>
+    <string name="history_card_sub">Évolution année par année, depuis le début</string>
+    <string name="history_title">Toute ton histoire</string>
+    <string name="history_range">De %1$s à %2$s</string>
+    <string name="history_tile_cycles">Cycles notés</string>
+    <string name="history_not_enough">Pas encore assez d\'historique pour une évolution par année.</string>
+    <string name="history_cycle_chart">Durée du cycle, année par année</string>
+    <string name="history_cycle_desc">Cycle médian par année : %s. Les traits fins montrent le plus court et le plus long de chaque année.</string>
+    <string name="history_legend_median">Médiane</string>
+    <string name="history_legend_range">Plus court – plus long</string>
+    <plurals name="history_trend_shorter">
+        <item quantity="one">Tes cycles ont raccourci d\'environ %1$d jour depuis %2$d.</item>
+        <item quantity="other">Tes cycles ont raccourci d\'environ %1$d jours depuis %2$d.</item>
+    </plurals>
+    <plurals name="history_trend_longer">
+        <item quantity="one">Tes cycles ont rallongé d\'environ %1$d jour depuis %2$d.</item>
+        <item quantity="other">Tes cycles ont rallongé d\'environ %1$d jours depuis %2$d.</item>
+    </plurals>
+    <string name="history_trend_stable">La durée de tes cycles est restée à peu près stable depuis %d.</string>
+    <string name="history_period_chart">Durée des règles, année par année</string>
+    <string name="history_period_desc">Durée médiane des règles par année : %s.</string>
+    <string name="history_year_value">%1$d : %2$d</string>
+    <string name="history_regularity">Régularité, année par année</string>
+    <plurals name="history_gap">
+        <item quantity="one">%d jour</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+    <string name="history_regularity_note">Écart entre le cycle le plus court et le plus long de l\'année. Repère médical : 7 jours au plus.</string>
+    <string name="history_recurring">Ce qui revient le plus</string>
+    <string name="history_when_period">pendant tes règles</string>
+    <string name="history_when_mid">au milieu du cycle</string>
+    <string name="history_when_premenstrual">juste avant tes règles</string>
+    <plurals name="history_recurring_line">
+        <item quantity="one">%1$s %2$s, dans %3$d cycle sur %4$d.</item>
+        <item quantity="other">%1$s %2$s, dans %3$d cycles sur %4$d.</item>
+    </plurals>
+    <string name="history_recurring_none">Rien ne revient encore dans au moins 3 cycles.</string>
+    <string name="history_recurring_note">Sur toute ton histoire. Tes tendances, pas des normes.</string>
 </resources>

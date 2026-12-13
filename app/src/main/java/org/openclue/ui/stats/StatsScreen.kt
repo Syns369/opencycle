@@ -34,7 +34,7 @@ import org.openclue.ui.theme.TitleFont
 internal const val REGULAR_SPREAD_DAYS = 7
 
 @Composable
-fun StatsScreen(vm: AppViewModel) {
+fun StatsScreen(vm: AppViewModel, onHistory: () -> Unit) {
     val entries by vm.entries.collectAsState()
     val settings by vm.settings.collectAsState()
     val stats by vm.stats.collectAsState()
@@ -64,6 +64,7 @@ fun StatsScreen(vm: AppViewModel) {
             Durations(data.history, stats.medianCycle)
             Regularity(stats)
             Symptoms(data)
+            HistoryCard(onHistory)
         }
         AlertCard(alerts)
     }
