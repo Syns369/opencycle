@@ -26,7 +26,6 @@ import org.openclue.backup.BadBackupException
 import org.openclue.backup.WrongPhraseException
 import org.openclue.core.model.DayEntry
 import org.openclue.core.model.LogEdit
-import org.openclue.core.model.applyEdit
 import org.openclue.core.predict.Prediction
 import org.openclue.core.predict.predict
 import org.openclue.core.stats.Alert
@@ -104,7 +103,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             for ((day, edit) in saves) {
                 try {
-                    repo.save(applyEdit(repo.entries.value[day], day, edit))
+                    repo.edit(day, edit)
                     _saveFailed.value = false
                     _saveTick.value++
                 } catch (e: CancellationException) {

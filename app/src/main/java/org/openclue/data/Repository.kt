@@ -19,6 +19,8 @@ import org.openclue.backup.SealedRecord
 import org.openclue.importer.mergeImported
 import org.openclue.importer.mergeOptionMaps
 import org.openclue.core.model.DayEntry
+import org.openclue.core.model.LogEdit
+import org.openclue.core.model.applyEdit
 import org.openclue.crypto.BlockCipher
 import org.openclue.crypto.dayAad
 
@@ -87,8 +89,17 @@ class Repository(private val db: Db, private val vault: Vault) {
 
     suspend fun phrase(): List<String> = guarded { vault.phrase() }
 
-    suspend fun save(entry: DayEntry) = guarded {
+    /**
+     * Applies [edit] to the entry stored for [day] inside the lock, so an import or restore running
+     * between the read and the write cannot be overwritten with a stale entry.
+     */
+    suspend fun edit(day: Long, edit: LogEdit) = guarded {
         checkWritable()
+        saveLocked(applyEdit(_entries.value[day], day, edit))
+    }
+
+    /** Caller holds [lock]. */
+    private fun saveLocked(entry: DayEntry) {
         if (isEmptyEntry(entry)) {
             db.deleteDay(entry.date)
             _entries.value = _entries.value - entry.date
