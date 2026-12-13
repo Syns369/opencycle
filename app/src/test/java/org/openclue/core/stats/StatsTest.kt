@@ -70,7 +70,7 @@ class StatsTest {
     }
 
     @Test fun periodLengthAllowsOneDayGap() {
-        val e = entriesFromStarts("2026-10-01") +
+        val e = entriesFromStarts("2026-10-01", "2026-10-29") +
             listOf("2026-10-02", "2026-10-04").map { DayEntry(d(it).toEpochDay(), Flow.LIGHT) }
         assertEquals(4, cycleStats(e, today).medianPeriod)
     }
@@ -133,7 +133,7 @@ class StatsTest {
     }
 
     @Test fun twoDayGapEndsThePeriod() {
-        val e = entriesFromStarts("2026-10-01") +
+        val e = entriesFromStarts("2026-10-01", "2026-10-29") +
             listOf("2026-10-02", "2026-10-05").map { DayEntry(d(it).toEpochDay(), Flow.LIGHT) }
         assertEquals(2, cycleStats(e, today).medianPeriod)
     }
@@ -142,5 +142,51 @@ class StatsTest {
         val e = entriesFor(startsFrom("2026-07-01", 28, 28, 28, 45))
         assertEquals(28, cycleStats(e, today).maxCycle)
         assertEquals(45, cycleStats(e, today, setOf(d("2026-09-23"))).maxCycle)
+    }
+
+    // ---- recent windows ----
+
+    /** 6 old 34-day cycles with 7-day periods, then 6 recent 28-day cycles with 3-day periods. */
+    private fun longHistory(): List<DayEntry> {
+        val starts = startsFrom("2025-06-01", 34, 34, 34, 34, 34, 34, 28, 28, 28, 28, 28, 28)
+        return entriesFor(starts) + starts.flatMapIndexed { i, s ->
+            val extra = if (i < 6) 6L else 2L
+            (1L..extra).map { DayEntry(s.plusDays(it).toEpochDay(), Flow.LIGHT) }
+        }
+    }
+
+    @Test fun tilesUseTheLastSixCycles() {
+        val s = cycleStats(longHistory(), today)
+        assertEquals(28, s.medianCycle)
+        assertEquals(28, s.minCycle)
+        assertEquals(28, s.maxCycle)
+        assertEquals(3, s.medianPeriod)
+        assertEquals(6, s.cycleCount)
+    }
+
+    @Test fun recentWindowIsAParameter() {
+        val s = cycleStats(longHistory(), today, recentCycles = 8)
+        assertEquals(34, s.maxCycle)
+        assertEquals(8, s.cycleCount)
+    }
+
+    @Test fun regularityKeepsTwelveMonths() {
+        // starts since 2025-12-12: the 6 recent cycles only
+        val s = cycleStats(longHistory(), today)
+        assertEquals(0, s.spread12m)
+        assertEquals(6, s.regularityCount)
+    }
+
+    @Test fun symptomsUseTheLastTwelveCycles() {
+        val starts = startsFrom("2025-11-01", *IntArray(14) { 28 })
+        // headache only in the 2 oldest cycles (mid-cycle); cramps on each of the 12 recent start days
+        val e = starts.mapIndexed { i, s ->
+            DayEntry(s.toEpochDay(), Flow.MEDIUM, if (i in 2..13) mapOf("symptoms" to listOf("cramps")) else emptyMap())
+        } + starts.take(2).flatMap { s -> (10L..12L).map { tagged(s.plusDays(it), v = "headache") } }
+        val r = symptomsByPhase(e, today)
+        assertTrue(r.none { it.value == "headache" })
+        val cramps = r.single { it.value == "cramps" }
+        assertEquals(12, cramps.hits)
+        assertEquals(12, cramps.loggedDays)
     }
 }
