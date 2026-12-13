@@ -42,11 +42,11 @@ class ClueImportTest {
         val d = day("2026-03-07")
         assertEquals(listOf("headache", "period_cramps"), d.tags["pain"])
         assertEquals(listOf("happy", "grateful"), d.tags["mood"])
-        assertEquals(listOf("tired"), d.tags["energy"])
-        assertEquals(listOf("good"), d.tags["skin"])
+        assertEquals(listOf("low"), d.tags["energy"])
+        assertEquals(listOf("clear"), d.tags["skin"])
         assertEquals(listOf("creamy"), d.tags["discharge"])
         assertNull(d.flow)
-        assertEquals(listOf("high_sex_drive"), day("2026-03-12").tags["libido"])
+        assertEquals(listOf("high"), day("2026-03-12").tags["libido"])
         assertEquals(listOf("protected"), day("2026-03-12").tags["sex_life"])
         assertEquals(listOf("sex_life"), result.customCategories.keys.filter { it == "sex_life" })
         assertEquals(listOf("protected"), result.customCategories["sex_life"])
@@ -62,10 +62,52 @@ class ClueImportTest {
 
     @Test
     fun sleepBuckets() {
-        assertEquals(listOf("lt6h"), day("2026-03-08").tags["sleep"])
-        assertEquals(listOf("6to7h"), day("2026-03-09").tags["sleep"])
-        assertEquals(listOf("gt9h"), day("2026-03-10").tags["sleep"])
-        assertEquals(listOf("7to8h"), day("2026-03-11").tags["sleep"])
+        assertEquals(listOf("bad"), day("2026-03-08").tags["sleep"])
+        assertEquals(listOf("ok"), day("2026-03-09").tags["sleep"])
+        assertEquals(listOf("good"), day("2026-03-10").tags["sleep"])
+        assertEquals(listOf("good"), day("2026-03-11").tags["sleep"])
+    }
+
+    private fun one(type: String, option: String): ClueImportResult = parseClueMeasurements(
+        """[{"date":"2026-03-01","type":"$type","value":[{"option":"$option"}]}]""", today,
+    )
+
+    @Test
+    fun optionMappingTable() {
+        val table = mapOf(
+            "pain" to mapOf("period_cramps" to "period_cramps", "headache" to "headache", "migraine" to "headache", "lower_back" to "lower_back", "breast_tenderness" to "breast_tenderness"),
+            "feelings" to mapOf("happy" to "happy", "fine" to "calm", "calm" to "calm", "sensitive" to "sensitive", "irritable" to "irritable", "angry" to "irritable", "sad" to "sad", "anxious" to "anxious"),
+            "energy" to mapOf("exhausted" to "low", "tired" to "low", "ok" to "normal", "energetic" to "high"),
+            "skin" to mapOf("good" to "clear", "ok" to "clear", "acne" to "acne", "dry" to "dry", "oily" to "oily"),
+            "discharge" to mapOf("none" to "dry", "sticky" to "sticky", "creamy" to "creamy", "egg_white" to "egg_white"),
+        )
+        val cat = mapOf("feelings" to "mood")
+        for ((type, m) in table) for ((clue, id) in m) {
+            val r = one(type, clue)
+            assertEquals("$type/$clue", listOf(id), r.days.single().tags[cat[type] ?: type])
+            assertTrue("$type/$clue must not be custom", r.customOptions.isEmpty() && r.customCategories.isEmpty())
+        }
+    }
+
+    @Test
+    fun unmappedOptionsGoToCustomOptions() {
+        for ((type, cat, opt) in listOf(
+            Triple("pain", "pain", "leg"), Triple("pain", "pain", "joint"), Triple("pain", "pain", "ovulation"),
+            Triple("pain", "pain", "pain_free"), Triple("feelings", "mood", "mood_swings"), Triple("skin", "skin", "itchy"),
+        )) {
+            val r = one(type, opt)
+            assertEquals(listOf(opt), r.days.single().tags[cat])
+            assertEquals(listOf(opt), r.customOptions[cat])
+        }
+    }
+
+    @Test
+    fun sleepMinutesMapToThreeBuckets() {
+        assertEquals("bad", sleepBucket(0.0))
+        assertEquals("bad", sleepBucket(359.0))
+        assertEquals("ok", sleepBucket(360.0))
+        assertEquals("ok", sleepBucket(419.0))
+        assertEquals("good", sleepBucket(420.0))
     }
 
     @Test

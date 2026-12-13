@@ -28,6 +28,29 @@ class CategoriesTest {
     }
 
     @Test
+    fun defaultOptionsMatchTheDesign() {
+        val expected = mapOf(
+            "pain" to listOf("period_cramps", "headache", "lower_back", "breast_tenderness", "belly"),
+            "mood" to listOf("happy", "calm", "sensitive", "irritable", "sad", "anxious"),
+            "energy" to listOf("low", "normal", "high"),
+            "sleep" to listOf("bad", "ok", "good"),
+            "skin" to listOf("clear", "acne", "dry", "oily"),
+            "libido" to listOf("low", "normal", "high"),
+            "discharge" to listOf("dry", "sticky", "creamy", "egg_white"),
+        )
+        assertEquals(expected, defaultCategories.associate { it.id to it.options })
+    }
+
+    @Test
+    fun noUnusedOptionStrings() {
+        val used = defaultCategories.flatMap { c -> c.options.map { optionStringKey(c.id, it) } }.toSet()
+        for (set in listOf(en, fr)) {
+            val stray = set.filter { it.startsWith("opt_") && it !in used }
+            assertTrue("unused option strings: $stray", stray.isEmpty())
+        }
+    }
+
+    @Test
     fun staticLabelTableCoversEveryCategoryAndOption() {
         for (c in defaultCategories) {
             assertTrue("no label for ${c.id}", c.id in org.openclue.ui.log.categoryLabels)
