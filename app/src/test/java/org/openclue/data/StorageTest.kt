@@ -42,9 +42,10 @@ class StorageTest {
         val master = ByteArray(32) { (it * 3).toByte() }
         val stored = EnvelopeCodec.decode(EnvelopeCodec.encode(PhraseEnvelope.create(master, phrase, iterations = 10)))
         val out = ByteArrayOutputStream()
-        BackupFormat.write(out, stored, null, emptyList())
-        val read = BackupFormat.read(ByteArrayInputStream(out.toByteArray()))
+        BackupFormat.write(out, master, stored, null, emptyList())
+        val read = BackupFormat.readHeader(ByteArrayInputStream(out.toByteArray()))
         assertArrayEquals(master, read.envelope.open(phrase))
+        assertEquals(0, BackupFormat.openBody(master, read).days.size)
     }
 
     @Test

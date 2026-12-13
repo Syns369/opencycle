@@ -3,8 +3,10 @@ package org.openclue.backup
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.fail
 import org.junit.Test
@@ -17,16 +19,23 @@ class BackupFormatTest {
         SealedRecord(20000, 111L, byteArrayOf(1, 2, 3)),
         SealedRecord(20001, 222L, ByteArray(50) { 7 }),
     )
+    private val headerLen = 8 + 1 + 16 + 4 + 60
 
-    private fun bytes(settings: ByteArray? = byteArrayOf(9, 8, 7)): ByteArray {
+    private fun bytes(settings: ByteArray? = byteArrayOf(9, 8, 7), records: List<SealedRecord> = days): ByteArray {
         val o = ByteArrayOutputStream()
-        BackupFormat.write(o, envelope, settings, days)
+        BackupFormat.write(o, master, envelope, settings, records)
         return o.toByteArray()
     }
 
-    private fun reason(data: ByteArray): BadBackupException.Reason {
+    /** Header read plus body opened with the right master. */
+    private fun open(data: ByteArray): BackupContents {
+        val h = BackupFormat.readHeader(ByteArrayInputStream(data))
+        return BackupFormat.openBody(h.envelope.open(phrase), h)
+    }
+
+    private fun reason(data: ByteArray, body: Boolean = false): BadBackupException.Reason {
         try {
-            BackupFormat.read(ByteArrayInputStream(data))
+            if (body) open(data) else BackupFormat.readHeader(ByteArrayInputStream(data))
         } catch (e: BadBackupException) {
             return e.reason
         }
@@ -35,27 +44,61 @@ class BackupFormatTest {
     }
 
     @Test fun writeReadRoundTrip() {
-        val c = BackupFormat.read(ByteArrayInputStream(bytes()))
-        assertArrayEquals(envelope.salt, c.envelope.salt)
-        assertEquals(1000, c.envelope.iterations)
-        assertArrayEquals(envelope.wrappedMaster, c.envelope.wrappedMaster)
+        val h = BackupFormat.readHeader(ByteArrayInputStream(bytes()))
+        assertArrayEquals(envelope.salt, h.envelope.salt)
+        assertEquals(1000, h.envelope.iterations)
+        assertArrayEquals(envelope.wrappedMaster, h.envelope.wrappedMaster)
+        assertArrayEquals(master, h.envelope.open(phrase))
+        val c = BackupFormat.openBody(master, h)
         assertArrayEquals(byteArrayOf(9, 8, 7), c.settings)
         assertEquals(2, c.days.size)
         assertEquals(20001L, c.days[1].epochDay)
         assertEquals(222L, c.days[1].updatedAt)
         assertArrayEquals(days[1].blob, c.days[1].blob)
-        assertArrayEquals(master, c.envelope.open(phrase))
     }
 
     @Test fun roundTripWithoutSettings() {
-        val c = BackupFormat.read(ByteArrayInputStream(bytes(null)))
-        assertNull(c.settings)
+        assertNull(open(bytes(null)).settings)
+        assertEquals(0, open(bytes(null, emptyList())).days.size)
+    }
+
+    @Test fun noDayOrTimestampInClear() {
+        val day = 20345L
+        val updated = 1_765_432_100_123L
+        val b = bytes(null, listOf(SealedRecord(day, updated, byteArrayOf(5, 5))))
+        for (needle in listOf(ByteBuffer.allocate(8).putLong(day).array(), ByteBuffer.allocate(8).putLong(updated).array())) {
+            assertFalse("found ${needle.toList()} in file", contains(b, needle))
+        }
+    }
+
+    private fun contains(hay: ByteArray, needle: ByteArray): Boolean =
+        (0..hay.size - needle.size).any { i -> needle.indices.all { hay[i + it] == needle[it] } }
+
+    @Test fun bodyTamperingIsCorrupt() {
+        val b = bytes()
+        for (i in listOf(headerLen, headerLen + 15, b.size - 1)) {
+            val t = b.copyOf().also { it[i] = (it[i] + 1).toByte() }
+            assertEquals("flip $i", BadBackupException.Reason.CORRUPT, reason(t, body = true))
+        }
+        assertEquals(BadBackupException.Reason.CORRUPT, reason(b.copyOf(b.size - 1), body = true))
+        assertEquals(BadBackupException.Reason.CORRUPT, reason(b.copyOf(headerLen + 3), body = true))
+    }
+
+    @Test fun bodyBoundToHeader() {
+        // Same body behind another header (other salt / wrapped master for the same master) does not open.
+        val other = PhraseEnvelope.create(master, phrase, 1000)
+        val a = bytes()
+        val o = ByteArrayOutputStream()
+        BackupFormat.write(o, master, other, null, emptyList())
+        val spliced = o.toByteArray().copyOf(headerLen) + a.copyOfRange(headerLen, a.size)
+        assertEquals(BadBackupException.Reason.CORRUPT, reason(spliced, body = true))
     }
 
     @Test fun wrongPhraseThrowsWrongPhrase() {
+        val h = BackupFormat.readHeader(ByteArrayInputStream(bytes()))
         for (p in listOf("", "one two", "alpha bravo charlie delta echo golf", "alpha bravo charlie delta echo foxtrot extra")) {
             try {
-                envelope.open(p)
+                h.envelope.open(p)
                 fail("expected WrongPhraseException for '$p'")
             } catch (_: WrongPhraseException) {
             }
@@ -75,21 +118,15 @@ class BackupFormatTest {
         assertEquals(BadBackupException.Reason.NEWER_VERSION, reason(b))
     }
 
-    @Test fun truncatedFileRejected() {
+    @Test fun truncatedHeaderRejected() {
         val b = bytes()
-        val settingsStart = 8 + 1 + 16 + 4 + 60
-        for (cut in listOf(20, settingsStart + 2, b.size - 5)) {
+        for (cut in listOf(20, headerLen - 1)) {
             assertEquals("cut $cut", BadBackupException.Reason.TRUNCATED, reason(b.copyOf(cut)))
         }
     }
 
-    @Test fun impossibleLengthsRejectedWithoutAllocation() {
+    @Test fun badIterationsRejected() {
         val b = bytes()
-        val settingsLen = 8 + 1 + 16 + 4 + 60
-        val huge = b.copyOf().also { it[settingsLen] = 0x7f }
-        assertEquals(BadBackupException.Reason.CORRUPT, reason(huge))
-        val neg = b.copyOf().also { it[settingsLen] = 0xff.toByte(); it[settingsLen + 3] = 0xfe.toByte() }
-        assertEquals(BadBackupException.Reason.CORRUPT, reason(neg))
         val iter = b.copyOf().also { for (i in 25..28) it[i] = 0 }
         assertEquals(BadBackupException.Reason.CORRUPT, reason(iter))
     }
@@ -97,9 +134,9 @@ class BackupFormatTest {
     @Test fun tamperedHeaderFailsAsWrongPhrase() {
         val b = bytes()
         b[25 + 3] = (b[25 + 3] + 1).toByte() // iterations changed: AAD mismatch
-        val c = BackupFormat.read(ByteArrayInputStream(b))
+        val h = BackupFormat.readHeader(ByteArrayInputStream(b))
         try {
-            c.envelope.open(phrase)
+            h.envelope.open(phrase)
             fail()
         } catch (_: WrongPhraseException) {
         }
@@ -114,8 +151,26 @@ class BackupFormatTest {
         }
     }
 
-    @Test fun trailingBytesRejected() {
-        assertEquals(BadBackupException.Reason.CORRUPT, reason(bytes() + byteArrayOf(0)))
+    @Test fun plaintextBoundsChecked() {
+        // Lengths inside the decrypted payload are checked like before: huge / negative / trailing → CORRUPT.
+        fun body(vararg parts: ByteArray) = parts.fold(ByteArray(0)) { a, p -> a + p }
+        fun int(v: Int) = ByteBuffer.allocate(4).putInt(v).array()
+        fun long(v: Long) = ByteBuffer.allocate(8).putLong(v).array()
+        val bad = listOf(
+            body(int(0x7f000000)),
+            body(int(-2)),
+            body(int(-1), int(-1)),
+            body(int(-1), int(1), long(1), long(1), int(16 * 1024 * 1024 + 1)),
+            body(int(-1), int(0), byteArrayOf(0)),
+        )
+        for ((i, plain) in bad.withIndex()) {
+            val h = BackupFormat.readHeader(ByteArrayInputStream(bytes(null, emptyList())))
+            val forged = BackupFormat.sealBodyForTest(master, h, plain)
+            assertEquals("case $i", BadBackupException.Reason.CORRUPT, reason(forged, body = true))
+        }
+        val truncated = body(int(-1), int(2), long(1), long(1), int(0))
+        val h = BackupFormat.readHeader(ByteArrayInputStream(bytes(null, emptyList())))
+        assertEquals(BadBackupException.Reason.CORRUPT, reason(BackupFormat.sealBodyForTest(master, h, truncated), body = true))
     }
 
     @Test fun oversizedFileRejected() {
@@ -129,7 +184,7 @@ class BackupFormatTest {
             }
         }
         try {
-            BackupFormat.read(endless)
+            BackupFormat.readHeader(endless)
             fail()
         } catch (e: BadBackupException) {
             assertEquals(BadBackupException.Reason.CORRUPT, e.reason)
@@ -153,7 +208,7 @@ class BackupFormatTest {
             try { PhraseEnvelope.create(master, phrase, it); fail() } catch (_: IllegalArgumentException) {}
         }
         val big = ByteArray(16 * 1024 * 1024 + 1)
-        try { BackupFormat.write(ByteArrayOutputStream(), envelope, big, days); fail() } catch (_: IllegalArgumentException) {}
-        try { BackupFormat.write(ByteArrayOutputStream(), envelope, null, listOf(SealedRecord(1, 1, big))); fail() } catch (_: IllegalArgumentException) {}
+        try { BackupFormat.write(ByteArrayOutputStream(), master, envelope, big, days); fail() } catch (_: IllegalArgumentException) {}
+        try { BackupFormat.write(ByteArrayOutputStream(), master, envelope, null, listOf(SealedRecord(1, 1, big))); fail() } catch (_: IllegalArgumentException) {}
     }
 }

@@ -2,17 +2,20 @@
 package org.openclue.backup
 
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.EOFException
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.ByteBuffer
+import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
+import org.openclue.crypto.BlockCipher
 import org.openclue.crypto.NONCE_LEN
 import org.openclue.crypto.Phrase
 import org.openclue.crypto.TAG_BITS
@@ -90,34 +93,58 @@ private fun headerAad(salt: ByteArray, iterations: Int): ByteArray =
     ByteBuffer.allocate(MAGIC.size + 1 + SALT_LEN + 4)
         .put(MAGIC).put(VERSION.toByte()).put(salt).putInt(iterations).array()
 
+/** The clear part of a backup file: the phrase envelope, the exact header bytes (AAD of the body) and the sealed body. */
+class BackupHeader internal constructor(val envelope: PhraseEnvelope, internal val headerBytes: ByteArray, internal val body: ByteArray)
+
+/**
+ * File layout: header (magic, version, salt, iterations, wrapped master) followed by ONE AES-256-GCM payload
+ * under hkdfSha256(master, [BODY_INFO]), AAD = all header bytes. Payload plaintext: settings length i32 (-1 none)
+ * + settings blob, day count i32, then per day epochDay i64, updatedAt i64, blob length i32, blob.
+ * The inner blobs stay sealed with their own keys; nothing about the days is in clear.
+ */
 object BackupFormat {
-    fun write(out: OutputStream, envelope: PhraseEnvelope, settings: ByteArray?, days: List<SealedRecord>) {
+    private const val BODY_INFO = "openclue-backup-v1"
+    private const val HEADER_LEN = 8 + 1 + SALT_LEN + 4 + WRAPPED_LEN
+
+    fun write(out: OutputStream, master: ByteArray, envelope: PhraseEnvelope, settings: ByteArray?, days: List<SealedRecord>) {
+        require(master.size == MASTER_LEN) { "master must be 32 bytes" }
         require(envelope.salt.size == SALT_LEN && envelope.wrappedMaster.size == WRAPPED_LEN)
         require(envelope.iterations in 1..MAX_ITERATIONS) { "iterations out of range" }
         require((settings?.size ?: 0) <= MAX_BLOB) { "settings too large" }
         require(days.all { it.blob.size <= MAX_BLOB }) { "blob too large" }
-        val d = DataOutputStream(out)
-        d.write(MAGIC)
-        d.writeByte(VERSION)
-        d.write(envelope.salt)
-        d.writeInt(envelope.iterations)
-        d.write(envelope.wrappedMaster)
-        if (settings == null) d.writeInt(-1) else {
-            d.writeInt(settings.size)
-            d.write(settings)
+        val header = ByteArrayOutputStream()
+        DataOutputStream(header).run {
+            write(MAGIC)
+            writeByte(VERSION)
+            write(envelope.salt)
+            writeInt(envelope.iterations)
+            write(envelope.wrappedMaster)
+            flush()
         }
-        d.writeInt(days.size)
-        for (r in days) {
-            d.writeLong(r.epochDay)
-            d.writeLong(r.updatedAt)
-            d.writeInt(r.blob.size)
-            d.write(r.blob)
+        val plain = ByteArrayOutputStream()
+        DataOutputStream(plain).run {
+            if (settings == null) writeInt(-1) else {
+                writeInt(settings.size)
+                write(settings)
+            }
+            writeInt(days.size)
+            for (r in days) {
+                writeLong(r.epochDay)
+                writeLong(r.updatedAt)
+                writeInt(r.blob.size)
+                write(r.blob)
+            }
+            flush()
         }
-        d.flush()
+        val headerBytes = header.toByteArray()
+        require(headerBytes.size + plain.size() + NONCE_LEN + TAG_LEN <= MAX_FILE) { "backup too large" }
+        out.write(headerBytes)
+        out.write(BlockCipher(master, BODY_INFO).seal(plain.toByteArray(), headerBytes))
+        out.flush()
     }
 
     private fun readUpTo(input: InputStream, limit: Int): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
+        val out = ByteArrayOutputStream()
         val buf = ByteArray(8192)
         while (out.size() < limit) {
             val n = input.read(buf, 0, minOf(buf.size, limit - out.size()))
@@ -127,12 +154,11 @@ object BackupFormat {
         return out.toByteArray()
     }
 
-    /** @throws BadBackupException; never allocates from an unchecked length. */
-    fun read(input: InputStream): BackupContents {
+    /** Reads and checks the clear header. The body stays sealed until [openBody]. @throws BadBackupException */
+    fun readHeader(input: InputStream): BackupHeader {
         val raw = readUpTo(input, MAX_FILE + 1)
         if (raw.size > MAX_FILE) throw BadBackupException(BadBackupException.Reason.CORRUPT)
-        val bytes = ByteArrayInputStream(raw)
-        val d = DataInputStream(bytes)
+        val d = DataInputStream(ByteArrayInputStream(raw))
         try {
             val magic = ByteArray(MAGIC.size).also { d.readFully(it) }
             if (!magic.contentEquals(MAGIC)) throw BadBackupException(BadBackupException.Reason.NOT_OPENCLUE)
@@ -143,14 +169,34 @@ object BackupFormat {
             val iterations = d.readInt()
             if (iterations !in 1..MAX_ITERATIONS) throw BadBackupException(BadBackupException.Reason.CORRUPT)
             val wrapped = ByteArray(WRAPPED_LEN).also { d.readFully(it) }
+            return BackupHeader(
+                PhraseEnvelope(salt, iterations, wrapped),
+                raw.copyOfRange(0, HEADER_LEN),
+                raw.copyOfRange(HEADER_LEN, raw.size),
+            )
+        } catch (_: EOFException) {
+            throw BadBackupException(BadBackupException.Reason.TRUNCATED)
+        }
+    }
 
+    /**
+     * Decrypts the body with the master the envelope gave. A failed tag (tampering, truncation) is CORRUPT.
+     * @throws BadBackupException; never allocates from an unchecked length.
+     */
+    fun openBody(master: ByteArray, header: BackupHeader): BackupContents {
+        val plain = try {
+            BlockCipher(master, BODY_INFO).open(header.body, header.headerBytes)
+        } catch (_: GeneralSecurityException) {
+            throw BadBackupException(BadBackupException.Reason.CORRUPT)
+        }
+        val bytes = ByteArrayInputStream(plain)
+        val d = DataInputStream(bytes)
+        try {
             val settingsLen = d.readInt()
             val settings = if (settingsLen == -1) null else ByteArray(checkLen(settingsLen, bytes)).also { d.readFully(it) }
-
             val count = d.readInt()
-            if (count < 0) throw BadBackupException(BadBackupException.Reason.CORRUPT)
-            if (count.toLong() * MIN_DAY_BYTES > bytes.available()) {
-                throw BadBackupException(BadBackupException.Reason.TRUNCATED)
+            if (count < 0 || count.toLong() * MIN_DAY_BYTES > bytes.available()) {
+                throw BadBackupException(BadBackupException.Reason.CORRUPT)
             }
             val days = ArrayList<SealedRecord>(count)
             repeat(count) {
@@ -160,15 +206,21 @@ object BackupFormat {
                 days.add(SealedRecord(epochDay, updatedAt, blob))
             }
             if (bytes.available() > 0) throw BadBackupException(BadBackupException.Reason.CORRUPT)
-            return BackupContents(PhraseEnvelope(salt, iterations, wrapped), settings, days)
+            return BackupContents(header.envelope, settings, days)
         } catch (_: EOFException) {
-            throw BadBackupException(BadBackupException.Reason.TRUNCATED)
+            // The tag was valid, so a short payload is a malformed (not a cut) file.
+            throw BadBackupException(BadBackupException.Reason.CORRUPT)
+        } finally {
+            plain.fill(0)
         }
     }
 
+    /** Test hook: seals an arbitrary payload behind [header], to exercise the plaintext bounds. */
+    internal fun sealBodyForTest(master: ByteArray, header: BackupHeader, plain: ByteArray): ByteArray =
+        header.headerBytes + BlockCipher(master, BODY_INFO).seal(plain, header.headerBytes)
+
     private fun checkLen(len: Int, rest: ByteArrayInputStream): Int {
-        if (len < 0 || len > MAX_BLOB) throw BadBackupException(BadBackupException.Reason.CORRUPT)
-        if (len > rest.available()) throw BadBackupException(BadBackupException.Reason.TRUNCATED)
+        if (len < 0 || len > MAX_BLOB || len > rest.available()) throw BadBackupException(BadBackupException.Reason.CORRUPT)
         return len
     }
 }

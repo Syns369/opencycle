@@ -58,9 +58,10 @@ class Vault(private val ctx: Context, private val db: Db, private val keystore: 
     internal suspend fun restore(file: InputStream, phrase: String) = withContext(Dispatchers.IO) {
         val normalized = Phrase.normalize(phrase)
         if (normalized.isEmpty() || normalized.split(" ").size != Phrase.WORD_COUNT) throw WrongPhraseException()
-        val contents = BackupFormat.read(file)
-        val master = contents.envelope.open(normalized)
+        val header = BackupFormat.readHeader(file)
+        val master = header.envelope.open(normalized)
         try {
+            val contents = BackupFormat.openBody(master, header)
             val kv = mapOf(
                 Db.MASTER_WRAPPED to keystore.wrap(master),
                 Db.PHRASE_ENVELOPE to EnvelopeCodec.encode(contents.envelope),

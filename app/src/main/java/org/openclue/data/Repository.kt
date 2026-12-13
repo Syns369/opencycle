@@ -141,12 +141,20 @@ class Repository(private val db: Db, private val vault: Vault) {
         _settings.value = next
     }
 
-    /** Snapshots the sealed rows under the lock, then writes the stream outside it. */
+    /** Snapshots the sealed rows and seals the backup body under the lock, then writes the stream outside it. */
     suspend fun writeBackup(out: OutputStream) {
-        val snapshot = guarded {
-            Triple(db.allDays(), vault.loadEnvelope(), db.getKv(Db.SETTINGS_SEALED))
+        val file = guarded {
+            val days = db.allDays()
+            val envelope = vault.loadEnvelope()
+            val settings = db.getKv(Db.SETTINGS_SEALED)
+            val buf = java.io.ByteArrayOutputStream()
+            vault.withMaster { master -> BackupFormat.write(buf, master, envelope, settings, days) }
+            buf.toByteArray()
         }
-        withContext(Dispatchers.IO) { BackupFormat.write(out, snapshot.second, snapshot.third, snapshot.first) }
+        withContext(Dispatchers.IO) {
+            out.write(file)
+            out.flush()
+        }
     }
 
     suspend fun exportJson(out: OutputStream) {
