@@ -6,7 +6,13 @@ The root [README](../README.md) is the public page for future users. This file i
 
 ## Status (2026-12-13)
 
-- **v1 code complete** on branch `v1`, final-review fixes applied (backup body sealed as one payload, unreadable-data banner, restore/delete confirmations, Clue import i18n). **Not yet tested on a device.** `just gate` passes (unit tests, lint, debug build, no-INTERNET manifest check) and `just release` builds an unsigned minified APK.
+- **v1 on `main`** (pushed 2026-12-13, branch `v1` kept). Tested on an Android 13 phone (MIUI) via adb: setup wizard, Clue import of a real multi-year export, home/log/calendar/stats/history/settings checked by screenshots. `just gate` passes; `just release` builds an unsigned minified APK (release build never run on a device yet).
+- Device testing workflow: phone in USB debugging, `just install` (MIUI asks to confirm installs on the phone; enable "Install via USB"). Debug builds allow screenshots (FLAG_SECURE only in release). `adb shell pm clear org.openclue` resets the app without reinstalling.
+- **Next steps / open decisions**:
+  1. Clue import: translate known Clue option/category ids (FR/EN) and import new categories hidden by default — proposed, awaiting the user's yes.
+  2. PDF export of statistics over the whole history (Settings) — wanted, not designed yet.
+  3. Run the release (R8) APK on the phone once; real automatic backup to a chosen folder (Syncthing destination still to decide); Clue trademark check before publishing.
+- Working rules decided with the user: every UI change starts from `docs/mockups/` (re-download from the artifact if it changed); subagents run on Opus, effort medium.
 - Plan: [superpowers/plans/2026-12-12-openclue-v1.md](superpowers/plans/2026-12-12-openclue-v1.md). Design: [design.md](design.md).
 - Mockups (Android, 6 screens): https://claude.ai/artifact/FmZUiBHqo8nT9Nj6tzXoZB — exact local copies in [mockups/](mockups/), the reference for every UI change.
 - Name: **OpenClue**. License: **AGPL-3.0-or-later**. Repository: https://github.com/Syns369/openclue (private).
