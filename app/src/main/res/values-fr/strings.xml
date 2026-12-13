@@ -284,10 +284,8 @@
     <string name="categories_err_blank">Saisis un nom.</string>
     <string name="categories_err_taken">Ce nom est déjà utilisé.</string>
     <string name="categories_err_options">Saisis au moins une option.</string>
-    <string name="setup_step">Étape %1$d sur 4</string>
     <string name="setup_start">Configurer OpenClue</string>
     <string name="setup_next">Suivant</string>
-    <string name="setup_later">Plus tard</string>
     <string name="setup_skip">Passer</string>
     <string name="phrase_show">Afficher ma phrase de récupération</string>
     <string name="phrase_once_note">Elle n\'est affichée qu\'une seule fois : vérifie que personne ne regarde ton écran. Tu ne pourras plus la revoir ensuite.</string>

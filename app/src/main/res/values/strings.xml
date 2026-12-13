@@ -284,10 +284,8 @@
     <string name="categories_err_blank">Enter a name.</string>
     <string name="categories_err_taken">This name is already used.</string>
     <string name="categories_err_options">Enter at least one option.</string>
-    <string name="setup_step">Step %1$d of 4</string>
     <string name="setup_start">Set up OpenClue</string>
     <string name="setup_next">Next</string>
-    <string name="setup_later">Later</string>
     <string name="setup_skip">Skip</string>
     <string name="phrase_show">Show my recovery phrase</string>
     <string name="phrase_once_note">It is shown only once, so make sure nobody is looking at your screen. You will not be able to view it again.</string>

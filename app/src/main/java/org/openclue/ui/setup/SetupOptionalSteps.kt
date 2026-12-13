@@ -4,6 +4,7 @@ package org.openclue.ui.setup
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,17 +33,27 @@ import org.openclue.ui.settings.folderName
 import org.openclue.ui.theme.Palette
 
 @Composable
-internal fun BackupStep(vm: AppViewModel, sv: SettingsViewModel, state: SetupState, onNext: () -> Unit, onLater: () -> Unit) {
+internal fun BackupStep(vm: AppViewModel, sv: SettingsViewModel, state: SetupState, onBack: () -> Unit, onNext: () -> Unit, onLater: () -> Unit) {
     val settings by vm.settings.collectAsState()
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
-        if (uri != null) sv.setFolder(uri, enableAuto = false)
-    }
     val hasFolder = settings.backupTreeUri != null
+    // First folder pick turns the daily backup on; changing the folder later keeps the user's choice.
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        if (uri != null) sv.setFolder(uri, enableAuto = !hasFolder)
+    }
     var error by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) { sv.messageEvents.collect { error = it } }
-    SetupPage(state.stepNumber) {
-        Text(stringResource(R.string.setup_backup_title), style = MaterialTheme.typography.headlineLarge)
-        Text(stringResource(R.string.setup_backup_intro), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
+    SetupPage(
+        pageIndex = state.pageIndex,
+        onBack = if (state.showBackArrow) ({ onBack() }) else null,
+        actions = {
+            SetupPrimaryButton(stringResource(R.string.setup_next), enabled = hasFolder, onClick = onNext)
+            SetupSecondaryButton(stringResource(R.string.setup_skip), onClick = onLater)
+        },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.setup_backup_title), style = MaterialTheme.typography.headlineLarge)
+            Text(stringResource(R.string.setup_backup_intro), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
+        }
         SetupCard {
             if (hasFolder) {
                 Text(
@@ -68,13 +79,11 @@ internal fun BackupStep(vm: AppViewModel, sv: SettingsViewModel, state: SetupSta
             }
         }
         error?.let { Text(stringResource(it), color = Palette.Error, style = MaterialTheme.typography.bodyMedium) }
-        SetupPrimaryButton(stringResource(R.string.setup_next), enabled = hasFolder, onClick = onNext)
-        SetupSecondaryButton(stringResource(R.string.setup_later), onClick = onLater)
     }
 }
 
 @Composable
-internal fun ImportStep(setup: SetupViewModel, sv: SettingsViewModel, state: SetupState, onNext: () -> Unit, onSkip: () -> Unit) {
+internal fun ImportStep(setup: SetupViewModel, sv: SettingsViewModel, state: SetupState, onBack: () -> Unit, onNext: () -> Unit, onSkip: () -> Unit) {
     val resources = LocalResources.current
     val clueUi by sv.clueState.collectAsState()
     val result by setup.importResult.collectAsState()
@@ -86,19 +95,26 @@ internal fun ImportStep(setup: SetupViewModel, sv: SettingsViewModel, state: Set
             )
         }
     }
-    SetupPage(state.stepNumber) {
-        Text(stringResource(R.string.setup_import_title), style = MaterialTheme.typography.headlineLarge)
-        Text(stringResource(R.string.setup_import_intro), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
-        val done = result
-        if (done != null) {
-            SetupCard { Text(done, style = MaterialTheme.typography.bodyLarge) }
-            SetupPrimaryButton(stringResource(R.string.setup_next), onClick = onNext)
-        } else {
-            SetupPrimaryButton(stringResource(R.string.setup_import_button)) {
-                opener.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/json", "application/octet-stream"))
+    val done = result
+    SetupPage(
+        pageIndex = state.pageIndex,
+        onBack = if (state.showBackArrow) ({ onBack() }) else null,
+        actions = {
+            if (done != null) {
+                SetupPrimaryButton(stringResource(R.string.setup_next), onClick = onNext)
+            } else {
+                SetupPrimaryButton(stringResource(R.string.setup_import_button)) {
+                    opener.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/json", "application/octet-stream"))
+                }
+                SetupSecondaryButton(stringResource(R.string.setup_skip), onClick = onSkip)
             }
-            SetupSecondaryButton(stringResource(R.string.setup_skip), onClick = onSkip)
+        },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.setup_import_title), style = MaterialTheme.typography.headlineLarge)
+            Text(stringResource(R.string.setup_import_intro), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
         }
+        if (done != null) SetupCard { Text(done, style = MaterialTheme.typography.bodyLarge) }
     }
     ClueImportDialogs(clueUi, sv)
 }
