@@ -99,7 +99,7 @@ fun SettingsScreen(
                     } else {
                         stringResource(
                             R.string.settings_last_backup,
-                            DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(),
+                            DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString().replaceFirstChar { it.lowercase() },
                         )
                     },
                     subtitle = stringResource(R.string.settings_backup_note),
