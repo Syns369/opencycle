@@ -3,6 +3,7 @@ package org.openclue.ui.setup
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,15 +31,21 @@ import org.openclue.R
 import org.openclue.ui.theme.Palette
 
 @Composable
-internal fun WelcomeStep(onStart: () -> Unit, onRestore: () -> Unit) = SetupPage(step = null) {
+internal fun WelcomeStep(onStart: () -> Unit, onRestore: () -> Unit) = SetupPage(
+    pageIndex = 0,
+    actions = {
+        SetupPrimaryButton(stringResource(R.string.setup_start), onClick = onStart)
+        SetupSecondaryButton(stringResource(R.string.welcome_restore), onClick = onRestore)
+    },
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Logo()
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
     }
-    Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineLarge)
-    Text(stringResource(R.string.welcome_intro), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
-    SetupPrimaryButton(stringResource(R.string.setup_start), onClick = onStart)
-    SetupSecondaryButton(stringResource(R.string.welcome_restore), onClick = onRestore)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineLarge)
+        Text(stringResource(R.string.welcome_intro), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
+    }
 }
 
 @Composable
@@ -48,7 +55,16 @@ internal fun PhraseStep(setup: SetupViewModel, state: SetupState) {
     val busy by setup.busy.collectAsState()
     val error by setup.stepError.collectAsState()
     var ack by remember { mutableStateOf(false) }
-    SetupPage(state.stepNumber) {
+    SetupPage(
+        pageIndex = state.pageIndex,
+        onBack = if (state.showBackArrow) ({ setup.dispatch(SetupAction.Back) }) else null,
+        actions = {
+            SetupPrimaryButton(
+                stringResource(R.string.setup_next),
+                enabled = !busy && (phrase is PhraseState.Saved || (phrase is PhraseState.Ready && ack)),
+            ) { setup.confirmPhrase() }
+        },
+    ) {
         Text(stringResource(R.string.welcome_phrase_title), style = MaterialTheme.typography.headlineLarge)
         SetupCard {
             when (val p = phrase) {
@@ -69,20 +85,22 @@ internal fun PhraseStep(setup: SetupViewModel, state: SetupState) {
             }
         }
         error?.let { Text(stringResource(it), color = Palette.Error, style = MaterialTheme.typography.bodyMedium) }
-        SetupPrimaryButton(
-            stringResource(R.string.setup_next),
-            enabled = !busy && (phrase is PhraseState.Saved || (phrase is PhraseState.Ready && ack)),
-        ) { setup.confirmPhrase() }
     }
 }
 
 @Composable
-internal fun DoneStep(setup: SetupViewModel, onFinished: () -> Unit) = SetupPage(step = null) {
+internal fun DoneStep(setup: SetupViewModel, onFinished: () -> Unit) {
     val failed by setup.finishFailed.collectAsState()
-    Text(stringResource(R.string.setup_done_title), style = MaterialTheme.typography.headlineLarge)
-    Text(stringResource(R.string.setup_done_body), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
-    if (failed) Text(stringResource(R.string.setup_finish_error), color = Palette.Error, style = MaterialTheme.typography.bodyMedium)
-    SetupPrimaryButton(stringResource(R.string.setup_open)) { setup.finish(onFinished) }
+    SetupPage(
+        pageIndex = 4,
+        actions = { SetupPrimaryButton(stringResource(R.string.setup_open)) { setup.finish(onFinished) } },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.setup_done_title), style = MaterialTheme.typography.headlineLarge)
+            Text(stringResource(R.string.setup_done_body), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
+        }
+        if (failed) Text(stringResource(R.string.setup_finish_error), color = Palette.Error, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 @Composable

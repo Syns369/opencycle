@@ -94,12 +94,19 @@ class SetupReducerTest {
     }
 
     @Test
-    fun stepIndicator() {
-        assertEquals(null, SetupState(WELCOME).stepNumber)
-        assertEquals(1, SetupState(PHRASE).stepNumber)
-        assertEquals(2, SetupState(BACKUPS).stepNumber)
-        assertEquals(3, SetupState(IMPORT).stepNumber)
-        assertEquals(null, SetupState(DONE).stepNumber)
+    fun pageIndicator() {
+        assertEquals(listOf(0, 1, 2, 3, 4), listOf(WELCOME, PHRASE, BACKUPS, IMPORT, DONE).map { SetupState(it).pageIndex })
+        assertEquals(4, SetupState(DONE, restored = true).pageIndex)
+    }
+
+    @Test
+    fun backArrowOnMiddlePagesOnly() {
+        assertFalse(SetupState(WELCOME).showBackArrow)
+        assertTrue(SetupState(PHRASE).showBackArrow)
+        assertTrue(SetupState(BACKUPS).showBackArrow)
+        assertFalse(SetupState(BACKUPS, restored = true).showBackArrow)
+        assertTrue(SetupState(IMPORT).showBackArrow)
+        assertFalse(SetupState(DONE).showBackArrow)
     }
 
     @Test

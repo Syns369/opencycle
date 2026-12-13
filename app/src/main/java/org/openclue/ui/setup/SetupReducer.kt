@@ -32,14 +32,13 @@ data class SetupState(
             else -> true
         }
 
-    /** "Step n of 4" on the three middle steps, null elsewhere. */
-    val stepNumber: Int?
-        get() = when (step) {
-            SetupStep.PHRASE -> 1
-            SetupStep.BACKUPS -> 2
-            SetupStep.IMPORT -> 3
-            else -> null
-        }
+    /** Which dot of the page indicator is current (0..4); skipped pages after a restore keep their dot. */
+    val pageIndex: Int
+        get() = step.ordinal
+
+    /** Back arrow on the screen: not on the first and last pages, and never where [canGoBack] is false. */
+    val showBackArrow: Boolean
+        get() = canGoBack && step != SetupStep.WELCOME && step != SetupStep.DONE
 
     fun encode(): String = "${step.name}|$restoring|$restored"
 
