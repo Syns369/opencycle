@@ -30,6 +30,8 @@ object Palette {
     /** Calendar: estimated fertile window band behind the day cells (lighter while provisional). */
     val FertileBand = Color(0xFFDCEBE4)
     val FertileBandProvisional = Color(0xFFEBF3EF)
+    /** Statistics: text of the "Regular" pill (on SavedBg). */
+    val RegularText = Color(0xFF2F5E4E)
 }
 
 private val Scheme = lightColorScheme(

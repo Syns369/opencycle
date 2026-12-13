@@ -136,14 +136,11 @@
     <string name="cal_legend_today">Aujourd\'hui</string>
     <string name="stats_title">Statistiques</string>
     <string name="stats_empty">Les statistiques apparaissent quand tu as noté deux règles à la suite. Note le premier jour de chaque règle et elles se construiront ici.</string>
-    <string name="stats_tile_cycle">Cycle habituel</string>
+    <string name="stats_tile_cycle">Cycle médian</string>
     <string name="stats_tile_period">Règles</string>
     <string name="stats_tile_regularity">Régularité</string>
     <string name="stats_regular">Régulier</string>
     <string name="stats_variable">Variable</string>
-    <string name="stats_reference">Repère : 7 jours</string>
-    <string name="stats_history">Historique des cycles</string>
-    <string name="stats_excluded">exclu</string>
     <string name="stats_history_note">Les cycles hachurés sont écartés des statistiques et des prévisions.</string>
     <string name="stats_symptoms">Symptômes selon la phase</string>
     <string name="stats_symptoms_need">Il faut au moins 3 cycles</string>
@@ -155,22 +152,31 @@
     <string name="stats_alert_prolonged">Plusieurs règles ont duré 10 jours ou plus.</string>
     <string name="stats_alert_spotting">Du spotting en dehors des règles sur plusieurs cycles.</string>
     <string name="stats_alert_hint">Vérifie d\'abord tes saisies. Si cela persiste, parles-en à un professionnel de santé.</string>
-    <plurals name="stats_days">
-        <item quantity="one">%d jour</item>
-        <item quantity="other">%d jours</item>
+    <plurals name="stats_subtitle">
+        <item quantity="one">Sur ton dernier cycle</item>
+        <item quantity="other">Sur tes %d derniers cycles</item>
     </plurals>
-    <plurals name="stats_spread">
-        <item quantity="one">%d jour d\'écart</item>
-        <item quantity="other">%d jours d\'écart</item>
+    <string name="stats_tile_range">Plus court – long</string>
+    <string name="stats_days_short">%d j</string>
+    <string name="stats_durations">Durée des cycles</string>
+    <string name="stats_median_note">En plein : cycles à la médiane (%d jours)</string>
+    <plurals name="stats_spread_text">
+        <item quantity="one">%d jour entre ton cycle le plus court et le plus long. Repère médical : 7 jours au plus.</item>
+        <item quantity="other">%d jours entre ton cycle le plus court et le plus long. Repère médical : 7 jours au plus.</item>
     </plurals>
+    <plurals name="stats_cld_text">
+        <item quantity="one">D\'un cycle à l\'autre, l\'écart est en général de %d jour.</item>
+        <item quantity="other">D\'un cycle à l\'autre, l\'écart est en général de %d jours.</item>
+    </plurals>
+    <string name="stats_col_symptom">Symptôme</string>
+    <string name="stats_col_when">Quand</string>
+    <string name="stats_col_frequency">Fréquence</string>
+    <string name="stats_frequency">%1$d / %2$d j</string>
+    <string name="stats_no_alert">Aucune alerte</string>
+    <string name="stats_no_alert_body">Rien d\'inhabituel sur les 6 derniers mois (cycles, durée des règles, saignements).</string>
     <string name="stats_phase_period">Pendant tes règles</string>
     <string name="stats_phase_mid">Milieu de cycle</string>
     <string name="stats_phase_premenstrual">Avant tes règles</string>
-    <plurals name="stats_logged_days">
-        <item quantity="one">%1$d sur %2$d jour noté</item>
-        <item quantity="other">%1$d sur %2$d jours notés</item>
-    </plurals>
-    <string name="stats_to_confirm">à confirmer</string>
     <string name="cal_provisional">Provisoire : moins de 3 cycles notés</string>
 
     <!-- Réglages, sauvegardes, export -->
