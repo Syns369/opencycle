@@ -96,13 +96,13 @@ internal fun PhraseBlock(words: List<String>) {
                         Modifier
                             .weight(1f)
                             .background(Palette.Chip, RoundedCornerShape(12.dp))
-                            .padding(horizontal = 12.dp, vertical = 9.dp)
+                            .padding(12.dp)
                             .semantics(mergeDescendants = true) { contentDescription = desc },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text("$n", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Palette.InkMuted, fontFamily = BodyFont)
-                        Text(w, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = BodyFont)
+                        Text(w, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = BodyFont, color = Palette.Ink)
                     }
                 }
             }
@@ -115,7 +115,7 @@ internal fun PhraseBlock(words: List<String>) {
             shape = RoundedCornerShape(22.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Palette.AccentTint, contentColor = Palette.AccentDeep),
         ) {
-            Icon(AppIcons.Print, null, Modifier.size(18.dp))
+            Icon(AppIcons.Print, null, Modifier.size(20.dp))
             Spacer(Modifier.size(8.dp))
             Text(stringResource(R.string.welcome_print), style = MaterialTheme.typography.labelLarge)
         }

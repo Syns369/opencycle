@@ -10,7 +10,7 @@
     <string name="log_title">Noter un jour</string>
 
     <string name="welcome_title">Tes données restent à toi</string>
-    <string name="welcome_intro">Tout reste sur ce téléphone, chiffré. OpenClue n\'a pas accès à Internet.</string>
+    <string name="welcome_intro">Tout reste sur ce téléphone, chiffré. OpenClue n\'a pas accès à Internet : rien ne part sans que tu le décides.</string>
     <string name="welcome_phrase_title">Ta phrase de récupération</string>
     <string name="welcome_word_description">Mot %1$d : %2$s</string>
     <string name="welcome_print">Imprimer</string>
@@ -153,7 +153,7 @@
     <string name="stats_alert_spotting">Du spotting en dehors des règles sur plusieurs cycles.</string>
     <string name="stats_alert_hint">Vérifie d\'abord tes saisies. Si cela persiste, parles-en à un professionnel de santé.</string>
     <plurals name="stats_subtitle">
-        <item quantity="one">Sur ton dernier cycle</item>
+        <item quantity="one">Sur %d cycle</item>
         <item quantity="other">Sur tes %d derniers cycles</item>
     </plurals>
     <string name="stats_tile_range">Plus court – long</string>
