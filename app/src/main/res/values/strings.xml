@@ -257,7 +257,7 @@
     <string name="import_err_generic">The file could not be read.</string>
     <string name="import_err_save">Could not save the imported days. Your data is unchanged.</string>
     <string name="phrase_title">Recovery phrase</string>
-    <string name="phrase_loading">Opening your phrase…</string>
+    <string name="phrase_loading">Generating your phrase…</string>
     <string name="phrase_error">Could not read the phrase.</string>
     <string name="phrase_changed_note">This is your new phrase. It is shown only once. Backups made before still open only with the old phrase, so keep it as long as you need them. Make a new backup now.</string>
     <string name="phrase_change_title">Change your phrase?</string>
@@ -308,4 +308,5 @@
     <string name="setup_done_body">OpenClue is ready. Everything stays on this phone, encrypted.</string>
     <string name="setup_open">Open OpenClue</string>
     <string name="setup_finish_error">Could not finish the setup. Try again.</string>
+    <string name="setup_phrase_save_error">Could not save your choice. Try again.</string>
 </resources>

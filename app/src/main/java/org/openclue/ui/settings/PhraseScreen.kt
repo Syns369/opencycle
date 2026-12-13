@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.ui.settings
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,8 +49,10 @@ import org.openclue.ui.theme.Palette
 @Composable
 fun PhraseScreen(sv: SettingsViewModel, onBack: () -> Unit, onSaved: () -> Unit) {
     val state by sv.phrase.collectAsState()
-    var ack by remember { mutableStateOf(false) }
-    DisposableEffect(Unit) { onDispose { sv.forgetPhrase() } }
+    var ack by rememberSaveable { mutableStateOf(false) }
+    // The words live in the ViewModel (they survive rotation) and are dropped only on an explicit leave.
+    val leave = { sv.forgetPhrase(); onBack() }
+    BackHandler(onBack = leave)
     Column(
         Modifier.fillMaxSize().background(Palette.Background).systemBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
@@ -80,6 +83,7 @@ fun PhraseScreen(sv: SettingsViewModel, onBack: () -> Unit, onSaved: () -> Unit)
         Button(
             onClick = {
                 sv.markPhraseSaved()
+                sv.forgetPhrase()
                 onSaved()
             },
             enabled = state is PhraseUi.Shown && ack,
@@ -87,7 +91,7 @@ fun PhraseScreen(sv: SettingsViewModel, onBack: () -> Unit, onSaved: () -> Unit)
             shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Palette.Accent, contentColor = Color.White),
         ) { Text(stringResource(R.string.common_done), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = BodyFont) }
-        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(24.dp)) {
+        OutlinedButton(onClick = leave, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(24.dp)) {
             Text(stringResource(R.string.log_back), color = Palette.Ink, fontFamily = BodyFont)
         }
     }

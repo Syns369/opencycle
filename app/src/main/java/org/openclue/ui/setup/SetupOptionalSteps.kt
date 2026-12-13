@@ -18,7 +18,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +38,8 @@ internal fun BackupStep(vm: AppViewModel, sv: SettingsViewModel, state: SetupSta
         if (uri != null) sv.setFolder(uri, enableAuto = false)
     }
     val hasFolder = settings.backupTreeUri != null
+    var error by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(Unit) { sv.messageEvents.collect { error = it } }
     SetupPage(state.stepNumber) {
         Text(stringResource(R.string.setup_backup_title), style = MaterialTheme.typography.headlineLarge)
         Text(stringResource(R.string.setup_backup_intro), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
@@ -66,21 +67,23 @@ internal fun BackupStep(vm: AppViewModel, sv: SettingsViewModel, state: SetupSta
                 )
             }
         }
+        error?.let { Text(stringResource(it), color = Palette.Error, style = MaterialTheme.typography.bodyMedium) }
         SetupPrimaryButton(stringResource(R.string.setup_next), enabled = hasFolder, onClick = onNext)
         SetupSecondaryButton(stringResource(R.string.setup_later), onClick = onLater)
     }
 }
 
 @Composable
-internal fun ImportStep(sv: SettingsViewModel, state: SetupState, onNext: () -> Unit, onSkip: () -> Unit) {
+internal fun ImportStep(setup: SetupViewModel, sv: SettingsViewModel, state: SetupState, onNext: () -> Unit, onSkip: () -> Unit) {
     val resources = LocalResources.current
     val clueUi by sv.clueState.collectAsState()
-    var result by rememberSaveable { mutableStateOf<String?>(null) }
+    val result by setup.importResult.collectAsState()
     val opener = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { sv.startClueImport(it) }
     LaunchedEffect(Unit) {
         sv.clueDoneEvents.collect {
-            result = resources.getQuantityString(R.plurals.import_done, it.days, it.days) +
-                if (it.skipped > 0) " " + resources.getQuantityString(R.plurals.import_done_skipped, it.skipped, it.skipped) else ""
+            setup.setImportResult(resources.getQuantityString(R.plurals.import_done, it.days, it.days) +
+                if (it.skipped > 0) " " + resources.getQuantityString(R.plurals.import_done_skipped, it.skipped, it.skipped) else "",
+            )
         }
     }
     SetupPage(state.stepNumber) {

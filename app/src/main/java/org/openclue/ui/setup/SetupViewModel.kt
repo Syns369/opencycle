@@ -7,12 +7,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.openclue.OpenClueApp
+import org.openclue.R
 
 sealed interface PhraseState {
     data object Idle : PhraseState
@@ -38,29 +40,69 @@ class SetupViewModel(app: Application, private val handle: SavedStateHandle) : A
     private val _finishFailed = MutableStateFlow(false)
     val finishFailed: StateFlow<Boolean> = _finishFailed
 
-    private var working = false
+    private var finishing = false
+    private var phraseJob: Job? = null
+
+    private val _importResult = MutableStateFlow<String?>(null)
+
+    /** Result text of the Clue import done on the import step; kept here so Back/Forward cannot import twice. */
+    val importResult: StateFlow<String?> = _importResult
+
+    fun setImportResult(text: String) {
+        _importResult.value = text
+    }
+
+    private val _busy = MutableStateFlow(false)
+
+    /** A settings write started by a step button is running. */
+    val busy: StateFlow<Boolean> = _busy
+
+    private val _stepError = MutableStateFlow<Int?>(null)
+
+    /** String resource of an error to show on the current step. */
+    val stepError: StateFlow<Int?> = _stepError
 
     fun dispatch(action: SetupAction) {
         val before = _state.value
+        if (action == SetupAction.Restored && before.restoring) {
+            // The user proved they hold the phrase: never let the wizard run again and replace it.
+            viewModelScope.launch {
+                try {
+                    repo.updateSettings { it.copy(setupDone = true, phraseSaved = true) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // finish() writes the same flags again on the last step.
+                }
+            }
+        }
         val after = setupReducer(before, action)
         _state.value = after
         handle[KEY] = after.encode()
-        // Leaving the phrase step without confirming drops the words; coming back makes a new phrase.
-        if (before.step == SetupStep.PHRASE && after.step != SetupStep.PHRASE && _phrase.value is PhraseState.Ready) {
-            _phrase.value = PhraseState.Idle
+        _stepError.value = null
+        // Leaving the phrase step drops the words (or the pending creation); coming back makes a new phrase.
+        if (before.step == SetupStep.PHRASE && after.step != SetupStep.PHRASE) {
+            val p = _phrase.value
+            if (p is PhraseState.Ready || p is PhraseState.Creating || p is PhraseState.Failed) {
+                phraseJob?.cancel()
+                phraseGen++
+                _phrase.value = PhraseState.Idle
+            }
         }
     }
+
+    private var phraseGen = 0
 
     /**
      * Called when the phrase step is shown. Creates the vault the first time; when a vault already exists
      * (process death, or coming back to this step) the old phrase cannot be shown, so a NEW one is made.
      */
     fun ensurePhrase() {
-        if (working || _phrase.value !is PhraseState.Idle && _phrase.value !is PhraseState.Failed) return
-        working = true
+        if (_phrase.value !is PhraseState.Idle && _phrase.value !is PhraseState.Failed) return
         _phrase.value = PhraseState.Creating
-        viewModelScope.launch {
-            _phrase.value = try {
+        val gen = phraseGen
+        phraseJob = viewModelScope.launch {
+            val result = try {
                 repo.isLoaded.first { it }
                 val exists = withContext(Dispatchers.IO) { clue.vault.isInitialized }
                 when {
@@ -72,30 +114,39 @@ class SetupViewModel(app: Application, private val handle: SavedStateHandle) : A
                 throw e
             } catch (e: Exception) {
                 PhraseState.Failed
-            } finally {
-                working = false
             }
+            if (gen == phraseGen) _phrase.value = result
         }
     }
 
-    /** "Next" on the phrase step: the user confirmed; the words leave memory. */
+    /** "Next" on the phrase step: stores phraseSaved, forgets the words, moves on. On failure it stays and shows an error. */
     fun confirmPhrase() {
-        if (_phrase.value is PhraseState.Ready) _phrase.value = PhraseState.Saved
+        if (_busy.value) return
+        if (_phrase.value is PhraseState.Saved) {
+            dispatch(SetupAction.Next)
+            return
+        }
+        _busy.value = true
+        _stepError.value = null
         viewModelScope.launch {
             try {
                 repo.updateSettings { it.copy(phraseSaved = true) }
+                _phrase.value = PhraseState.Saved
+                dispatch(SetupAction.Next)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // The banner on Home stays and offers a new phrase.
+                _stepError.value = R.string.setup_phrase_save_error
+            } finally {
+                _busy.value = false
             }
         }
     }
 
     /** Last step: marks the setup as done. After a restore the user typed the phrase, so it counts as saved. */
     fun finish(onDone: () -> Unit) {
-        if (working) return
-        working = true
+        if (finishing) return
+        finishing = true
         _finishFailed.value = false
         val restored = _state.value.restored
         viewModelScope.launch {
@@ -108,7 +159,7 @@ class SetupViewModel(app: Application, private val handle: SavedStateHandle) : A
             } catch (e: Exception) {
                 _finishFailed.value = true
             } finally {
-                working = false
+                finishing = false
             }
         }
     }
