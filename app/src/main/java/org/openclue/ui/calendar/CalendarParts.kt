@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,8 +66,11 @@ internal fun DayCell(day: LocalDate?, state: DayState?, modifier: Modifier, onCl
                 drawCircle(fill, r)
                 if (state.predictedPeriod) {
                     val w = 2.dp.toPx()
-                    val dash = if (state.provisional) PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())) else null
-                    drawCircle(Palette.Accent, r - w / 2, style = Stroke(w, pathEffect = dash))
+                    // Always dashed; a provisional forecast gets shorter dashes and a lighter colour.
+                    val on = if (state.provisional) 4.dp.toPx() else 6.dp.toPx()
+                    val dash = PathEffect.dashPathEffect(floatArrayOf(on, 4.dp.toPx()))
+                    val color = if (state.provisional) Palette.Accent.copy(alpha = 0.6f) else Palette.Accent
+                    drawCircle(color, r - w / 2, style = Stroke(w, pathEffect = dash))
                 }
                 // Inset so the predicted outline stays visible when today is also predicted.
                 if (state.today) drawCircle(Palette.Ink, r - 4.dp.toPx(), style = Stroke(1.5.dp.toPx()))
@@ -121,7 +125,7 @@ internal fun Legend(provisional: Boolean) {
     ) {
         Key(Modifier.background(Palette.Accent, CircleShape), R.string.cal_legend_period)
         Key({ Dot(Palette.Accent) }, R.string.cal_legend_spotting)
-        Key(Modifier.border(2.dp, Palette.Accent, CircleShape), R.string.cal_legend_predicted)
+        Key(Modifier.drawBehind { drawDashedRing(2.dp.toPx()) }, R.string.cal_legend_predicted)
         Key(Modifier.background(FertilePale, CircleShape), R.string.cal_legend_fertile)
         Key({ Dot(Palette.FertileDark) }, R.string.cal_legend_ovulation)
         Key(Modifier.border(1.5.dp, Palette.Ink, CircleShape), R.string.cal_legend_today)
@@ -146,4 +150,10 @@ private fun Key(swatch: @Composable () -> Unit, label: Int) {
         Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) { swatch() }
         Text(stringResource(label), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 12.sp)
     }
+}
+
+/** Dashed accent ring for the "predicted period" legend swatch, drawn like the grid's outline. */
+private fun DrawScope.drawDashedRing(strokeWidth: Float) {
+    val dash = PathEffect.dashPathEffect(floatArrayOf(2.5.dp.toPx(), 2.dp.toPx()))
+    drawCircle(Palette.Accent, size.minDimension / 2 - strokeWidth / 2, style = Stroke(strokeWidth, pathEffect = dash))
 }
