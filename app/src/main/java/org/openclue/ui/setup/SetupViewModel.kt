@@ -152,6 +152,11 @@ class SetupViewModel(app: Application, private val handle: SavedStateHandle) : A
         viewModelScope.launch {
             try {
                 repo.updateSettings { it.copy(setupDone = true, phraseSaved = it.phraseSaved || restored) }
+                // Folder and daily backup chosen in the wizard: make the first backup now, not at the first charge.
+                val s = repo.settings.value
+                if (s.autoBackup && s.backupTreeUri != null && s.lastBackupOk == null) {
+                    org.openclue.backup.BackupScheduler.runSoon(getApplication())
+                }
                 _phrase.value = PhraseState.Idle
                 onDone()
             } catch (e: CancellationException) {

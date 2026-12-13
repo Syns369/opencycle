@@ -279,6 +279,7 @@
     <string name="banner_phrase">Ta nouvelle phrase de récupération n\'a pas été confirmée</string>
     <string name="banner_phrase_sub">L\'ancienne ne peut plus être affichée. Touche pour en générer une nouvelle.</string>
     <string name="banner_backup_never">Pas encore sauvegardé. Choisis un dossier de sauvegarde.</string>
+    <string name="banner_backup_never_folder">Pas encore de sauvegarde. Fais-en une maintenant dans Réglages.</string>
     <string name="banner_backup_stale">Ta dernière sauvegarde date de plus de 7 jours.</string>
     <string name="banner_unreadable">Certaines données n\'ont pas pu être lues. Restaurer une sauvegarde ?</string>
     <string name="banner_backup_no_access">OpenClue n\'a plus accès au dossier de sauvegarde. Choisis-le à nouveau.</string>

@@ -9,7 +9,11 @@ class BackupStatusTest {
     private val day = 24L * 3600 * 1000
     private val now = 1_800_000_000_000L
 
-    @Test fun neverBackedUp() = assertEquals(BackupBanner.NEVER, backupBanner(Settings(), true, now))
+    @Test fun neverBackedUpNoFolder() = assertEquals(BackupBanner.NO_FOLDER, backupBanner(Settings(), true, now))
+
+    // Folder chosen in the setup wizard, no backup yet: Home must not ask to choose a folder again.
+    @Test fun neverBackedUpWithFolder() =
+        assertEquals(BackupBanner.NEVER, backupBanner(Settings(backupTreeUri = "content://tree/x"), true, now))
 
     @Test fun staleAfterSevenDays() {
         assertEquals(BackupBanner.STALE, backupBanner(Settings(lastBackupOk = now - 8 * day), true, now))

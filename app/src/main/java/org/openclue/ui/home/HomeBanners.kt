@@ -61,7 +61,8 @@ fun HomeBanners(
         Banner(
             stringResource(
                 when (banner) {
-                    BackupBanner.NEVER -> R.string.banner_backup_never
+                    BackupBanner.NO_FOLDER -> R.string.banner_backup_never
+                    BackupBanner.NEVER -> R.string.banner_backup_never_folder
                     BackupBanner.STALE -> R.string.banner_backup_stale
                     BackupBanner.NO_ACCESS -> R.string.banner_backup_no_access
                 },

@@ -176,8 +176,8 @@ fun OpenClueNav(vm: AppViewModel) {
 }
 
 /**
- * Today is the root of the tab stack: it pops back to Home without saving or restoring any state (a restored
- * Home stack could still hold Settings). The other tabs keep their own state.
+ * Today is the root of the tab stack: it pops back to Home. Every other tab opens on its own base screen:
+ * no state is saved or restored, so leaving Statistics from "Your whole history" and coming back shows Statistics.
  */
 private fun NavHostController.openTab(route: String) {
     if (route == Routes.HOME) {
@@ -185,9 +185,8 @@ private fun NavHostController.openTab(route: String) {
         return
     }
     navigate(route) {
-        popUpTo(Routes.HOME) { saveState = true }
+        popUpTo(Routes.HOME)
         launchSingleTop = true
-        restoreState = true
     }
 }
 

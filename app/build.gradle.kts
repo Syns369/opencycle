@@ -18,8 +18,8 @@ android {
         applicationId = "org.openclue"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     // Upload key for the Play Store, kept OUTSIDE the repo: OPENCLUE_SIGNING names a .properties file with

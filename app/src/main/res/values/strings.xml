@@ -279,6 +279,7 @@
     <string name="banner_phrase">Your new recovery phrase was not confirmed</string>
     <string name="banner_phrase_sub">The previous one can no longer be shown. Tap to generate a new one.</string>
     <string name="banner_backup_never">Not backed up yet. Set up a backup folder.</string>
+    <string name="banner_backup_never_folder">No backup yet. Make one now in Settings.</string>
     <string name="banner_backup_stale">Your last backup is more than 7 days old.</string>
     <string name="banner_unreadable">Some data could not be read. Restore a backup?</string>
     <string name="banner_backup_no_access">OpenClue lost access to the backup folder. Choose it again.</string>
