@@ -227,7 +227,7 @@ private fun BackupLink(lastOk: Long?, onClick: () -> Unit) {
         stringResource(R.string.home_not_backed_up)
     } else {
         val rel = DateUtils.getRelativeTimeSpanString(lastOk, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
-        stringResource(R.string.home_backed_up, rel.toString())
+        stringResource(R.string.home_backed_up, rel.toString().replaceFirstChar { it.lowercase() })
     }
     Box(
         Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick),
