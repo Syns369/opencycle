@@ -65,6 +65,8 @@ internal fun PhraseStep(setup: SetupViewModel) {
         // Fixed minimum height: loading -> ready (or failed) swaps the content without resizing the card.
         SetupCard(minHeight = PHRASE_CARD_MIN_DP.dp) {
             Crossfade(phrase, label = "phraseState") { p ->
+            // Crossfade lays its content in a Box: wrap in a Column so stacked items don't overlap.
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             when (p) {
                 is PhraseState.Ready -> PhraseReveal(p.words, ack, { ack = it }, stringResource(R.string.welcome_note))
                 PhraseState.Saved -> Text(stringResource(R.string.phrase_already_saved), style = MaterialTheme.typography.bodyMedium)
@@ -80,6 +82,7 @@ internal fun PhraseStep(setup: SetupViewModel) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
                     Text(stringResource(R.string.welcome_creating), style = MaterialTheme.typography.bodyMedium)
                 }
+            }
             }
             }
         }
