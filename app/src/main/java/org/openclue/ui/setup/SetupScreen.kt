@@ -26,14 +26,16 @@ fun SetupScreen(vm: AppViewModel, sv: SettingsViewModel, onFinished: () -> Unit,
         RestoreScreen(vm, onBack = { setup.dispatch(SetupAction.Back) }, onDone = { setup.dispatch(SetupAction.Restored) })
         return
     }
-    when (state.step) {
-        SetupStep.WELCOME -> WelcomeStep(
-            onStart = { setup.dispatch(SetupAction.Next) },
-            onRestore = { setup.dispatch(SetupAction.OpenRestore) },
-        )
-        SetupStep.PHRASE -> PhraseStep(setup, state)
-        SetupStep.BACKUPS -> BackupStep(vm, sv, state, onBack = { setup.dispatch(SetupAction.Back) }, onNext = { setup.dispatch(SetupAction.Next) }, onLater = { setup.dispatch(SetupAction.Skip) })
-        SetupStep.IMPORT -> ImportStep(setup, sv, state, onBack = { setup.dispatch(SetupAction.Back) }, onNext = { setup.dispatch(SetupAction.Next) }, onSkip = { setup.dispatch(SetupAction.Skip) })
-        SetupStep.DONE -> DoneStep(setup, onFinished)
+    SetupFrame(state, onBack = { setup.dispatch(SetupAction.Back) }) { step ->
+        when (step) {
+            SetupStep.WELCOME -> WelcomeStep(
+                onStart = { setup.dispatch(SetupAction.Next) },
+                onRestore = { setup.dispatch(SetupAction.OpenRestore) },
+            )
+            SetupStep.PHRASE -> PhraseStep(setup)
+            SetupStep.BACKUPS -> BackupStep(vm, sv, onNext = { setup.dispatch(SetupAction.Next) }, onLater = { setup.dispatch(SetupAction.Skip) })
+            SetupStep.IMPORT -> ImportStep(setup, sv, onNext = { setup.dispatch(SetupAction.Next) }, onSkip = { setup.dispatch(SetupAction.Skip) })
+            SetupStep.DONE -> DoneStep(setup, onFinished)
+        }
     }
 }

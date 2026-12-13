@@ -28,36 +28,29 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.openclue.R
+import org.openclue.ui.AppIcons
 import org.openclue.ui.theme.Palette
 
 @Composable
 internal fun WelcomeStep(onStart: () -> Unit, onRestore: () -> Unit) = SetupPage(
-    pageIndex = 0,
+    step = SetupStep.WELCOME,
     actions = {
         SetupPrimaryButton(stringResource(R.string.setup_start), onClick = onStart)
         SetupSecondaryButton(stringResource(R.string.welcome_restore), onClick = onRestore)
     },
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Logo()
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineLarge)
-        Text(stringResource(R.string.welcome_intro), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
-    }
+    SetupHeader(stringResource(R.string.welcome_title), stringResource(R.string.welcome_intro)) { Logo() }
 }
 
 @Composable
-internal fun PhraseStep(setup: SetupViewModel, state: SetupState) {
+internal fun PhraseStep(setup: SetupViewModel) {
     LaunchedEffect(Unit) { setup.ensurePhrase() }
     val phrase by setup.phrase.collectAsState()
     val busy by setup.busy.collectAsState()
     val error by setup.stepError.collectAsState()
     var ack by remember { mutableStateOf(false) }
     SetupPage(
-        pageIndex = state.pageIndex,
-        onBack = if (state.showBackArrow) ({ setup.dispatch(SetupAction.Back) }) else null,
+        step = SetupStep.PHRASE,
         actions = {
             SetupPrimaryButton(
                 stringResource(R.string.setup_next),
@@ -65,7 +58,7 @@ internal fun PhraseStep(setup: SetupViewModel, state: SetupState) {
             ) { setup.confirmPhrase() }
         },
     ) {
-        Text(stringResource(R.string.welcome_phrase_title), style = MaterialTheme.typography.headlineLarge)
+        SetupHeader(stringResource(R.string.welcome_phrase_title), icon = AppIcons.Key)
         SetupCard {
             when (val p = phrase) {
                 is PhraseState.Ready -> PhraseReveal(p.words, ack, { ack = it }, stringResource(R.string.welcome_note))
@@ -92,20 +85,17 @@ internal fun PhraseStep(setup: SetupViewModel, state: SetupState) {
 internal fun DoneStep(setup: SetupViewModel, onFinished: () -> Unit) {
     val failed by setup.finishFailed.collectAsState()
     SetupPage(
-        pageIndex = 4,
+        step = SetupStep.DONE,
         actions = { SetupPrimaryButton(stringResource(R.string.setup_open)) { setup.finish(onFinished) } },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.setup_done_title), style = MaterialTheme.typography.headlineLarge)
-            Text(stringResource(R.string.setup_done_body), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
-        }
+        SetupHeader(stringResource(R.string.setup_done_title), stringResource(R.string.setup_done_body), AppIcons.Check)
         if (failed) Text(stringResource(R.string.setup_finish_error), color = Palette.Error, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
 @Composable
 private fun Logo() {
-    Canvas(Modifier.size(36.dp)) {
+    Canvas(Modifier.size(40.dp)) {
         val stroke = 6.dp.toPx()
         val r = 13f / 36f * size.width
         val tl = Offset(size.width / 2 - r, size.height / 2 - r)

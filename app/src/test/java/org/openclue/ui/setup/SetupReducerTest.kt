@@ -106,7 +106,7 @@ class SetupReducerTest {
         assertTrue(SetupState(BACKUPS).showBackArrow)
         assertFalse(SetupState(BACKUPS, restored = true).showBackArrow)
         assertTrue(SetupState(IMPORT).showBackArrow)
-        assertFalse(SetupState(DONE).showBackArrow)
+        assertTrue(SetupState(DONE).showBackArrow)
     }
 
     @Test

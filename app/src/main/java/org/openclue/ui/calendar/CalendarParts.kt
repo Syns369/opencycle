@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.openclue.ui.calendar
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -64,13 +63,10 @@ internal fun DayCell(day: LocalDate?, state: DayState?, modifier: Modifier, onCl
                     else -> Color.Transparent
                 }
                 drawCircle(fill, r)
+                // Always dashed; a provisional forecast gets shorter dashes and a lighter colour.
                 if (state.predictedPeriod) {
-                    val w = 2.dp.toPx()
-                    // Always dashed; a provisional forecast gets shorter dashes and a lighter colour.
-                    val on = if (state.provisional) 4.dp.toPx() else 6.dp.toPx()
-                    val dash = PathEffect.dashPathEffect(floatArrayOf(on, 4.dp.toPx()))
                     val color = if (state.provisional) Palette.Accent.copy(alpha = 0.6f) else Palette.Accent
-                    drawCircle(color, r - w / 2, style = Stroke(w, pathEffect = dash))
+                    drawDashedRing(color, 2.dp.toPx(), r, GRID_DASHES, if (state.provisional) 0.45f else 0.6f)
                 }
                 // Inset so the predicted outline stays visible when today is also predicted.
                 if (state.today) drawCircle(Palette.Ink, r - 4.dp.toPx(), style = Stroke(1.5.dp.toPx()))
@@ -115,20 +111,51 @@ private fun describe(day: LocalDate, s: DayState): String {
     return (listOf(formatFull(day)) + parts).joinToString(", ")
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+private const val GRID_DASHES = 10
+private const val LEGEND_DASHES = 8
+
+/**
+ * Dashed ring just inside [outerRadius]. The circumference is split into exactly [count] equal segments of
+ * dash + gap (dash = [dashFraction] of a segment), phase 0, so every dash has the same length.
+ * Used by the grid cells and the legend swatch.
+ */
+private fun DrawScope.drawDashedRing(color: Color, strokeWidth: Float, outerRadius: Float, count: Int, dashFraction: Float) {
+    val r = outerRadius - strokeWidth / 2
+    val segment = (2 * Math.PI * r).toFloat() / count
+    val dash = PathEffect.dashPathEffect(floatArrayOf(segment * dashFraction, segment * (1 - dashFraction)), 0f)
+    drawCircle(color, r, style = Stroke(strokeWidth, pathEffect = dash))
+}
+
+private val SwatchSize = 14.dp
+
+/** Legend swatches, drawn with the same primitives as the grid cells. */
+private fun DrawScope.swatch(kind: Int) {
+    val r = size.minDimension / 2
+    when (kind) {
+        R.string.cal_legend_period -> drawCircle(Palette.Accent, r)
+        R.string.cal_legend_spotting -> drawCircle(Palette.Accent, DotSize.toPx() / 2)
+        R.string.cal_legend_predicted -> drawDashedRing(Palette.Accent, 1.5.dp.toPx(), r, LEGEND_DASHES, 0.6f)
+        R.string.cal_legend_fertile -> drawCircle(FertilePale, r)
+        R.string.cal_legend_ovulation -> drawCircle(Palette.FertileDark, DotSize.toPx() / 2)
+        else -> drawCircle(Palette.Ink, r - 0.75.dp.toPx(), style = Stroke(1.5.dp.toPx()))
+    }
+}
+
+private val LegendKeys = listOf(
+    R.string.cal_legend_period, R.string.cal_legend_spotting,
+    R.string.cal_legend_predicted, R.string.cal_legend_fertile,
+    R.string.cal_legend_ovulation, R.string.cal_legend_today,
+)
+
+/** Two equal columns, 14 dp swatches, 13 sp labels, 12 dp between rows. */
 @Composable
 internal fun Legend(provisional: Boolean) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Key(Modifier.background(Palette.Accent, CircleShape), R.string.cal_legend_period)
-        Key({ Dot(Palette.Accent) }, R.string.cal_legend_spotting)
-        Key(Modifier.drawBehind { drawDashedRing(2.dp.toPx()) }, R.string.cal_legend_predicted)
-        Key(Modifier.background(FertilePale, CircleShape), R.string.cal_legend_fertile)
-        Key({ Dot(Palette.FertileDark) }, R.string.cal_legend_ovulation)
-        Key(Modifier.border(1.5.dp, Palette.Ink, CircleShape), R.string.cal_legend_today)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        for (pair in LegendKeys.chunked(2)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                for (key in pair) Key(key, Modifier.weight(1f))
+            }
+        }
     }
     if (provisional) {
         Text(
@@ -142,18 +169,9 @@ internal fun Legend(provisional: Boolean) {
 }
 
 @Composable
-private fun Key(swatch: Modifier, label: Int) = Key({ Box(swatch.size(14.dp)) }, label)
-
-@Composable
-private fun Key(swatch: @Composable () -> Unit, label: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) { swatch() }
-        Text(stringResource(label), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 12.sp)
+private fun Key(label: Int, modifier: Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Canvas(Modifier.size(SwatchSize)) { swatch(label) }
+        Text(stringResource(label), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 13.sp)
     }
-}
-
-/** Dashed accent ring for the "predicted period" legend swatch, drawn like the grid's outline. */
-private fun DrawScope.drawDashedRing(strokeWidth: Float) {
-    val dash = PathEffect.dashPathEffect(floatArrayOf(2.5.dp.toPx(), 2.dp.toPx()))
-    drawCircle(Palette.Accent, size.minDimension / 2 - strokeWidth / 2, style = Stroke(strokeWidth, pathEffect = dash))
 }

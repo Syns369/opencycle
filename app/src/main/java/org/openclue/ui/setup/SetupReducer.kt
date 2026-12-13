@@ -36,9 +36,9 @@ data class SetupState(
     val pageIndex: Int
         get() = step.ordinal
 
-    /** Back arrow on the screen: not on the first and last pages, and never where [canGoBack] is false. */
+    /** Back arrow on the screen: not on the first page, and never where [canGoBack] is false. */
     val showBackArrow: Boolean
-        get() = canGoBack && step != SetupStep.WELCOME && step != SetupStep.DONE
+        get() = canGoBack && step != SetupStep.WELCOME
 
     fun encode(): String = "${step.name}|$restoring|$restored"
 
