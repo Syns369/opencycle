@@ -33,3 +33,15 @@ class ShortDateTest {
         assertEquals("05/03/2026", formatShortNumeric(LocalDate.parse("2026-03-05"), Locale.FRANCE))
     }
 }
+
+class RangeEndsTest {
+    @Test fun sameMonthDropsFirstMonth() = assertEquals(
+        "23" to "27 décembre",
+        rangeEnds(LocalDate.parse("2026-12-23"), LocalDate.parse("2026-12-27"), Locale.FRANCE),
+    )
+
+    @Test fun acrossMonthsKeepsBoth() = assertEquals(
+        "28 December" to "2 January",
+        rangeEnds(LocalDate.parse("2026-12-28"), LocalDate.parse("2027-01-02"), Locale.ENGLISH),
+    )
+}

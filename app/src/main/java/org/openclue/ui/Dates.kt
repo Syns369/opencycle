@@ -39,3 +39,13 @@ fun formatShortNumeric(date: LocalDate, locale: Locale = Locale.getDefault()): S
     val pattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.SHORT, null, IsoChronology.INSTANCE, locale)
     return date.format(DateTimeFormatter.ofPattern(pattern.replace(Regex("y+"), "yyyy"), locale))
 }
+
+/**
+ * The two ends of a date range for a sentence like "between 23 and 27 December": the first end drops its
+ * month when both ends fall in the same month and year ("23", "27 décembre"), otherwise both keep it.
+ */
+fun rangeEnds(start: LocalDate, end: LocalDate, locale: Locale = Locale.getDefault()): Pair<String, String> {
+    val sameMonth = start.year == end.year && start.month == end.month
+    val first = if (sameMonth) start.dayOfMonth.toString() else formatDayMonth(start, locale)
+    return first to formatDayMonth(end, locale)
+}
