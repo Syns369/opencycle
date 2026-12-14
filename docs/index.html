@@ -5,11 +5,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Light only: also asks browsers with a forced dark mode (Chrome, Edge, Samsung Internet) to leave the page as is. -->
+<meta name="color-scheme" content="only light">
 <title>OpenCycle: offline period tracker for Android</title>
 <meta name="description" content="A free, open source period tracker for Android. No internet permission, no account, your data encrypted on your phone.">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <style>
   :root {
+    color-scheme: only light;
     --bg: #FBF7F3; --card: #FFFFFF; --ink: #231B22; --muted: #6B5E66; --line: #EDE4DE;
     --accent: #B23A5B; --accent-dark: #9E2F4F; --accent-soft: #F6E6E4; --green: #4E6B5E; --green-soft: #E6EFEA;
     --head: "Bricolage Grotesque", "Segoe UI Variable Display", "SF Pro Display", system-ui, sans-serif;
