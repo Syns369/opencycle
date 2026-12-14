@@ -266,7 +266,7 @@ fun writeFullPdf(out: OutputStream, r: FullReport, res: Resources, made: LocalDa
         val box = RectF(MARGIN, CONTENT_TOP + 10f, RIGHT, CONTENT_TOP + 10f + 26f * maxOf(1, h.rows.size) + 14f)
         if (h.rows.isEmpty()) noData(RectF(MARGIN, CONTENT_TOP, RIGHT, CONTENT_TOP + 80f), s, noData) else {
             val cols = (0 until 10).map { "${it * 3 + 1}–${it * 3 + 3}" } + "31+"
-            heatmap(box, s, h.rows.mapIndexed { i, (t, o) -> "${optionLabel(res, t, o)} (${h.rowTotals[i]})" }, cols, h.shares)
+            heatmap(box, s, h.rows.mapIndexed { i, (t, o) -> "${symptomName(res, t, o)} (${h.rowTotals[i]})" }, cols, h.shares)
             var y = box.bottom + 8f
             drawText(res.getString(R.string.report_heatmap_axis), MARGIN + WIDTH / 2, y + 6f, s.paint(8.5f, PdfColors.MUTED, align = Paint.Align.CENTER))
             note(s, res.getString(R.string.report_heatmap_note), y + 16f)

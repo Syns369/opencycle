@@ -4,6 +4,14 @@
 
 The root [README](../README.md) is the public page for future users. This file is the project status for development.
 
+## PDF report (2026-12-14, branch `pdf-report`)
+
+- Settings › Data › **PDF report**: "For a medical appointment" (2 pages, cycles started in the last 12 months) or "Full report" (whole history, 6 pages, 7 with sleep and mood when logged on 10+ days, more when symptom categories overflow). Same unencrypted warning as the CSV/JSON export, then the system save dialog (`opencycle-report-YYYY-MM-DD.pdf`, FR `opencycle-rapport-…`).
+- Spec `docs/superpowers/specs/2026-12-14-pdf-report-design.md`, plan `docs/superpowers/plans/2026-12-14-pdf-report.md`.
+- Code: `core/report/Report.kt` (pure model, `MedicalReportTest`, `FullReportTest` with made-up data), `ui/report/PdfCharts.kt` + `ReportPdf.kt` (Android `PdfDocument`, charts drawn on its Canvas, A4, always light colours as constants, app fonts), `ui/report/ChartScale.kt` (axis ticks, `ChartScaleTest`), `SettingsViewModel.exportPdf`.
+- The PDF uses the screen's `Resources` so it follows the app language. Checked on the `shots` emulator (made-up export): EN and FR, both formats, and an empty app (all charts "Not enough data yet", no crash). Drawing has no unit test (no Robolectric): check it visually after any change by pulling the PDF with adb and rendering it (PyMuPDF).
+- With a phone plugged in as well as the emulator, every adb command needs `-s emulator-5554`, or it waits forever.
+
 ## Renamed OpenClue -> OpenCycle, 1.1.0 (2026-12-14)
 
 - Name changed because "Clue" is a registered trademark for the same kind of app. Store title FR "OpenCycle: règles hors ligne", EN "OpenCycle: period tracker".
