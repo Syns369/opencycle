@@ -364,4 +364,63 @@
     <string name="history_recurring_none">Nothing has come back in at least 3 cycles yet.</string>
     <string name="history_recurring_note">Over your whole history. Your tendencies, not norms.</string>
     <string name="history_symptom">%1$s: %2$s</string>
+
+    <!-- PDF report -->
+    <string name="report_footer">OpenCycle · %1$s · Estimates, not medical advice</string>
+    <string name="report_page">%1$d / %2$d</string>
+    <string name="report_range">%1$s – %2$s</string>
+    <string name="report_made">Made on %s</string>
+    <string name="report_no_data">Not enough data yet</string>
+    <string name="report_days">%d d</string>
+    <string name="report_days_range">%1$d–%2$d d</string>
+    <string name="report_med_title">Your cycles over the last 12 months</string>
+    <string name="report_med_sub">Report for a medical appointment</string>
+    <string name="report_tile_cycles">Cycles</string>
+    <string name="report_tile_spread">Shortest to longest gap</string>
+    <string name="report_tile_outside">Outside 24–38 days</string>
+    <string name="report_cycle_bars">Length of each cycle</string>
+    <string name="report_band_note">Shaded band: 24 to 38 days, the usual medical range</string>
+    <string name="report_alerts_off">Alerts are turned off in Settings.</string>
+    <string name="report_med_title2">Periods and symptoms</string>
+    <string name="report_med_sub2">Each period of the last 12 months, and the symptoms that come back</string>
+    <string name="report_period_bars">Days of each period, by flow</string>
+    <string name="report_symptoms">Symptoms that come back</string>
+    <string name="report_symptoms_note">Seen in at least 3 cycles. Your own tendencies, not norms.</string>
+    <string name="report_cycles_out_of">%1$d of %2$d cycles</string>
+    <string name="report_full_title">My cycles in data</string>
+    <string name="report_full_sub">Everything logged in OpenCycle, %s</string>
+    <string name="report_tile_days">Days logged</string>
+    <string name="report_tile_period_days">Days of period</string>
+    <string name="report_days_per_year">Days logged per year</string>
+    <string name="report_lengths_title">Cycle lengths</string>
+    <string name="report_lengths_sub">Each point is a cycle; the line is the median of the last 6 cycles</string>
+    <string name="report_lengths_dist">How often each length comes</string>
+    <string name="report_lengths_year">Per year: shortest, median, longest</string>
+    <string name="report_periods_title">Periods: length and flow</string>
+    <string name="report_periods_sub">Flow logged each day: light, medium, heavy, spotting</string>
+    <string name="report_periods_year">Days of period per year, by flow</string>
+    <string name="report_periods_length">Length of each period (days)</string>
+    <string name="report_symptoms_title">Most logged symptoms</string>
+    <string name="report_symptoms_sub">Number of days each option was logged, all years together</string>
+    <string name="report_continued">%s (continued)</string>
+    <string name="report_heatmap_title">When symptoms come in the cycle</string>
+    <string name="report_heatmap_sub">Day 1 = first day of the period. Share of logged days with the symptom, by cycle day</string>
+    <string name="report_heatmap_axis">Cycle days (blocks of 3 days)</string>
+    <string name="report_heatmap_note">Darker = more often. Grey: nothing logged. In brackets: total days.</string>
+    <string name="report_calendar_title">Periods, year by year</string>
+    <string name="report_calendar_sub">One mark per day, coloured by flow</string>
+    <string name="report_sleep_title">Sleep and mood</string>
+    <string name="report_sleep_sub">Days logged per year</string>
+    <string name="report_sleep">Sleep</string>
+    <string name="report_mood">Mood</string>
+    <string name="report_choice_title">PDF report</string>
+    <string name="report_choice_medical">For a medical appointment</string>
+    <string name="report_choice_medical_sub">2 pages, last 12 months</string>
+    <string name="report_choice_full">Full report</string>
+    <string name="report_choice_full_sub">Your whole history</string>
+    <string name="settings_report">PDF report</string>
+    <string name="settings_report_sub">Charts of your data, not encrypted</string>
+    <string name="report_done">Report saved</string>
+    <string name="report_failed">The report could not be saved</string>
+    <string name="report_file_name">opencycle-report-%s.pdf</string>
 </resources>
