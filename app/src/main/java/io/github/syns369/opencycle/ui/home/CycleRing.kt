@@ -74,7 +74,18 @@ fun ringSegments(f: Prediction.Forecast, entries: Collection<DayEntry>): RingSeg
     )
 }
 
-private val PeriodStops get() = arrayOf(0.45f to Color(0xFFE0607E), 0.75f to Palette.Accent)
+/**
+ * Theme colours the ring draws with, read during composition and handed to the draw lambda.
+ * Reading [Palette] from inside the draw lambda left the ring light after a switch to dark mode with the app open.
+ */
+private data class RingColors(
+    val disc: List<Color>, val track: List<Color>, val accent: Color, val shadow: Color, val card: Color, val ink: Color,
+)
+
+@Composable
+private fun ringColors() = RingColors(Palette.RingDisc, Palette.RingTrack, Palette.Accent, Palette.Shadow, Palette.Card, Palette.Ink)
+
+private fun periodStops(accent: Color) = arrayOf(0.45f to Color(0xFFE0607E), 0.75f to accent)
 private val FertileStops = arrayOf(0f to Color(0xFF9ED3BE), 0.6f to Color(0xFF5E9F8A), 1f to Color(0xFF3F7F6C))
 
 /** 300 dp ring drawn on a 300-unit grid (stroke 22, radius 120) and scaled to the canvas. */
@@ -88,7 +99,8 @@ fun CycleRing(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.size(300.dp).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(300.dp)) { drawRing(segments) }
+        val colors = ringColors()
+        Canvas(Modifier.size(300.dp)) { drawRing(segments, colors) }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (segments != null) {
                 Text(dayLabel, color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 14.sp)
@@ -109,7 +121,7 @@ fun CycleRing(
     }
 }
 
-private fun DrawScope.drawRing(seg: RingSegments?) {
+private fun DrawScope.drawRing(seg: RingSegments?, colors: RingColors) {
     val k = size.width / 300f
     val c = Offset(150f * k, 150f * k)
     val r = 120f * k
@@ -117,7 +129,7 @@ private fun DrawScope.drawRing(seg: RingSegments?) {
     // Core disc: oc-core is cx 50% cy 42% r 60% of the 208-unit disc box.
     drawCircle(
         Brush.radialGradient(
-            0f to Palette.RingDisc[0], 0.7f to Palette.RingDisc[1], 1f to Palette.RingDisc[2],
+            0f to colors.disc[0], 0.7f to colors.disc[1], 1f to colors.disc[2],
             center = Offset(c.x, (46f + 0.42f * 208f) * k), radius = 0.6f * 208f * k,
         ),
         radius = 104f * k, center = c,
@@ -129,7 +141,7 @@ private fun DrawScope.drawRing(seg: RingSegments?) {
     val diagStart = Offset(30f * k, 270f * k)
     val diagEnd = Offset(270f * k, 30f * k)
     drawArc(
-        Brush.linearGradient(0f to Palette.RingTrack[0], 1f to Palette.RingTrack[1], start = diagStart, end = diagEnd),
+        Brush.linearGradient(0f to colors.track[0], 1f to colors.track[1], start = diagStart, end = diagEnd),
         0f, 360f, false, box, boxSize, style = Stroke(sw),
     )
     if (seg == null) return
@@ -145,17 +157,17 @@ private fun DrawScope.drawRing(seg: RingSegments?) {
             alpha = alpha, style = Stroke(sw, cap = StrokeCap.Round),
         )
     }
-    seg.predicted?.let { arc(it, SolidColor(Palette.Accent), 0.3f) }
+    seg.predicted?.let { arc(it, SolidColor(colors.accent), 0.3f) }
     seg.fertile?.let { arc(it, Brush.linearGradient(*FertileStops, start = diagStart, end = diagEnd)) }
     for (run in seg.period) {
-        arc(run, Brush.linearGradient(*PeriodStops, start = Offset(30f * k, 0f), end = Offset(270f * k, 0f)))
+        arc(run, Brush.linearGradient(*periodStops(colors.accent), start = Offset(30f * k, 0f), end = Offset(270f * k, 0f)))
     }
     // Today marker: card-coloured disc with a soft shadow and an ink dot.
     val a = ((seg.cycleDay - 0.5f) / seg.length) * 2f * PI.toFloat() - PI.toFloat() / 2f
     val m = Offset(c.x + r * cos(a), c.y + r * sin(a))
     for ((grow, alpha) in listOf(4f to 0.05f, 3f to 0.06f, 2f to 0.08f, 1f to 0.1f)) {
-        drawCircle(Palette.Shadow.copy(alpha = alpha), (13f + grow) * k, m + Offset(0f, 2f * k))
+        drawCircle(colors.shadow.copy(alpha = alpha), (13f + grow) * k, m + Offset(0f, 2f * k))
     }
-    drawCircle(Palette.Card, 13f * k, m)
-    drawCircle(Palette.Ink, 7f * k, m)
+    drawCircle(colors.card, 13f * k, m)
+    drawCircle(colors.ink, 7f * k, m)
 }

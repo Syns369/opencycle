@@ -127,14 +127,17 @@ internal fun DoneStep(setup: SetupViewModel, onFinished: () -> Unit) {
 
 @Composable
 private fun Logo() {
+    val line = Palette.Line
+    val accent = Palette.Accent
+    val fertile = Palette.Fertile
     Canvas(Modifier.size(40.dp)) {
         val stroke = 6.dp.toPx()
         val r = 13f / 36f * size.width
         val tl = Offset(size.width / 2 - r, size.height / 2 - r)
         val sz = Size(2 * r, 2 * r)
-        drawArc(Palette.Line, 0f, 360f, false, tl, sz, style = Stroke(stroke))
+        drawArc(line, 0f, 360f, false, tl, sz, style = Stroke(stroke))
         val sweep = 360f / 82f
-        drawArc(Palette.Accent, -90f, 22f * sweep, false, tl, sz, style = Stroke(stroke))
-        drawArc(Palette.Fertile, -90f + 34f * sweep, 26f * sweep, false, tl, sz, style = Stroke(stroke))
+        drawArc(accent, -90f, 22f * sweep, false, tl, sz, style = Stroke(stroke))
+        drawArc(fertile, -90f + 34f * sweep, 26f * sweep, false, tl, sz, style = Stroke(stroke))
     }
 }

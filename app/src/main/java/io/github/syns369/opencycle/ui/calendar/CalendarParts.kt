@@ -81,15 +81,18 @@ internal fun DayCell(
     // The full cell is the touch target, but the press ripple is a circle on the disc (the cell carries the square fertile band).
     val press = remember { MutableInteractionSource() }
     if (onClick != null) cell = cell.clickable(interactionSource = press, indication = null, role = Role.Button, onClick = onClick)
+    // Colours read here, not inside drawBehind, so the disc follows a light/dark switch (see CycleRing).
+    val accent = Palette.Accent
+    val ink = Palette.Ink
     Box(cell.semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(Disc).drawBehind {
                 val r = size.minDimension / 2
-                if (state.period) drawCircle(Palette.Accent, r, alpha = if (outside) OUTSIDE_PERIOD_ALPHA else 1f)
+                if (state.period) drawCircle(accent, r, alpha = if (outside) OUTSIDE_PERIOD_ALPHA else 1f)
                 if (outside) return@drawBehind
                 // Always dashed with equal dashes; a provisional forecast is lighter with shorter dashes.
                 if (state.predictedPeriod) {
-                    val color = if (state.provisional) Palette.Accent.copy(alpha = 0.6f) else Palette.Accent
+                    val color = if (state.provisional) accent.copy(alpha = 0.6f) else accent
                     drawDashedRing(color, 2.dp.toPx(), r, GRID_DASHES, if (state.provisional) 0.45f else 0.6f)
                 }
                 // Selected day (today by default): 2 dp solid ring on the disc edge, inset when the day is
@@ -97,7 +100,7 @@ internal fun DayCell(
                 if (selected) {
                     val w = 2.dp.toPx()
                     val inset = if (state.predictedPeriod) 3.dp.toPx() else 0f
-                    drawCircle(Palette.Ink, r - w / 2 - inset, style = Stroke(w))
+                    drawCircle(ink, r - w / 2 - inset, style = Stroke(w))
                 }
             },
             contentAlignment = Alignment.Center,
@@ -155,18 +158,20 @@ private fun DrawScope.drawDashedRing(color: Color, strokeWidth: Float, outerRadi
 }
 
 /** Legend swatches as in the mockup: 14 dp disc, 12 dp dashed ring, 14 dp rounded square, 5 dp dots. */
-private class Swatch(val label: Int, val size: Dp, val draw: DrawScope.() -> Unit)
+private class Swatch(val label: Int, val size: Dp, val draw: DrawScope.(LegendColors) -> Unit)
+
+private class LegendColors(val accent: Color, val band: Color, val muted: Color)
 
 private val Swatches = listOf(
-    Swatch(R.string.cal_legend_period, 14.dp) { drawCircle(Palette.Accent, size.minDimension / 2) },
+    Swatch(R.string.cal_legend_period, 14.dp) { drawCircle(it.accent, size.minDimension / 2) },
     Swatch(R.string.cal_legend_predicted, 12.dp) {
-        drawDashedRing(Palette.Accent, 1.5.dp.toPx(), size.minDimension / 2, LEGEND_DASHES, 0.6f)
+        drawDashedRing(it.accent, 1.5.dp.toPx(), size.minDimension / 2, LEGEND_DASHES, 0.6f)
     },
     Swatch(R.string.cal_legend_fertile, 14.dp) {
-        drawRoundRect(Palette.FertileBand, cornerRadius = CornerRadius(4.dp.toPx()))
+        drawRoundRect(it.band, cornerRadius = CornerRadius(4.dp.toPx()))
     },
-    Swatch(R.string.cal_legend_logged, 5.dp) { drawCircle(Palette.InkMuted, size.minDimension / 2) },
-    Swatch(R.string.cal_legend_spotting, 5.dp) { drawCircle(Palette.Accent, size.minDimension / 2) },
+    Swatch(R.string.cal_legend_logged, 5.dp) { drawCircle(it.muted, size.minDimension / 2) },
+    Swatch(R.string.cal_legend_spotting, 5.dp) { drawCircle(it.accent, size.minDimension / 2) },
 )
 
 /** Wrapping legend (10 dp between lines, 16 dp between keys), 12 sp labels, 6 dp swatch gap. */
@@ -178,9 +183,10 @@ internal fun Legend(provisional: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        val colors = LegendColors(Palette.Accent, Palette.FertileBand, Palette.InkMuted)
         for (s in Swatches) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Canvas(Modifier.size(s.size)) { s.draw(this) }
+                Canvas(Modifier.size(s.size)) { s.draw(this, colors) }
                 Text(stringResource(s.label), color = Palette.InkSoft, fontFamily = BodyFont, fontSize = 12.sp)
             }
         }
@@ -208,7 +214,8 @@ private fun summary(entry: DayEntry?): String {
     }
     for ((cat, options) in entry.tags) {
         if (options.isEmpty()) continue
-        val values = options.map { optionLabel(cat, it).replaceFirstChar { c -> c.lowercase() } }
+        // Lower-case the first letter ("Happy" -> "happy") but keep acronyms like "OK" whole.
+        val values = options.map { optionLabel(cat, it).let { l -> if (l.getOrNull(1)?.isUpperCase() == true) l else l.replaceFirstChar { c -> c.lowercase() } } }
         parts += stringResource(R.string.cal_summary_item, categoryLabel(cat), values.joinToString(", "))
     }
     if (entry.note.isNotBlank()) parts += stringResource(R.string.log_note)
