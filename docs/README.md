@@ -20,7 +20,7 @@ The root [README](../README.md) is the public page for future users. This file i
 - Light and dark theme follow the phone's setting. `Palette` (ui/theme/Theme.kt) returns the light or dark colour from `Palette.dark`, set by `OpenCycleTheme` from `isSystemInDarkTheme()`; dark values come from the `*Sombre.dc.html` mockups (neutral greys #121212 / #1E1E1E, accent pinks and greens kept). Window background and system bars follow too (`values-night/themes.xml`, `SystemBarStyle.auto`). Checked on the phone in dark mode: welcome, home, log, calendar, statistics, settings.
 - Settings › Appearance: **Theme** (follow the phone / light / dark, `Settings.themeMode`, applied in `MainActivity` through `isDark` and, on Android 12+, `UiModeManager.setApplicationNightMode` so the window and -night resources follow) and **Language** (follow the phone / English / Français). Language is Android's per-app locale (`ui/Language.kt`, Android 13+, kept by the system so it applies before the encrypted settings open; `res/xml/locales_config.xml`); below Android 13 the row and the wizard pill are hidden and the app follows the phone. The wizard's first screen has a language pill (mockup AssistantAccueil). All strings exist in English (values/) and French (values-fr/).
 - 1.0.1 (versionCode 2): when the wizard ends with a folder and daily backup chosen, a first backup runs at once (`BackupScheduler.runSoon`; the daily one waits for charging). Home tells "no folder chosen" (NO_FOLDER) apart from "folder chosen, no backup yet" (NEVER). Bottom-bar tabs open on their base screen (no saved tab state), so Statistics no longer comes back on "Your whole history".
-- Before publishing: Play Console account (created, verification pending), privacy policy page, Data safety form (no data collected, no network), health app declaration, store listing and screenshots.
+- Before publishing: Play Console account (created, verification pending), privacy policy (online, see below), Data safety form (no data collected, no network), health app declaration, store listing and screenshots.
 
 ## Status (2026-12-13)
 
@@ -32,7 +32,7 @@ The root [README](../README.md) is the public page for future users. This file i
 - Working rules decided with the user: every UI change starts from `docs/mockups/` (re-download from the artifact if it changed); subagents run on Opus, effort medium.
 - Plan: [superpowers/plans/2026-12-12-opencycle-v1.md](superpowers/plans/2026-12-12-opencycle-v1.md). Design: [design.md](design.md).
 - Mockups (Android, 6 screens): https://claude.ai/artifact/FmZUiBHqo8nT9Nj6tzXoZB — exact local copies in [mockups/](mockups/), the reference for every UI change.
-- Name: **OpenCycle**. License: **AGPL-3.0-or-later**. Repository: https://github.com/Syns369/opencycle (private).
+- Name: **OpenCycle**. License: **AGPL-3.0-or-later**. Repository: https://github.com/Syns369/opencycle (public since 2026-12-14). Privacy policy page: https://syns369.github.io/opencycle/privacy-policy (GitHub Pages from `main` /docs; `docs/_config.yml` excludes every other doc from the site).
 - Language: public project in English; app in English and French (see design, "Languages").
 - Research on prediction algorithms: [report](../reports/cycle-prediction-algorithms.md), applied in the design. Raw research notes in `research_notes/` are in French.
 - Clue export format (reverse-engineered for the importer): [clue-export-format.md](clue-export-format.md).
@@ -74,7 +74,7 @@ The root [README](../README.md) is the public page for future users. This file i
 ## Left to do
 
 1. **Device test**: install on the phone in USB debugging mode (`just install`) and walk through the 6 screens, backup, restore, Clue import. Check logcat for `SecurityException` after scheduling the backup worker (ACCESS_NETWORK_STATE is removed from the manifest).
-2. **Play Store**: identity check pending; then privacy policy page (GitHub Pages), store listing, closed test.
+2. **Play Store**: identity check pending; then store listing (privacy URL above), closed test.
 3. **F-Droid** submission.
 
 Open questions:

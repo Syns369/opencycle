@@ -1,0 +1,8 @@
+# GitHub Pages: only the privacy policy is published as a page.
+title: OpenCycle
+exclude:
+  - README.md
+  - design.md
+  - clue-export-format.md
+  - superpowers
+  - mockups

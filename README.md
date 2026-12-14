@@ -4,7 +4,7 @@
 
 OpenCycle lets you log your period and how you feel each day. It predicts your next period and shows you your patterns. Everything stays on your phone, encrypted. The app doesn't even have internet access.
 
-> **Status: code complete, testing in progress.** Version 1 is written and is being tested on a real phone. There is no APK to download yet. This page describes what the first version does.
+> **Status: version 1 released as an APK, Play Store version in preparation.** The app was first named OpenClue; it was renamed OpenCycle in 1.1.0.
 
 *Available in English and French.*
 
@@ -39,11 +39,9 @@ Since nothing goes to a server, you choose where your backups go.
 
 ## Installation
 
-When the first version is released, it will be available:
-
-- on the **Google Play Store**;
-- as an **APK** in the [GitHub releases](../../releases);
-- on **F-Droid**.
+- **APK**: in the [GitHub releases](../../releases).
+- **Google Play Store**: in preparation.
+- **F-Droid**: planned.
 
 Requires Android 8.0 or later.
 
@@ -65,7 +63,15 @@ Details and sources are in [docs/design.md](docs/design.md) and the [research re
 
 ## Contributing
 
-Version 1 is code complete and in testing. The behaviour and decisions are in [docs/](docs/). Questions and suggestions are welcome in the issues.
+Version 1 is released. The behaviour and decisions are in [docs/](docs/). Questions and suggestions are welcome in the issues.
+
+## Privacy
+
+OpenCycle collects nothing. Read the [privacy policy](docs/privacy-policy.md) (English and French).
+
+## Trademarks
+
+Clue is a trademark of BioWink GmbH. OpenCycle is an independent project, not affiliated with or endorsed by BioWink; it only reads the export file that the Clue app gives you.
 
 ## License
 
