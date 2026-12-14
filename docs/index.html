@@ -66,6 +66,14 @@
   .shots figure:nth-child(3) { z-index: 3; }
   .shots figure:hover { z-index: 4; transform: scale(1.02); }
   .shots img { width: 100%; height: auto; aspect-ratio: 720 / 1600; border-radius: 18px; border: 1px solid var(--line); display: block; background: var(--card); box-shadow: 0 18px 40px -18px rgba(35, 27, 34, .35); }
+  .shots figure { cursor: zoom-in; }
+  dialog.zoom { border: 0; padding: 0; background: none; max-width: none; max-height: none; overflow: visible; }
+  dialog.zoom::backdrop { background: rgba(20, 16, 19, .82); }
+  dialog.zoom img { display: block; height: min(88vh, 1600px); width: auto; max-width: 92vw; object-fit: contain; border-radius: 24px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+  dialog.zoom p { text-align: center; color: #fff; margin: 12px 0 0; font-weight: 600; }
+  .zbtn { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 24px; border: 0; background: rgba(255, 255, 255, .92); color: #231B22; font: 700 22px var(--body); cursor: pointer; }
+  .zbtn.prev { left: 16px; } .zbtn.next { right: 16px; }
+  .zbtn.close { top: 16px; right: 16px; transform: none; }
   .shots figcaption { text-align: center; font-size: 14px; color: var(--muted); margin-top: 10px; }
 
   .steps { counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 0; list-style: none; margin: 0; }
@@ -217,6 +225,35 @@
     buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.set); }); });
     var q = new URLSearchParams(location.search).get('lang');
     set(q === 'fr' || q === 'en' ? q : ((navigator.language || 'en').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en'));
+  })();
+</script>
+<dialog class="zoom" aria-label="Screenshot">
+  <img alt="">
+  <p></p>
+  <button type="button" class="zbtn prev" aria-label="Previous">&#8249;</button>
+  <button type="button" class="zbtn next" aria-label="Next">&#8250;</button>
+  <button type="button" class="zbtn close" aria-label="Close">&#215;</button>
+</dialog>
+<script>
+  // Click a screenshot to see it large; arrows or swipe-free buttons to move, Escape or a click outside to close.
+  (function () {
+    var figs = Array.prototype.slice.call(document.querySelectorAll('.shots figure'));
+    var dlg = document.querySelector('dialog.zoom'), img = dlg.querySelector('img'), cap = dlg.querySelector('p'), i = 0;
+    function show(n) {
+      i = (n + figs.length) % figs.length;
+      var f = figs[i], label = Array.prototype.filter.call(f.querySelectorAll('figcaption span'), function (s) { return s.offsetParent !== null; })[0];
+      img.src = f.querySelector('img').src; cap.textContent = label ? label.textContent : '';
+    }
+    figs.forEach(function (f, n) { f.addEventListener('click', function () { show(n); dlg.showModal(); }); });
+    dlg.querySelector('.prev').addEventListener('click', function (e) { e.stopPropagation(); show(i - 1); });
+    dlg.querySelector('.next').addEventListener('click', function (e) { e.stopPropagation(); show(i + 1); });
+    dlg.querySelector('.close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    document.addEventListener('keydown', function (e) {
+      if (!dlg.open) return;
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
   })();
 </script>
 </body>
