@@ -1,18 +1,18 @@
-# OpenClue
+# OpenCycle
 
 **A menstrual cycle tracker for Android where your data stays yours.**
 
-OpenClue lets you log your period and how you feel each day. It predicts your next period and shows you your patterns. Everything stays on your phone, encrypted. The app doesn't even have internet access.
+OpenCycle lets you log your period and how you feel each day. It predicts your next period and shows you your patterns. Everything stays on your phone, encrypted. The app doesn't even have internet access.
 
 > **Status: code complete, testing in progress.** Version 1 is written and is being tested on a real phone. There is no APK to download yet. This page describes what the first version does.
 
 *Available in English and French.*
 
-## Why OpenClue
+## Why OpenCycle
 
 Many period apps send your data to their servers. Several studies have found that most of them share it with third parties: advertisers, data brokers, sometimes others. Yet this is some of the most intimate health data there is.
 
-OpenClue does the opposite:
+OpenCycle does the opposite:
 
 - **No internet access.** The app does not request the Internet permission. You can check this on its Play Store or F-Droid listing.
 - **No account, no server, no trackers.** No ads, no usage analytics, no Google services.
@@ -35,7 +35,7 @@ Since nothing goes to a server, you choose where your backups go.
 1. **On first launch**, the app gives you a **6-word recovery phrase**. Print it or store it in a password manager. It is the only key to your backups: without it, nobody can open them, including you.
 2. **Choose a backup folder**: your phone, a USB drive, Nextcloud, Google Drive, or a Syncthing folder that copies itself to your computer without going through any server. The file is encrypted, so it reveals nothing, even when stored in the cloud.
 3. **Turn on automatic backup** (once a day) or tap "Back up now". The app warns you if your last backup is more than 7 days old.
-4. **On a new phone**: install OpenClue, choose "Restore a backup", pick the `.openclue` file and type your 6 words. Your whole history comes back.
+4. **On a new phone**: install OpenCycle, choose "Restore a backup", pick the `.opencycle` file and type your 6 words. Your whole history comes back.
 
 ## Installation
 
@@ -49,13 +49,13 @@ Requires Android 8.0 or later.
 
 ## Good to know
 
-- **OpenClue is not a contraceptive.** Predictions and the fertile window are estimates based on your past cycles. They can be off by several days.
-- **OpenClue is not a medical device.** Very painful or very heavy periods, or a mood that collapses every month, are not "just hormones": talk to a doctor, gynecologist or midwife.
+- **OpenCycle is not a contraceptive.** Predictions and the fertile window are estimates based on your past cycles. They can be off by several days.
+- **OpenCycle is not a medical device.** Very painful or very heavy periods, or a mood that collapses every month, are not "just hormones": talk to a doctor, gynecologist or midwife.
 - **Losing your recovery phrase means losing access to your backups.** Nobody can recover it for you, because nobody else has it.
 
 ## How predictions work
 
-OpenClue uses published, verifiable methods:
+OpenCycle uses published, verifiable methods:
 
 - the predicted cycle length is the median of your last 6 cycles;
 - cycles where you probably forgot to log a period are detected, and the app asks you about them instead of silently counting them;
@@ -69,4 +69,4 @@ Version 1 is code complete and in testing. The behaviour and decisions are in [d
 
 ## License
 
-[AGPL-3.0-or-later](https://www.gnu.org/licenses/agpl-3.0.html). You can use, modify and redistribute OpenClue. Any modified version must stay free, with its source code published, including when it is offered as an online service.
+[AGPL-3.0-or-later](https://www.gnu.org/licenses/agpl-3.0.html). You can use, modify and redistribute OpenCycle. Any modified version must stay free, with its source code published, including when it is offered as an online service.

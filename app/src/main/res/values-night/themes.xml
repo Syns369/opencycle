@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Window before Compose draws: same background as the app (dark theme), no white flash. -->
 <resources>
-    <style name="Theme.OpenClue" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.OpenCycle" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
     <color name="window_background">#121212</color>

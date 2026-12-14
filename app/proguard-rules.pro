@@ -4,7 +4,7 @@
     *** Companion;
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep,includedescriptorclasses class org.openclue.**$$serializer { *; }
+-keep,includedescriptorclasses class io.github.syns369.opencycle.**$$serializer { *; }
 
 # Instantiated by name through WorkManager reflection.
 -keep class * extends androidx.work.ListenableWorker {

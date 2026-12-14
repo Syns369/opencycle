@@ -33,6 +33,6 @@ A JSON array, not sorted. Each record: `{"id": "<uuid>", "date": "YYYY-MM-DD", "
 | `bbt` | object `{celsius, excluded}` | number, boolean |
 | `weight` | object `{kilograms}` | number |
 
-The option ids OpenClue knows and translates for these types are listed in `core/model/ClueVocabulary.kt`.
+The option ids OpenCycle knows and translates for these types are listed in `core/model/ClueVocabulary.kt`.
 
 Clue may export other types or options for other users: the importer must accept unknown ones.

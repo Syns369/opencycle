@@ -9,7 +9,7 @@
         tools:node="remove" />
 
     <application
-        android:name=".OpenClueApp"
+        android:name=".OpenCycleApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -18,7 +18,7 @@
         android:localeConfig="@xml/locales_config"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.OpenClue">
+        android:theme="@style/Theme.OpenCycle">
         <activity
             android:name=".MainActivity"
             android:exported="true">

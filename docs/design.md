@@ -1,6 +1,6 @@
-# OpenClue: design
+# OpenCycle: design
 
-Name chosen: **OpenClue** (2026-12-12). May be published later (see "Open questions": trademark).
+Name chosen: **OpenCycle** (2026-12-12). May be published later (see "Open questions": trademark).
 
 Status: **approved** (Android version, 2026-12-12). Nothing is coded yet.
 
@@ -25,7 +25,7 @@ The first user tracks her period with Clue. Her health data goes to a third part
 
 - Multiple users, sharing with another person, live sync between two devices.
 - iOS / iPad.
-- An OpenClue server: there is none.
+- An OpenCycle server: there is none.
 - AI (planned later via OpenRouter: it would need the Internet permission, enabled only if the user asks for it).
 - Contraception: predictions are estimates, shown as such, never as a method.
 
@@ -41,13 +41,13 @@ The first user tracks her period with Clue. Her health data goes to a third part
 
 - Signal **does** have servers, but only to relay encrypted messages; history exists only on the phones.
 - Signal's Android backup: an encrypted file written every day to a folder chosen by the user, protected by a 30-digit code shown once. To switch phones: direct transfer between the two devices, or that file + the code. Since 2025 Signal also offers an encrypted backup on its servers, with a recovery key.
-- OpenClue does the same with no server at all: encrypted file + recovery phrase, to the place the user chooses.
+- OpenCycle does the same with no server at all: encrypted file + recovery phrase, to the place the user chooses.
 
 ## Decisions
 
 ### Technical
 - **Kotlin + Jetpack Compose**, Android 8.0 and later (minSdk 26). Local SQLite database. No network dependency, no Google Play Services.
-- `android:allowBackup="false"` and empty data-extraction rules: Google's automatic backup and device transfer copy nothing. Only OpenClue's own backup exists.
+- `android:allowBackup="false"` and empty data-extraction rules: Google's automatic backup and device transfer copy nothing. Only OpenCycle's own backup exists.
 - No Internet permission. Backups go through Android's file picker (Storage Access Framework), which writes to the chosen folder or service without the app needing network access.
 - Reminders (later): local notifications, no server.
 
@@ -63,7 +63,7 @@ The first user tracks her period with Clue. Her health data goes to a third part
 - **Master secret**: 32 random bytes created on first launch. Kept on the phone wrapped by a non-exportable **Android Keystore** key (hardware-backed when the phone supports it). Below, "the key" = this master secret.
 - **Local data**: each day = one block encrypted with AES-256-GCM using a key derived (HKDF-SHA-256) from the master secret; the date is the associated data so a block cannot be moved to another day. Settings and custom categories: a separate block. No code at launch (unlocking the phone is enough); optional fingerprint lock later.
 - **Recovery phrase**: **6 words** drawn at random from a 7,776-word list (≈ 77 bits; 6 rather than 5 because backup files may end up in a cloud). One word list per app language (English, French). **Shown once only** (decided 2026-12-13): hidden behind a "Show my recovery phrase" button during setup, to be kept in a password manager or on paper, then never viewable again — it is not stored on the phone. "Print" button (Android's print system, which can also save as PDF; no network) and "Copy" button.
-- **Backup file** `.openclue`: header (version, 16-byte salt, iterations) + master secret encrypted with a key derived from the phrase (PBKDF2-HMAC-SHA-256, 600,000 iterations), then the body sealed as **one** AES-256-GCM payload (key derived from the master secret, the header as associated data) holding the settings and every day's encrypted block with its date. Nothing but the header is in clear: no dates, no per-day sizes. Unreadable without the phrase, wherever it is stored.
+- **Backup file** `.opencycle`: header (version, 16-byte salt, iterations) + master secret encrypted with a key derived from the phrase (PBKDF2-HMAC-SHA-256, 600,000 iterations), then the body sealed as **one** AES-256-GCM payload (key derived from the master secret, the header as associated data) holding the settings and every day's encrypted block with its date. Nothing but the header is in clear: no dates, no per-day sizes. Unreadable without the phrase, wherever it is stored.
 - **Restore** (new phone, reinstalled app): pick the file, type the 6 words → same master secret, the whole history comes back.
 - **Change phrase**: the master secret is re-wrapped; the new phrase is shown once; older backups can still be opened with the old phrase (said on screen). Automatic backups pause until the new phrase is confirmed.
 - **Compromised phrase**: new master secret, everything re-encrypted, old backups to be deleted.
@@ -73,13 +73,13 @@ The first user tracks her period with Clue. Her health data goes to a third part
 - **App in English and French** from v1: a single app, strings translated with Android resources (`values/strings.xml` in English, `values-fr/strings.xml` in French), language following the phone's. On the Play Store: one listing translated into both languages (not two apps).
 
 ### First-launch setup (decided 2026-12-13)
-Before reaching the app, a setup wizard: 0) welcome — "Set up OpenClue" or "Restore a backup"; 1) recovery phrase (hidden until tapped, Print/Copy, "I have saved it" checkbox); 2) backups — choose a folder and turn on the daily automatic backup, or later; 3) import from Clue, or skip; 4) done. Restoring skips steps 1 and 3. The app opens on Home only once setup is done.
+Before reaching the app, a setup wizard: 0) welcome — "Set up OpenCycle" or "Restore a backup"; 1) recovery phrase (hidden until tapped, Print/Copy, "I have saved it" checkbox); 2) backups — choose a folder and turn on the daily automatic backup, or later; 3) import from Clue, or skip; 4) done. Restoring skips steps 1 and 3. The app opens on Home only once setup is done.
 
 ### Daily log
 - Saved locally on every tap; "Saved" is shown. No "Send" button.
 
 ### Backup and transfer
-- **Back up now**: writes a dated `.openclue` file wherever the user chooses (Downloads, USB drive, Drive, Nextcloud…).
+- **Back up now**: writes a dated `.opencycle` file wherever the user chooses (Downloads, USB drive, Drive, Nextcloud…).
 - **Automatic backup** (optional, set up on first launch): every day, or after each change, to a folder chosen once; keeps the last 10 files. Example destinations: a folder synced by **Syncthing** to a PC (peer-to-peer, no server, closest to the original idea), a Nextcloud folder, or Google Drive (the file stays encrypted).
 - **Alert** if the last successful backup is more than 7 days old, or if the folder is no longer reachable.
 - **Switch phones**: latest file + phrase. Later (not v1): direct phone-to-phone transfer via QR code and local Wi-Fi.
@@ -115,10 +115,10 @@ Sources and figures: [research report](../reports/cycle-prediction-algorithms.md
 
 ### Reusable code
 - Directly in Kotlin/Java: **Mensinator** (Kotlin, MIT, Android): model for the personal luteal phase and Android architecture; **Periodical** (Java Android, GPL-3.0+): cycle calculations.
-- To port from JavaScript: cyclia (MIT) for statistics and the margin; drip and sympto (GPL/AGPL) for prediction and symptothermal rules. All reusable thanks to OpenClue's AGPL, keeping their copyright notices.
+- To port from JavaScript: cyclia (MIT) for statistics and the margin; drip and sympto (GPL/AGPL) for prediction and symptothermal rules. All reusable thanks to OpenCycle's AGPL, keeping their copyright notices.
 
 ### License
-- **AGPL-3.0-or-later** (decided 2026-12-12). Goal: OpenClue stays complete and open, anyone can host or redistribute it, and nobody can make a closed version. Commercial use is allowed by the AGPL, but any modified version must publish its source. A "non-commercial" license was rejected: it is not open source and would prevent reusing GPL/AGPL code.
+- **AGPL-3.0-or-later** (decided 2026-12-12). Goal: OpenCycle stays complete and open, anyone can host or redistribute it, and nobody can make a closed version. Commercial use is allowed by the AGPL, but any modified version must publish its source. A "non-commercial" license was rejected: it is not open source and would prevent reusing GPL/AGPL code.
 - In the repository: a `LICENSE` file (AGPL text), a license header in each source file, credits for reused code in a `CREDITS` file.
 
 ### Import / export
@@ -133,7 +133,7 @@ Sources and figures: [research report](../reports/cycle-prediction-algorithms.md
 - Mockups v2 for Android: home, daily log, calendar, statistics, first launch (6 words, print/copy), settings and backups. A look of its own, not a copy of Clue.
 
 ## Left to the developer
-Gradle project structure, Room schema (`days(date, encrypted_content, updated_at)` + `settings`), exact `.openclue` file format, word lists, tests (encryption round-trip, backup → restore, predictions), `just` recipes (build, tests, install on the phone via adb).
+Gradle project structure, Room schema (`days(date, encrypted_content, updated_at)` + `settings`), exact `.opencycle` file format, word lists, tests (encryption round-trip, backup → restore, predictions), `just` recipes (build, tests, install on the phone via adb).
 
 ## Open questions
 - Destination of the test user's automatic backup (Syncthing to the PC proposed).

@@ -13,5 +13,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "OpenClue"
+rootProject.name = "OpenCycle"
 include(":app")

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources>
-    <string name="app_name">OpenClue</string>
+    <string name="app_name">OpenCycle</string>
 
     <string name="nav_today">Today</string>
     <string name="nav_calendar">Calendar</string>
@@ -10,7 +10,7 @@
     <string name="log_title">Log a day</string>
 
     <string name="welcome_title">Your data stays yours</string>
-    <string name="welcome_intro">Everything stays on this phone, encrypted. OpenClue has no internet access: nothing leaves without your say-so.</string>
+    <string name="welcome_intro">Everything stays on this phone, encrypted. OpenCycle has no internet access: nothing leaves without your say-so.</string>
     <string name="welcome_phrase_title">Your recovery phrase</string>
     <string name="welcome_word_description">Word %1$d: %2$s</string>
     <string name="welcome_print">Print</string>
@@ -21,12 +21,12 @@
     <string name="welcome_creating">Creating your encrypted storage…</string>
     <string name="welcome_error">Could not create the encrypted storage.</string>
     <string name="welcome_retry">Try again</string>
-    <string name="print_job_name">OpenClue recovery phrase</string>
-    <string name="print_title">OpenClue recovery phrase</string>
-    <string name="clip_label">OpenClue recovery phrase</string>
+    <string name="print_job_name">OpenCycle recovery phrase</string>
+    <string name="print_title">OpenCycle recovery phrase</string>
+    <string name="clip_label">OpenCycle recovery phrase</string>
 
     <string name="restore_title">Restore a backup</string>
-    <string name="restore_intro">Choose your .openclue backup file and type its recovery phrase. This replaces all data on this phone.</string>
+    <string name="restore_intro">Choose your .opencycle backup file and type its recovery phrase. This replaces all data on this phone.</string>
     <string name="restore_pick_file">Choose backup file</string>
     <string name="restore_file_chosen">File: %1$s</string>
     <string name="restore_phrase_label">Recovery phrase (6 words)</string>
@@ -36,8 +36,8 @@
     <string name="restore_back">Back</string>
     <string name="restore_err_no_file">Choose a backup file first.</string>
     <string name="restore_err_wrong_phrase">Wrong recovery phrase</string>
-    <string name="restore_err_not_openclue">This file is not an OpenClue backup.</string>
-    <string name="restore_err_newer">This backup was made by a newer version of OpenClue. Update the app and try again.</string>
+    <string name="restore_err_not_opencycle">This file is not an OpenCycle backup.</string>
+    <string name="restore_err_newer">This backup was made by a newer version of OpenCycle. Update the app and try again.</string>
     <string name="restore_err_truncated">This backup file is incomplete.</string>
     <string name="restore_err_corrupt">This backup file is damaged.</string>
     <string name="restore_err_generic">The backup could not be restored. Nothing was changed.</string>
@@ -200,7 +200,7 @@
     <string name="settings_auto">Automatic backup</string>
     <string name="settings_auto_sub">Every day, while the phone charges</string>
     <string name="settings_restore">Restore a backup</string>
-    <string name="settings_restore_sub">.openclue file and your 6 words</string>
+    <string name="settings_restore_sub">.opencycle file and your 6 words</string>
     <string name="settings_phrase">Recovery phrase</string>
     <string name="settings_phrase_change">Change phrase</string>
     <string name="settings_data">Data</string>
@@ -221,7 +221,7 @@
     <string name="settings_categories_sub">Show, hide or add</string>
     <string name="settings_alerts">Alerts</string>
     <string name="settings_alerts_sub">Show things to look at in Statistics</string>
-    <string name="settings_footer">OpenClue has no internet access. Your data leaves this phone only in your backups, encrypted.</string>
+    <string name="settings_footer">OpenCycle has no internet access. Your data leaves this phone only in your backups, encrypted.</string>
     <string name="settings_save_failed">Could not save this setting.</string>
     <string name="export_warning_title">Export without encryption?</string>
     <string name="export_warning">This file is not encrypted. Anyone who gets it can read your data.</string>
@@ -253,7 +253,7 @@
         <item quantity="other">%d records cannot be read and will be left out.</item>
     </plurals>
     <string name="import_confirm">Import</string>
-    <string name="import_clue_options_head">Clue options OpenClue doesn\'t have:</string>
+    <string name="import_clue_options_head">Clue options OpenCycle doesn\'t have:</string>
     <string name="import_clue_options_add">Add them to my logging</string>
     <string name="import_clue_options_stats">Keep them for statistics only</string>
     <plurals name="import_done">
@@ -282,7 +282,7 @@
     <string name="banner_backup_never_folder">No backup yet. Make one now in Settings.</string>
     <string name="banner_backup_stale">Your last backup is more than 7 days old.</string>
     <string name="banner_unreadable">Some data could not be read. Restore a backup?</string>
-    <string name="banner_backup_no_access">OpenClue lost access to the backup folder. Choose it again.</string>
+    <string name="banner_backup_no_access">OpenCycle lost access to the backup folder. Choose it again.</string>
     <string name="categories_title">Logging categories</string>
     <string name="categories_builtin">Built-in</string>
     <string name="categories_custom">Your categories</string>
@@ -300,7 +300,7 @@
     <string name="categories_err_blank">Enter a name.</string>
     <string name="categories_err_taken">This name is already used.</string>
     <string name="categories_err_options">Enter at least one option.</string>
-    <string name="setup_start">Set up OpenClue</string>
+    <string name="setup_start">Set up OpenCycle</string>
     <string name="setup_next">Next</string>
     <string name="setup_skip">Skip</string>
     <string name="phrase_show">Show my recovery phrase</string>
@@ -320,8 +320,8 @@
     <string name="setup_import_intro">Bring your history over from a Clue export. This is optional.</string>
     <string name="setup_import_button">Import my Clue history</string>
     <string name="setup_done_title">You\'re all set</string>
-    <string name="setup_done_body">OpenClue is ready. Everything stays on this phone, encrypted.</string>
-    <string name="setup_open">Open OpenClue</string>
+    <string name="setup_done_body">OpenCycle is ready. Everything stays on this phone, encrypted.</string>
+    <string name="setup_open">Open OpenCycle</string>
     <string name="setup_finish_error">Could not finish the setup. Try again.</string>
     <string name="setup_phrase_save_error">Could not save your choice. Try again.</string>
     <!-- Whole history (Historique.dc.html) -->

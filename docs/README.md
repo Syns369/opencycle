@@ -1,30 +1,38 @@
-# OpenClue — project status
+# OpenCycle — project status
 
-**OpenClue**: a native Android menstrual cycle tracker (first for personal use, to be published for others). Data lives only on the phone, encrypted; encrypted backups go wherever the user chooses (Signal-like model, no server). Meant to replace Clue.
+**OpenCycle**: a native Android menstrual cycle tracker (first for personal use, to be published for others). Data lives only on the phone, encrypted; encrypted backups go wherever the user chooses (Signal-like model, no server). Meant to replace Clue.
 
 The root [README](../README.md) is the public page for future users. This file is the project status for development.
+
+## Renamed OpenClue -> OpenCycle, 1.1.0 (2026-12-14)
+
+- Name changed because "Clue" is a registered trademark for the same kind of app. Store title FR "OpenCycle: règles hors ligne", EN "OpenCycle: period tracker".
+- applicationId and Kotlin package are now `io.github.syns369.opencycle` (final once published). An install of the old `org.openclue` is a separate app: move data by backup + restore.
+- Frozen on purpose (old backups stay readable, see `BackupFormatTest.keepsLegacyMagic`): file magic `OPENCLUE`, key labels `openclue-backup-v1`, `openclue-day-v1`, `openclue-settings-v1`. New backups are named `opencycle-….opencycle`; the restore picker accepts any file and checks the magic.
+- Signing env var is now `OPENCYCLE_SIGNING`. Upload key created by the user, outside the repo; signed bundle copied to `D:\keys\release\opencycle-1.1.0.aab`.
+- Play Console: personal developer account "Syns369" created, identity check pending (then phone check). Personal accounts need a closed test with 12 testers for 14 days before production.
 
 ## Release 1.0.0 (2026-12-13)
 
 - `main` is version **1.0.1** (versionCode 2); 1.0.0 was the first release. The R8 release build was run on the phone (`just release-test`: release APK signed with the local debug key): setup, Clue import, log, stats, history, backup, restore with the phrase, no crash in logcat. Permissions: WAKE_LOCK, RECEIVE_BOOT_COMPLETED, FOREGROUND_SERVICE only.
-- Play Store bundle: `just bundle` builds `app/build/outputs/bundle/release/app-release.aab`, signed with the upload key named by the env var `OPENCLUE_SIGNING` (a `.properties` file outside the repo: storeFile, storePassword, keyAlias, keyPassword). The user creates the key; it never goes in git.
+- Play Store bundle: `just bundle` builds `app/build/outputs/bundle/release/app-release.aab`, signed with the upload key named by the env var `OPENCYCLE_SIGNING` (a `.properties` file outside the repo: storeFile, storePassword, keyAlias, keyPassword). The user creates the key; it never goes in git.
 - App icon: adaptive icon "28 days" (mockup `Logo.dc.html`, option C): `res/drawable/ic_launcher_foreground.xml` (28 dots, period pink, fertile green), cream background, monochrome layer for themed icons. Original design, not derived from Clue's logo.
-- Light and dark theme follow the phone's setting. `Palette` (ui/theme/Theme.kt) returns the light or dark colour from `Palette.dark`, set by `OpenClueTheme` from `isSystemInDarkTheme()`; dark values come from the `*Sombre.dc.html` mockups (neutral greys #121212 / #1E1E1E, accent pinks and greens kept). Window background and system bars follow too (`values-night/themes.xml`, `SystemBarStyle.auto`). Checked on the phone in dark mode: welcome, home, log, calendar, statistics, settings.
+- Light and dark theme follow the phone's setting. `Palette` (ui/theme/Theme.kt) returns the light or dark colour from `Palette.dark`, set by `OpenCycleTheme` from `isSystemInDarkTheme()`; dark values come from the `*Sombre.dc.html` mockups (neutral greys #121212 / #1E1E1E, accent pinks and greens kept). Window background and system bars follow too (`values-night/themes.xml`, `SystemBarStyle.auto`). Checked on the phone in dark mode: welcome, home, log, calendar, statistics, settings.
 - Settings › Appearance: **Theme** (follow the phone / light / dark, `Settings.themeMode`, applied in `MainActivity` through `isDark` and, on Android 12+, `UiModeManager.setApplicationNightMode` so the window and -night resources follow) and **Language** (follow the phone / English / Français). Language is Android's per-app locale (`ui/Language.kt`, Android 13+, kept by the system so it applies before the encrypted settings open; `res/xml/locales_config.xml`); below Android 13 the row and the wizard pill are hidden and the app follows the phone. The wizard's first screen has a language pill (mockup AssistantAccueil). All strings exist in English (values/) and French (values-fr/).
 - 1.0.1 (versionCode 2): when the wizard ends with a folder and daily backup chosen, a first backup runs at once (`BackupScheduler.runSoon`; the daily one waits for charging). Home tells "no folder chosen" (NO_FOLDER) apart from "folder chosen, no backup yet" (NEVER). Bottom-bar tabs open on their base screen (no saved tab state), so Statistics no longer comes back on "Your whole history".
-- Before publishing: Clue trademark check on the name, Play Console account, privacy policy page, Data safety form (no data collected, no network), health app declaration, store listing and screenshots.
+- Before publishing: Play Console account (created, verification pending), privacy policy page, Data safety form (no data collected, no network), health app declaration, store listing and screenshots.
 
 ## Status (2026-12-13)
 
 - **v1 on `main`** (pushed 2026-12-13, branch `v1` kept). Tested on an Android 13 phone (MIUI) via adb: setup wizard, Clue import of a real multi-year export, home/log/calendar/stats/history/settings checked by screenshots. `just gate` passes; `just release` builds an unsigned minified APK (release build never run on a device yet).
-- Device testing workflow: phone in USB debugging, `just install` (MIUI asks to confirm installs on the phone; enable "Install via USB"). Debug builds allow screenshots (FLAG_SECURE only in release). `adb shell pm clear org.openclue` resets the app without reinstalling.
+- Device testing workflow: phone in USB debugging, `just install` (MIUI asks to confirm installs on the phone; enable "Install via USB"). Debug builds allow screenshots (FLAG_SECURE only in release). `adb shell pm clear io.github.syns369.opencycle` resets the app without reinstalling.
 - **Next steps / open decisions**:
   1. PDF export of statistics over the whole history (Settings) — wanted, not designed yet.
   2. Real automatic backup to a chosen folder (Syncthing destination still to decide); Clue trademark check before publishing.
 - Working rules decided with the user: every UI change starts from `docs/mockups/` (re-download from the artifact if it changed); subagents run on Opus, effort medium.
-- Plan: [superpowers/plans/2026-12-12-openclue-v1.md](superpowers/plans/2026-12-12-openclue-v1.md). Design: [design.md](design.md).
+- Plan: [superpowers/plans/2026-12-12-opencycle-v1.md](superpowers/plans/2026-12-12-opencycle-v1.md). Design: [design.md](design.md).
 - Mockups (Android, 6 screens): https://claude.ai/artifact/FmZUiBHqo8nT9Nj6tzXoZB — exact local copies in [mockups/](mockups/), the reference for every UI change.
-- Name: **OpenClue**. License: **AGPL-3.0-or-later**. Repository: https://github.com/Syns369/openclue (private).
+- Name: **OpenCycle**. License: **AGPL-3.0-or-later**. Repository: https://github.com/Syns369/opencycle (private).
 - Language: public project in English; app in English and French (see design, "Languages").
 - Research on prediction algorithms: [report](../reports/cycle-prediction-algorithms.md), applied in the design. Raw research notes in `research_notes/` are in French.
 - Clue export format (reverse-engineered for the importer): [clue-export-format.md](clue-export-format.md).
@@ -66,12 +74,11 @@ The root [README](../README.md) is the public page for future users. This file i
 ## Left to do
 
 1. **Device test**: install on the phone in USB debugging mode (`just install`) and walk through the 6 screens, backup, restore, Clue import. Check logcat for `SecurityException` after scheduling the backup worker (ACCESS_NETWORK_STATE is removed from the manifest).
-2. **Play Store account and release signing key** (kept outside the repo; the release build is unsigned).
+2. **Play Store**: identity check pending; then privacy policy page (GitHub Pages), store listing, closed test.
 3. **F-Droid** submission.
 
 Open questions:
 - Destination of the test user's automatic backup (Syncthing to PC proposed).
-- Check the name (Clue trademark) before publishing.
 
 ## Backlog (decided, not built yet)
 
@@ -93,8 +100,8 @@ Run `just --list`. Main recipes:
 - `just install`: build and install the debug APK on the connected phone via adb.
 - `just release`: unsigned, minified release APK (`app/build/outputs/apk/release/app-release-unsigned.apk`).
 - `just release-test`: release APK signed with the local debug key, installed on the phone (device test of the R8 build only).
-- `just bundle`: signed Play Store AAB (needs `OPENCLUE_SIGNING`).
-- `just permissions`: lists the permissions of both APKs with aapt2 (builds both first) and fails on INTERNET or ACCESS_NETWORK_STATE. Expected: WAKE_LOCK, FOREGROUND_SERVICE, RECEIVE_BOOT_COMPLETED, plus OpenClue's own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION.
+- `just bundle`: signed Play Store AAB (needs `OPENCYCLE_SIGNING`).
+- `just permissions`: lists the permissions of both APKs with aapt2 (builds both first) and fails on INTERNET or ACCESS_NETWORK_STATE. Expected: WAKE_LOCK, FOREGROUND_SERVICE, RECEIVE_BOOT_COMPLETED, plus OpenCycle's own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION.
 
 Requires JDK 17 and the Android SDK pointed to by `ANDROID_HOME` (the justfile falls back to `%LOCALAPPDATA%\Android\Sdk`) (platform 36, build-tools 36.1.0).
 

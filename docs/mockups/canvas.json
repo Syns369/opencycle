@@ -139,7 +139,7 @@
     "titre": {
       "kind": "title1",
       "maxW": 2740,
-      "text": "OpenClue — maquettes v2 (Android)",
+      "text": "OpenCycle — maquettes v2 (Android)",
       "w": 240,
       "x": 0,
       "y": -300
@@ -172,5 +172,5 @@
     "AssistantAccueil.dc.html"
   ],
   "pages": [],
-  "title": "OpenClue maquettes"
+  "title": "OpenCycle maquettes"
 }

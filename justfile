@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# OpenClue tooling. Run `just --list`.
+# OpenCycle tooling. Run `just --list`.
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 export JAVA_HOME := `(Get-ChildItem "C:/Program Files/Eclipse Adoptium/jdk-17*" | Select-Object -First 1).FullName`
@@ -40,9 +40,9 @@ release:
 release-test: release
     $bt = "{{ANDROID_HOME}}/build-tools/36.1.0"; $out = "app/build/outputs/apk/release/app-release-debugsigned.apk"; & "$bt/zipalign.exe" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$out.tmp"; & "$bt/apksigner.bat" sign --ks "$env:USERPROFILE/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --out $out "$out.tmp"; Remove-Item "$out.tmp"; & "{{adb}}" install -r $out
 
-# Play Store bundle (AAB), signed with the upload key named by OPENCLUE_SIGNING (see app/build.gradle.kts)
+# Play Store bundle (AAB), signed with the upload key named by OPENCYCLE_SIGNING (see app/build.gradle.kts)
 bundle:
-    if (-not $env:OPENCLUE_SIGNING) { throw 'Set OPENCLUE_SIGNING to the signing .properties file (kept outside the repo)' }
+    if (-not $env:OPENCYCLE_SIGNING) { throw 'Set OPENCYCLE_SIGNING to the signing .properties file (kept outside the repo)' }
     ./gradlew.bat bundleRelease
     Write-Host "AAB: app/build/outputs/bundle/release/app-release.aab"
 

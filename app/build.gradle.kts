@@ -11,20 +11,20 @@ android {
         abortOnError = true
         warningsAsErrors = false
     }
-    namespace = "org.openclue"
+    namespace = "io.github.syns369.opencycle"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "org.openclue"
+        applicationId = "io.github.syns369.opencycle"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
     }
 
-    // Upload key for the Play Store, kept OUTSIDE the repo: OPENCLUE_SIGNING names a .properties file with
+    // Upload key for the Play Store, kept OUTSIDE the repo: OPENCYCLE_SIGNING names a .properties file with
     // storeFile, storePassword, keyAlias, keyPassword. Without it the release build stays unsigned.
-    val signingProps = System.getenv("OPENCLUE_SIGNING")?.let { file(it) }?.takeIf { it.isFile }?.let { f ->
+    val signingProps = System.getenv("OPENCYCLE_SIGNING")?.let { file(it) }?.takeIf { it.isFile }?.let { f ->
         Properties().apply { f.inputStream().use { load(it) } }
     }
     if (signingProps != null) {
