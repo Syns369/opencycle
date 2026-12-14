@@ -58,9 +58,14 @@
   .dot { width: 12px; height: 12px; border-radius: 6px; background: var(--accent); }
   .dot.g { background: #6FA493; } .dot.n { background: #DCCFC8; }
 
-  .shots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
-  .shots figure { margin: 0; min-width: 0; }
-  .shots img { width: 100%; height: auto; aspect-ratio: 720 / 1600; border-radius: 18px; border: 1px solid var(--line); display: block; background: var(--card); }
+  /* One row, all five visible at once: the middle shot in front, the others smaller and tucked behind. */
+  .shots { display: flex; justify-content: center; align-items: center; padding: 10px 0 0; }
+  .shots figure { margin: 0 -2.5%; flex: 0 0 22%; min-width: 0; position: relative; transition: transform .2s; }
+  .shots figure:nth-child(1), .shots figure:nth-child(5) { transform: scale(.78); z-index: 1; }
+  .shots figure:nth-child(2), .shots figure:nth-child(4) { transform: scale(.9); z-index: 2; }
+  .shots figure:nth-child(3) { z-index: 3; }
+  .shots figure:hover { z-index: 4; transform: scale(1.02); }
+  .shots img { width: 100%; height: auto; aspect-ratio: 720 / 1600; border-radius: 18px; border: 1px solid var(--line); display: block; background: var(--card); box-shadow: 0 18px 40px -18px rgba(35, 27, 34, .35); }
   .shots figcaption { text-align: center; font-size: 14px; color: var(--muted); margin-top: 10px; }
 
   .steps { counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 0; list-style: none; margin: 0; }
@@ -81,8 +86,7 @@
     .grid { grid-template-columns: 1fr; }
     .steps { grid-template-columns: 1fr 1fr; }
   }
-  @media (max-width: 860px) { .shots { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } .shots { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; }  .shots img { border-radius: 10px; } .shots figcaption { font-size: 11px; } }
 </style>
 </head>
 <body data-lang="en">
@@ -154,9 +158,9 @@
     <p class="sub en">Screenshots with sample data. Light and dark themes follow your phone.</p>
     <p class="sub fr">Captures avec des données d'exemple. Les thèmes clair et sombre suivent ton téléphone.</p>
     <div class="shots">
-      <figure><img src="assets/screens/home.png" alt="" loading="lazy"><figcaption><span class="en">Home</span><span class="fr">Accueil</span></figcaption></figure>
-      <figure><img src="assets/screens/log.png" alt="" loading="lazy"><figcaption><span class="en">Daily log</span><span class="fr">Saisie du jour</span></figcaption></figure>
       <figure><img src="assets/screens/calendar.png" alt="" loading="lazy"><figcaption><span class="en">Calendar</span><span class="fr">Calendrier</span></figcaption></figure>
+      <figure><img src="assets/screens/log.png" alt="" loading="lazy"><figcaption><span class="en">Daily log</span><span class="fr">Saisie du jour</span></figcaption></figure>
+      <figure><img src="assets/screens/home.png" alt="" loading="lazy"><figcaption><span class="en">Home</span><span class="fr">Accueil</span></figcaption></figure>
       <figure><img src="assets/screens/stats.png" alt="" loading="lazy"><figcaption><span class="en">Statistics</span><span class="fr">Statistiques</span></figcaption></figure>
       <figure><img src="assets/screens/home-dark.png" alt="" loading="lazy"><figcaption><span class="en">Dark theme</span><span class="fr">Thème sombre</span></figcaption></figure>
     </div>
