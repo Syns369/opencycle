@@ -5,6 +5,7 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 import io.github.syns369.opencycle.core.model.DayEntry
 import io.github.syns369.opencycle.core.model.Flow
+import io.github.syns369.opencycle.core.model.normId
 import io.github.syns369.opencycle.core.predict.Cycle
 import io.github.syns369.opencycle.core.predict.median
 import io.github.syns369.opencycle.core.stats.Alert
@@ -55,12 +56,16 @@ data class MedicalReport(
 internal const val MEDICAL_SYMPTOMS_TOP = 8
 
 /** Options that say "nothing to report" rather than a symptom. */
-private val NEUTRAL_OPTIONS = setOf("ok", "none", "good", "fine")
-private val NEUTRAL_PAIRS = setOf("pain" to "pain_free", "skin" to "clear", "energy" to "normal", "libido" to "normal")
+private val NEUTRAL_OPTIONS = setOf("ok", "none", "good", "fine", "normal", "ok_hair", "good_hair")
+private val NEUTRAL_PAIRS = setOf("pain" to "pain_free", "skin" to "clear", "energy" to "normal", "libido" to "normal", "sex_life" to "no_sex_today")
 
 /** Whether [option] of [tag] counts in symptom rankings: not sleep, not a neutral answer. */
-fun isSymptom(tag: String, option: String): Boolean =
-    tag != "sleep" && option !in NEUTRAL_OPTIONS && (tag to option) !in NEUTRAL_PAIRS
+fun isSymptom(tag: String, option: String): Boolean {
+    // Clue categories are stored under their display name ("Sex life"): compare normalised ids.
+    val t = normId(tag)
+    val o = normId(option)
+    return t != "sleep" && o !in NEUTRAL_OPTIONS && (t to o) !in NEUTRAL_PAIRS
+}
 
 private fun roundedMedian(values: List<Int>): Int? =
     if (values.isEmpty()) null else median(values.map { it.toDouble() }).roundToInt()
@@ -174,7 +179,31 @@ data class FullReport(
     /** Per year, days per option; years without a log of that category are left out. */
     val sleep: List<Pair<Int, Map<String, Int>>>,
     val mood: List<Pair<Int, Map<String, Int>>>,
+    /** Cycle lengths per start year as a box plot. */
+    val yearBoxes: List<YearBox> = emptyList(),
+    /** Mood options per year, counted as positive, neutral or negative. */
+    val moodValence: List<Valence> = emptyList(),
 )
+
+/** Shortest, quartiles (Tukey hinges), median and longest cycle of one year. */
+data class YearBox(val year: Int, val min: Int, val q1: Double, val median: Double, val q3: Double, val max: Int)
+
+data class Valence(val year: Int, val positive: Int, val neutral: Int, val negative: Int)
+
+private val POSITIVE_MOODS = setOf("happy", "calm", "grateful", "excited", "confident")
+private val NEUTRAL_MOODS = setOf("indifferent", "fine", "ok")
+private val NEGATIVE_MOODS = setOf("sad", "irritable", "anxious", "sensitive", "mood_swings", "angry", "insecure", "not_in_control")
+
+/** Sleep buckets bad → good first, then any other option. */
+private val SLEEP_ORDER = listOf("bad", "ok", "good")
+
+internal fun yearBox(year: Int, lengths: List<Int>): YearBox {
+    val v = lengths.sorted().map { it.toDouble() }
+    // Tukey hinges: halves include the median when the count is odd.
+    val lower = v.subList(0, (v.size + 1) / 2)
+    val upper = v.subList(v.size / 2, v.size)
+    return YearBox(year, lengths.min(), median(lower), median(v), median(upper), lengths.max())
+}
 
 internal const val ROLLING_CYCLES = 6
 internal const val CATEGORY_TOP = 6
@@ -247,22 +276,18 @@ fun fullReport(entries: Collection<DayEntry>, today: LocalDate, confirmed: Set<L
             YearDays(y, sorted.filter { LocalDate.ofEpochDay(it.date).year == y && it.flow != null && it.flow != Flow.NONE }
                 .associate { LocalDate.ofEpochDay(it.date).dayOfYear to it.flow!! })
         },
-        sleep = perYear(entries, "sleep"),
+        sleep = perYear(entries, "sleep").map { (y, m) ->
+            y to m.entries.sortedBy { SLEEP_ORDER.indexOf(it.key).let { i -> if (i < 0) SLEEP_ORDER.size else i } }.associate { it.key to it.value }
+        },
         mood = perYear(entries, "mood"),
+        yearBoxes = complete.groupBy { it.start.year }.toSortedMap().map { (y, cs) -> yearBox(y, cs.map { it.length!! }) },
+        moodValence = perYear(entries, "mood").map { (y, m) ->
+            Valence(
+                y,
+                positive = m.filterKeys { it in POSITIVE_MOODS }.values.sum(),
+                neutral = m.filterKeys { it in NEUTRAL_MOODS }.values.sum(), // custom moods: valence unknown, left out
+                negative = m.filterKeys { it in NEGATIVE_MOODS }.values.sum(),
+            )
+        },
     )
-}
-
-/** Key standing for the options merged by [keepTop]. */
-const val OTHER_OPTION = "__other"
-
-/** Keeps the [n] options with the most days over all years; the others are summed into [OTHER_OPTION]. */
-fun keepTop(data: List<Pair<Int, Map<String, Int>>>, n: Int): List<Pair<Int, Map<String, Int>>> {
-    val totals = mutableMapOf<String, Int>()
-    for ((_, m) in data) for ((k, v) in m) totals.merge(k, v, Int::plus)
-    if (totals.size <= n) return data
-    val kept = totals.entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).take(n).map { it.key }.toSet()
-    return data.map { (year, m) ->
-        val other = m.filterKeys { it !in kept }.values.sum()
-        year to (m.filterKeys { it in kept } + if (other > 0) mapOf(OTHER_OPTION to other) else emptyMap())
-    }
 }

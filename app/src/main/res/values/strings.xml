@@ -370,7 +370,13 @@
     <string name="report_page">%1$d / %2$d</string>
     <string name="report_range">%1$s – %2$s</string>
     <string name="report_made">Made on %s</string>
-    <string name="report_other">Other</string>
+    <string name="report_median">median %d d</string>
+    <string name="report_mood_valence">Mood: share of positive feelings</string>
+    <string name="report_positive">Positive</string>
+    <string name="report_neutral">Neutral</string>
+    <string name="report_negative">Negative</string>
+    <string name="report_method_title">How to read this report</string>
+    <string name="report_method">A cycle runs from the first day of one period to the day before the next. Cycles where a period was probably not logged, and cycles you left out, do not count in the figures. Medians are used rather than averages, so one unusual cycle does not shift them. The next pages show cycle lengths, periods, the most logged symptoms, when symptoms come in the cycle, periods year by year, then sleep and mood.</string>
     <string name="report_no_data">Not enough data yet</string>
     <string name="report_days">%d d</string>
     <string name="report_days_range">%1$d–%2$d d</string>
@@ -396,7 +402,7 @@
     <string name="report_lengths_title">Cycle lengths</string>
     <string name="report_lengths_sub">Each point is a cycle; the line is the median of the last 6 cycles</string>
     <string name="report_lengths_dist">How often each length comes</string>
-    <string name="report_lengths_year">Per year: shortest, median, longest</string>
+    <string name="report_lengths_year">Per year: shortest, quartiles, median, longest</string>
     <string name="report_periods_title">Periods: length and flow</string>
     <string name="report_periods_sub">Flow logged each day: light, medium, heavy, spotting</string>
     <string name="report_periods_year">Days of period per year, by flow</string>

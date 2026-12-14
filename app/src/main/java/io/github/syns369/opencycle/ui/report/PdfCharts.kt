@@ -11,8 +11,9 @@ import kotlin.math.max
 import kotlin.math.min
 import io.github.syns369.opencycle.R
 import io.github.syns369.opencycle.core.model.Flow
+import io.github.syns369.opencycle.core.report.Valence
+import io.github.syns369.opencycle.core.report.YearBox
 import io.github.syns369.opencycle.core.report.YearDays
-import io.github.syns369.opencycle.core.stats.YearStats
 
 /*
  * Chart primitives for the PDF report. Always the light theme: colours are constants here, never Palette getters
@@ -226,6 +227,7 @@ internal fun Canvas.stacked(box: RectF, s: PdfStyle, labels: List<String>, stack
  */
 internal fun Canvas.timeline(
     box: RectF, s: PdfStyle, days: List<LocalDate>, values: List<Int>, line: List<Double>?, band: IntRange?, color: Int,
+    connect: Boolean = false,
 ) {
     val lo = min(values.min(), band?.first ?: Int.MAX_VALUE)
     val hi = max(values.max(), band?.last ?: Int.MIN_VALUE)
@@ -249,7 +251,11 @@ internal fun Canvas.timeline(
         if ((yr - first.year) % every == 0) drawText(yr.toString(), x(LocalDate.of(yr, 7, 1)), plot.bottom + 11f, yp)
     }
     val dot = fill(color)
-    days.forEachIndexed { i, d -> drawCircle(x(d), y(values[i].toDouble()), 2.2f, dot) }
+    if (connect) {
+        val p = stroke(color, 0.7f)
+        for (i in 1 until days.size) drawLine(x(days[i - 1]), y(values[i - 1].toDouble()), x(days[i]), y(values[i].toDouble()), p)
+    }
+    days.forEachIndexed { i, d -> drawCircle(x(d), y(values[i].toDouble()), if (connect) 1.6f else 2.2f, dot) }
     if (line != null && line.size > 1) {
         val p = stroke(PdfColors.INK, 1.2f)
         for (i in 1 until line.size) drawLine(x(days[i - 1]), y(line[i - 1]), x(days[i]), y(line[i]), p)
@@ -257,15 +263,15 @@ internal fun Canvas.timeline(
 }
 
 /** Horizontal bars with labels on the left and values on the right. */
-internal fun Canvas.hbars(box: RectF, s: PdfStyle, labels: List<String>, values: List<Int>, color: Int) {
+internal fun Canvas.hbars(box: RectF, s: PdfStyle, labels: List<String>, values: List<Int>, color: Int, scaleMax: Int? = null, labelWidth: Float? = null) {
     if (values.isEmpty()) return
     val lp = s.paint(8f, PdfColors.INK_SOFT, align = Paint.Align.RIGHT)
     val vp = s.paint(7.5f, PdfColors.MUTED)
-    val labelW = min(box.width() * 0.42f, labels.maxOf { lp.measureText(it) } + 6f)
+    val labelW = labelWidth ?: min(box.width() * 0.42f, labels.maxOf { lp.measureText(it) } + 6f)
     val barL = box.left + labelW
     val barR = box.right - 22f
     val row = box.height() / values.size
-    val top = values.max().toFloat()
+    val top = (scaleMax ?: values.max()).toFloat()
     values.forEachIndexed { i, v ->
         val cy = box.top + row * (i + 0.5f)
         drawText(ellipsize(labels[i], lp, labelW - 6f), barL - 6f, cy + 3f, lp)
@@ -275,25 +281,8 @@ internal fun Canvas.hbars(box: RectF, s: PdfStyle, labels: List<String>, values:
     }
 }
 
-/** Per year: a thin line from shortest to longest cycle and a dot at the median. */
-internal fun Canvas.yearRanges(box: RectF, s: PdfStyle, years: List<YearStats>) {
-    val ticks = rangeTicks(years.minOf { it.shortest }, years.maxOf { it.longest })
-    val plot = RectF(box.left + 24f, box.top + 10f, box.right, box.bottom - 16f)
-    val y0 = ticks.first().toFloat()
-    val span = (ticks.last() - ticks.first()).toFloat()
-    fun y(v: Int) = plot.bottom - (v - y0) / span * plot.height()
-    yAxis(plot, s, ticks)
-    val slot = plot.width() / years.size
-    years.forEachIndexed { i, ys ->
-        val cx = plot.left + slot * (i + 0.5f)
-        drawLine(cx, y(ys.shortest), cx, y(ys.longest), stroke(PdfColors.OUTLINE, 2f))
-        drawCircle(cx, y(ys.medianCycle), 3.2f, fill(PdfColors.ACCENT))
-    }
-    xLabels(plot, s, years.map { it.year.toString() })
-}
-
 /** Rows × columns of shares (0..1, null = nothing logged), darker = more often. */
-internal fun Canvas.heatmap(box: RectF, s: PdfStyle, rows: List<String>, cols: List<String>, shares: List<List<Double?>>) {
+internal fun Canvas.heatmap(box: RectF, s: PdfStyle, rows: List<String>, cols: List<String>, shares: List<List<Double?>>, scaleMax: Double) {
     val lp = s.paint(8f, PdfColors.INK_SOFT, align = Paint.Align.RIGHT)
     val cp = s.paint(7f, PdfColors.MUTED, align = Paint.Align.CENTER)
     val labelW = min(box.width() * 0.32f, rows.maxOf { lp.measureText(it) } + 8f)
@@ -304,7 +293,7 @@ internal fun Canvas.heatmap(box: RectF, s: PdfStyle, rows: List<String>, cols: L
         val top = box.top + r * cellH
         drawText(ellipsize(label, lp, labelW - 8f), gridL - 6f, top + cellH / 2 + 3f, lp)
         shares[r].forEachIndexed { c, v ->
-            val color = if (v == null) PdfColors.EMPTY else PdfColors.heat(v * 2.5) // 40 % and more is the darkest
+            val color = if (v == null) PdfColors.EMPTY else PdfColors.heat(if (scaleMax <= 0.0) 0.0 else v / scaleMax)
             drawRect(gridL + c * cellW + 1f, top + 1f, gridL + (c + 1) * cellW - 1f, top + cellH - 1f, fill(color))
         }
     }
@@ -333,4 +322,86 @@ internal fun Canvas.yearStrips(box: RectF, s: PdfStyle, years: List<YearDays>, m
     val mp = s.paint(7f, PdfColors.MUTED, align = Paint.Align.CENTER)
     val bottom = box.top + years.size * row
     months.forEachIndexed { m, l -> drawText(l, stripL + stripW * (m + 0.5f) / 12f, bottom + 8f, mp) }
+}
+
+/** Colour scale of the heatmap: white to accent, 0 % to [maxShare]. */
+internal fun Canvas.heatLegend(x: Float, y: Float, width: Float, s: PdfStyle, maxShare: Double) {
+    val steps = 40
+    val w = width / steps
+    for (i in 0 until steps) drawRect(x + i * w, y, x + (i + 1) * w + 0.5f, y + 8f, fill(PdfColors.heat(i / (steps - 1.0))))
+    drawRect(x, y, x + width, y + 8f, stroke(PdfColors.OUTLINE, 0.5f))
+    val p = s.paint(7.5f, PdfColors.MUTED)
+    drawText("0 %", x, y + 18f, p)
+    drawText("${(maxShare * 100).toInt()} %", x + width, y + 18f, s.paint(7.5f, PdfColors.MUTED, align = Paint.Align.RIGHT))
+}
+
+/** Bars per cycle length (one slot per day from the shortest to the longest), labels every 5 days, median dashed. */
+internal fun Canvas.histogram(box: RectF, s: PdfStyle, lengths: List<Int>, median: Int?, medianLabel: String?) {
+    val lo = lengths.min()
+    val hi = lengths.max()
+    val counts = (lo..hi).map { l -> lengths.count { it == l } }
+    val ticks = axisTicks(counts.max())
+    val plot = RectF(box.left + 24f, box.top + 14f, box.right, box.bottom - 16f)
+    val top = ticks.last().toFloat()
+    yAxis(plot, s, ticks)
+    val slot = plot.width() / counts.size
+    counts.forEachIndexed { i, c ->
+        val x0 = plot.left + slot * i
+        drawRect(x0 + slot * 0.12f, plot.bottom - c / top * plot.height(), x0 + slot * 0.88f, plot.bottom, fill(PdfColors.FERTILE))
+    }
+    val lp = s.paint(7.5f, PdfColors.MUTED, align = Paint.Align.CENTER)
+    for (l in lo..hi) if (l % 5 == 0) drawText(l.toString(), plot.left + slot * (l - lo + 0.5f), plot.bottom + 11f, lp)
+    if (median != null && medianLabel != null) {
+        val mx = plot.left + slot * (median - lo + 0.5f)
+        val dash = stroke(PdfColors.INK, 0.9f).apply { pathEffect = android.graphics.DashPathEffect(floatArrayOf(3f, 2f), 0f) }
+        drawLine(mx, plot.top - 6f, mx, plot.bottom, dash)
+        drawText(medianLabel, mx + 4f, plot.top - 2f, s.paint(7.5f, PdfColors.INK))
+    }
+}
+
+/** One box per year: whiskers shortest–longest, box between the quartiles, a line at the median. */
+internal fun Canvas.boxPlots(box: RectF, s: PdfStyle, boxes: List<YearBox>) {
+    val ticks = rangeTicks(boxes.minOf { it.min }, boxes.maxOf { it.max })
+    val plot = RectF(box.left + 24f, box.top + 10f, box.right, box.bottom - 16f)
+    val y0 = ticks.first().toFloat()
+    val span = (ticks.last() - ticks.first()).toFloat()
+    fun y(v: Double) = plot.bottom - ((v - y0) / span).toFloat() * plot.height()
+    yAxis(plot, s, ticks)
+    val slot = plot.width() / boxes.size
+    val bw = min(16f, slot * 0.6f)
+    val whisker = stroke(PdfColors.MUTED, 0.7f)
+    for ((i, b) in boxes.withIndex()) {
+        val cx = plot.left + slot * (i + 0.5f)
+        drawLine(cx, y(b.min.toDouble()), cx, y(b.q1), whisker)
+        drawLine(cx, y(b.q3), cx, y(b.max.toDouble()), whisker)
+        drawLine(cx - bw / 4, y(b.min.toDouble()), cx + bw / 4, y(b.min.toDouble()), whisker)
+        drawLine(cx - bw / 4, y(b.max.toDouble()), cx + bw / 4, y(b.max.toDouble()), whisker)
+        val r = RectF(cx - bw / 2, y(b.q3), cx + bw / 2, y(b.q1))
+        drawRect(r, fill(PdfColors.LIGHT))
+        drawRect(r, stroke(PdfColors.ACCENT, 0.7f))
+        drawLine(r.left, y(b.median), r.right, y(b.median), stroke(PdfColors.ACCENT, 1.6f))
+    }
+    xLabels(plot, s, boxes.map { it.year.toString().takeLast(2).let { y -> "’$y" } })
+}
+
+/** 100 % bars per year: positive (green, bottom), neutral, negative; the positive share written above. */
+internal fun Canvas.valenceBars(box: RectF, s: PdfStyle, years: List<Valence>) {
+    val plot = RectF(box.left + 24f, box.top + 14f, box.right, box.bottom - 16f)
+    yAxis(plot, s, listOf(0, 25, 50, 75, 100))
+    val slot = plot.width() / years.size
+    val bw = min(28f, slot * 0.7f)
+    val vp = s.paint(7.5f, PdfColors.INK_SOFT, align = Paint.Align.CENTER)
+    for ((i, v) in years.withIndex()) {
+        val total = (v.positive + v.neutral + v.negative).toFloat()
+        if (total == 0f) continue
+        val cx = plot.left + slot * (i + 0.5f)
+        var base = plot.bottom
+        for ((n, c) in listOf(v.positive to PdfColors.FERTILE, v.neutral to PdfColors.OUTLINE, v.negative to PdfColors.LIGHT)) {
+            val h = n / total * plot.height()
+            drawRect(cx - bw / 2, base - h, cx + bw / 2, base, fill(c))
+            base -= h
+        }
+        drawText("${(v.positive * 100 / total).toInt()} %", cx, plot.top - 3f, vp)
+    }
+    xLabels(plot, s, years.map { it.year.toString() })
 }
