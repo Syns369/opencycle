@@ -9,6 +9,7 @@ The root [README](../README.md) is the public page for future users. This file i
 - Name changed because "Clue" is a registered trademark for the same kind of app. Store title FR "OpenCycle: règles hors ligne", EN "OpenCycle: period tracker".
 - applicationId and Kotlin package are now `io.github.syns369.opencycle` (final once published). An install of the old `org.openclue` is a separate app: move data by backup + restore.
 - Frozen on purpose (old backups stay readable, see `BackupFormatTest.keepsLegacyMagic`): file magic `OPENCLUE`, key labels `openclue-backup-v1`, `openclue-day-v1`, `openclue-settings-v1`. New backups are named `opencycle-….opencycle`; the restore picker accepts any file and checks the magic.
+- GitHub release APKs are signed with a separate key (CN=Syns369, no personal data), not the Play upload key whose certificate carries the legal name: `just apk-github <version>` builds `D:/keys/release/opencycle-<version>.apk` with the `.properties` file named by the user env var `OPENCYCLE_GITHUB_SIGNING` (outside the repo). GitHub and Play installs cannot update each other (Play re-signs with Google's app signing key).
 - Signing env var is now `OPENCYCLE_SIGNING`. Upload key created by the user, outside the repo; signed bundle copied to `D:\keys\release\opencycle-1.1.0.aab`.
 - Play Console: personal developer account "Syns369" created, identity check pending (then phone check). Personal accounts need a closed test with 12 testers for 14 days before production.
 

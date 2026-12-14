@@ -46,6 +46,12 @@ bundle:
     ./gradlew.bat bundleRelease
     Write-Host "AAB: app/build/outputs/bundle/release/app-release.aab"
 
+# Release APK for GitHub releases, signed with the separate GitHub key named by OPENCYCLE_GITHUB_SIGNING (not the Play upload key)
+apk-github version:
+    $f = [Environment]::GetEnvironmentVariable('OPENCYCLE_GITHUB_SIGNING','User'); if ($env:OPENCYCLE_GITHUB_SIGNING) { $f = $env:OPENCYCLE_GITHUB_SIGNING }; if (-not $f) { throw 'Set OPENCYCLE_GITHUB_SIGNING to the GitHub signing .properties file (kept outside the repo)' }; $env:OPENCYCLE_SIGNING = $f; ./gradlew.bat assembleRelease; if ($LASTEXITCODE) { exit 1 }
+    New-Item -ItemType Directory -Force D:/keys/release | Out-Null; Copy-Item app/build/outputs/apk/release/app-release.apk "D:/keys/release/opencycle-{{version}}.apk" -Force
+    & "{{ANDROID_HOME}}/build-tools/36.1.0/apksigner.bat" verify --print-certs "D:/keys/release/opencycle-{{version}}.apk" | Select-String 'DN'
+
 # Print the permissions of the debug and release APKs (fails on INTERNET or ACCESS_NETWORK_STATE)
 permissions: build release
     $bt = Get-ChildItem "{{ANDROID_HOME}}/build-tools/36.1.0/aapt2.exe"; foreach ($a in 'app/build/outputs/apk/debug/app-debug.apk','app/build/outputs/apk/release/app-release-unsigned.apk') { Write-Host "== $a"; $out = & $bt.FullName dump permissions $a; $out; foreach ($p in 'android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE') { if ($out | Select-String $p -SimpleMatch) { throw "$p found in $a" } } }
