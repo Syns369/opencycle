@@ -52,6 +52,10 @@ apk-github version:
     New-Item -ItemType Directory -Force D:/keys/release | Out-Null; Copy-Item app/build/outputs/apk/release/app-release.apk "D:/keys/release/opencycle-{{version}}.apk" -Force
     & "{{ANDROID_HOME}}/build-tools/36.1.0/apksigner.bat" verify --print-certs "D:/keys/release/opencycle-{{version}}.apk" | Select-String 'DN'
 
+# Start the test emulator (AVD "shots"); its system image lives in the Android Studio SDK under LOCALAPPDATA
+emulator:
+    $sdk = "$env:LOCALAPPDATA/Android/Sdk"; $env:ANDROID_SDK_ROOT = $sdk; $env:ANDROID_HOME = $sdk; Start-Process "$sdk/emulator/emulator.exe" -ArgumentList '-avd','shots','-no-snapshot','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect'
+
 # Print the permissions of the debug and release APKs (fails on INTERNET or ACCESS_NETWORK_STATE)
 permissions: build release
     $bt = Get-ChildItem "{{ANDROID_HOME}}/build-tools/36.1.0/aapt2.exe"; foreach ($a in 'app/build/outputs/apk/debug/app-debug.apk','app/build/outputs/apk/release/app-release-unsigned.apk') { Write-Host "== $a"; $out = & $bt.FullName dump permissions $a; $out; foreach ($p in 'android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE') { if ($out | Select-String $p -SimpleMatch) { throw "$p found in $a" } } }
