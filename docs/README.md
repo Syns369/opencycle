@@ -10,6 +10,7 @@ The root [README](../README.md) is the public page for future users. This file i
 - Spec `docs/superpowers/specs/2026-12-14-pdf-report-design.md`, plan `docs/superpowers/plans/2026-12-14-pdf-report.md`.
 - Code: `core/report/Report.kt` (pure model, `MedicalReportTest`, `FullReportTest` with made-up data), `ui/report/PdfCharts.kt` + `ReportPdf.kt` (Android `PdfDocument`, charts drawn on its Canvas, A4, always light colours as constants, app fonts), `ui/report/ChartScale.kt` (axis ticks, `ChartScaleTest`), `SettingsViewModel.exportPdf`.
 - The PDF uses the screen's `Resources` so it follows the app language. Checked on the `shots` emulator (made-up export): EN and FR, both formats, and an empty app (all charts "Not enough data yet", no crash). Drawing has no unit test (no Robolectric): check it visually after any change by pulling the PDF with adb and rendering it (PyMuPDF).
+- Realistic test data: a made-up Clue export whose statistics follow a real one, built by a local script that reads the real export and prints only counts (script and output in the session scratchpad, never in the repo). Never render or view the real export itself.
 - With a phone plugged in as well as the emulator, every adb command needs `-s emulator-5554`, or it waits forever.
 
 ## Renamed OpenClue -> OpenCycle, 1.1.0 (2026-12-14)

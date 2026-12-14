@@ -370,7 +370,13 @@
     <string name="report_page">%1$d / %2$d</string>
     <string name="report_range">%1$s – %2$s</string>
     <string name="report_made">Créé le %s</string>
-    <string name="report_other">Autre</string>
+    <string name="report_median">médiane %d j</string>
+    <string name="report_mood_valence">Humeur : part des ressentis positifs</string>
+    <string name="report_positive">Positif</string>
+    <string name="report_neutral">Neutre</string>
+    <string name="report_negative">Négatif</string>
+    <string name="report_method_title">Comment lire ce rapport</string>
+    <string name="report_method">Un cycle va du premier jour des règles à la veille des suivantes. Les cycles où des règles n\'ont probablement pas été notées, et ceux que tu as écartés, ne comptent pas dans les chiffres. Les médianes sont utilisées plutôt que les moyennes : un cycle inhabituel ne les fait pas bouger. Les pages suivantes montrent la durée des cycles, les règles, les symptômes les plus notés, le moment du cycle où ils arrivent, les règles année par année, puis le sommeil et l\'humeur.</string>
     <string name="report_no_data">Pas encore assez de données</string>
     <string name="report_days">%d j</string>
     <string name="report_days_range">%1$d–%2$d j</string>
@@ -396,7 +402,7 @@
     <string name="report_lengths_title">Durée des cycles</string>
     <string name="report_lengths_sub">Chaque point est un cycle ; la ligne est la médiane des 6 derniers cycles</string>
     <string name="report_lengths_dist">Fréquence de chaque durée</string>
-    <string name="report_lengths_year">Par année : plus court, médiane, plus long</string>
+    <string name="report_lengths_year">Par année : plus court, quartiles, médiane, plus long</string>
     <string name="report_periods_title">Les règles : durée et flux</string>
     <string name="report_periods_sub">Flux noté chaque jour : léger, moyen, abondant, spotting</string>
     <string name="report_periods_year">Jours de règles par année, par flux</string>

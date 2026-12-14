@@ -15,8 +15,6 @@ import io.github.syns369.opencycle.R
 import io.github.syns369.opencycle.core.model.Flow
 import io.github.syns369.opencycle.core.report.FullReport
 import io.github.syns369.opencycle.core.report.MedicalReport
-import io.github.syns369.opencycle.core.report.OTHER_OPTION
-import io.github.syns369.opencycle.core.report.keepTop
 import io.github.syns369.opencycle.core.report.PeriodBar
 import io.github.syns369.opencycle.core.stats.Alert
 import io.github.syns369.opencycle.core.stats.Phase
@@ -195,10 +193,12 @@ fun writeFullPdf(out: OutputStream, r: FullReport, res: Resources, made: LocalDa
             dayRange(res, f.shortest, f.longest) to res.getString(R.string.stats_tile_range),
             r.periodDays.toString() to res.getString(R.string.report_tile_period_days),
         ))
-        val y = section(s, res.getString(R.string.report_days_per_year), CONTENT_TOP + 150f)
+        var y = section(s, res.getString(R.string.report_days_per_year), CONTENT_TOP + 150f)
         val chart = RectF(MARGIN, y, RIGHT, y + 230f)
         if (r.daysPerYear.isEmpty()) noData(chart, s, noData)
         else bars(chart, s, r.daysPerYear.map { it.first.toString() }, r.daysPerYear.map { it.second }, PdfColors.ACCENT)
+        y = section(s, res.getString(R.string.report_method_title), chart.bottom + 30f)
+        paragraph(res.getString(R.string.report_method), MARGIN, y, WIDTH, s.paint(9.5f, PdfColors.INK_SOFT))
     }
 
     p.page(res.getString(R.string.report_lengths_title), res.getString(R.string.report_lengths_sub)) {
@@ -209,14 +209,11 @@ fun writeFullPdf(out: OutputStream, r: FullReport, res: Resources, made: LocalDa
         val half = (WIDTH - 20f) / 2
         var y = section(s, res.getString(R.string.report_lengths_dist), top.bottom + 40f)
         val left = RectF(MARGIN, y, MARGIN + half, y + 240f)
-        if (r.cycles.isEmpty()) noData(left, s, noData) else {
-            val lengths = r.cycles.map { it.length }
-            val span = lengths.min()..lengths.max()
-            bars(left, s, span.map { if (it % 5 == 0) it.toString() else "" }, span.map { l -> lengths.count { it == l } }, PdfColors.FERTILE)
-        }
+        if (r.cycles.isEmpty()) noData(left, s, noData)
+        else histogram(left, s, r.cycles.map { it.length }, f.medianCycle, f.medianCycle?.let { res.getString(R.string.report_median, it) })
         drawText(res.getString(R.string.report_lengths_year), MARGIN + half + 20f, y - 9f, s.paint(11.5f, face = s.bodyBold))
         val right = RectF(MARGIN + half + 20f, y, RIGHT, y + 240f)
-        if (r.years.isEmpty()) noData(right, s, noData) else yearRanges(right, s, r.years)
+        if (r.yearBoxes.isEmpty()) noData(right, s, noData) else boxPlots(right, s, r.yearBoxes)
     }
 
     p.page(res.getString(R.string.report_periods_title), res.getString(R.string.report_periods_sub)) {
@@ -228,12 +225,13 @@ fun writeFullPdf(out: OutputStream, r: FullReport, res: Resources, made: LocalDa
         y = section(s, res.getString(R.string.report_periods_length), top.bottom + 24f)
         val bottom = RectF(MARGIN, y, RIGHT, y + 220f)
         if (r.periods.size < 2) noData(bottom, s, noData)
-        else timeline(bottom, s, r.periods.map { it.start }, r.periods.map { it.length }, null, null, PdfColors.MEDIUM)
+        else timeline(bottom, s, r.periods.map { it.start }, r.periods.map { it.length }, null, null, PdfColors.MEDIUM, connect = true)
     }
 
     // Most logged symptoms: two columns of small bar charts, continued on new pages when needed.
     val title = res.getString(R.string.report_symptoms_title)
-    val boxes = r.categories.map { c -> c to (26f + 15f * c.top.size) }
+    val boxes = r.categories.map { c -> c to (22f + 13f * c.top.size) }
+    val shared = r.categories.maxOfOrNull { c -> c.top.maxOfOrNull { it.days } ?: 0 } ?: 0
     var start = 0
     var first = true
     do {
@@ -247,7 +245,7 @@ fun writeFullPdf(out: OutputStream, r: FullReport, res: Resources, made: LocalDa
             if (colY[col] + h > CONTENT_BOTTOM) break
             val x = MARGIN + col * (colW + 24f)
             placed += Triple(i, RectF(x, colY[col], x + colW, colY[col] + h), col)
-            colY[col] += h + 14f
+            colY[col] += h + 10f
             i++
         }
         if (placed.isEmpty() && i < boxes.size) i++ // a single box taller than a page: skip it rather than loop
@@ -258,9 +256,10 @@ fun writeFullPdf(out: OutputStream, r: FullReport, res: Resources, made: LocalDa
             for ((idx, box, _) in slice) {
                 val c = boxes[idx].first
                 val head = s.paint(10.5f, face = s.bodyBold)
-                drawText(ellipsize(categoryLabel(res, c.tag), head, box.width()), box.left, box.top + 10f, head)
-                hbars(RectF(box.left, box.top + 18f, box.right, box.bottom), s,
-                    c.top.map { optionLabel(res, c.tag, it.option) }, c.top.map { it.days }, PdfColors.SERIES[idx % PdfColors.SERIES.size])
+                drawText(ellipsize(categoryLabel(res, c.tag), head, box.width()), box.left, box.top + 9f, head)
+                hbars(RectF(box.left, box.top + 14f, box.right, box.bottom), s,
+                    c.top.map { optionLabel(res, c.tag, it.option) }, c.top.map { it.days }, PdfColors.SERIES[idx % PdfColors.SERIES.size],
+                    scaleMax = shared, labelWidth = box.width() * 0.36f)
             }
         }
         first = false
@@ -272,10 +271,12 @@ fun writeFullPdf(out: OutputStream, r: FullReport, res: Resources, made: LocalDa
         val box = RectF(MARGIN, CONTENT_TOP + 10f, RIGHT, CONTENT_TOP + 10f + 26f * maxOf(1, h.rows.size) + 14f)
         if (h.rows.isEmpty()) noData(RectF(MARGIN, CONTENT_TOP, RIGHT, CONTENT_TOP + 80f), s, noData) else {
             val cols = (0 until 10).map { "${it * 3 + 1}–${it * 3 + 3}" } + "31+"
-            heatmap(box, s, h.rows.mapIndexed { i, (t, o) -> "${symptomName(res, t, o)} (${h.rowTotals[i]})" }, cols, h.shares)
-            var y = box.bottom + 8f
+            val maxShare = h.shares.flatten().filterNotNull().maxOrNull() ?: 0.0
+            heatmap(box, s, h.rows.mapIndexed { i, (t, o) -> "${symptomName(res, t, o)} (${h.rowTotals[i]})" }, cols, h.shares, maxShare)
+            val y = box.bottom + 8f
             drawText(res.getString(R.string.report_heatmap_axis), MARGIN + WIDTH / 2, y + 6f, s.paint(8.5f, PdfColors.MUTED, align = Paint.Align.CENTER))
-            note(s, res.getString(R.string.report_heatmap_note), y + 16f)
+            heatLegend(MARGIN + WIDTH / 2 - 90f, y + 18f, 180f, s, maxShare)
+            note(s, res.getString(R.string.report_heatmap_note), y + 48f)
         }
     }
 
@@ -290,21 +291,21 @@ fun writeFullPdf(out: OutputStream, r: FullReport, res: Resources, made: LocalDa
     val moodDays = r.mood.sumOf { it.second.values.sum() }
     if (sleepDays + moodDays >= SLEEP_MOOD_MIN_DAYS) {
         p.page(res.getString(R.string.report_sleep_title), res.getString(R.string.report_sleep_sub)) {
-            var y = CONTENT_TOP
-            // At most SLEEP_MOOD_OPTIONS options each (Clue imports add many moods), the rest as "Other".
-            for ((tag, data, label) in listOf(
-                Triple("sleep", keepTop(r.sleep, SLEEP_MOOD_OPTIONS), R.string.report_sleep),
-                Triple("mood", keepTop(r.mood, SLEEP_MOOD_OPTIONS), R.string.report_mood),
-            )) {
-                y = section(s, res.getString(label), y)
-                val options = data.flatMap { it.second.keys }.distinct().sortedBy { it == OTHER_OPTION }
-                y = legend(MARGIN, y + 6f, s, options.mapIndexed { i, o -> PdfColors.SERIES[i % PdfColors.SERIES.size] to (if (o == OTHER_OPTION) res.getString(R.string.report_other) else optionLabel(res, tag, o)) }) + 4f
-                val box = RectF(MARGIN, y, RIGHT, y + 230f)
-                if (data.isEmpty()) noData(box, s, noData)
-                else stacked(box, s, data.map { it.first.toString() }, data.map { (_, m) -> options.map { m[it] ?: 0 }.toIntArray() },
-                    options.indices.map { PdfColors.SERIES[it % PdfColors.SERIES.size] })
-                y = box.bottom + 24f
-            }
+            var y = section(s, res.getString(R.string.report_sleep), CONTENT_TOP)
+            val sleepOptions = r.sleep.flatMap { it.second.keys }.distinct()
+            val sleepColor = { o: String -> when (o) { "bad" -> PdfColors.MEDIUM; "ok" -> PdfColors.OUTLINE; "good" -> PdfColors.FERTILE; else -> PdfColors.SERIES[3] } }
+            y = legend(MARGIN, y + 6f, s, sleepOptions.map { sleepColor(it) to optionLabel(res, "sleep", it) }) + 4f
+            val sleepBox = RectF(MARGIN, y, RIGHT, y + 190f)
+            if (r.sleep.isEmpty()) noData(sleepBox, s, noData)
+            else stacked(sleepBox, s, r.sleep.map { it.first.toString() }, r.sleep.map { (_, m) -> sleepOptions.map { m[it] ?: 0 }.toIntArray() }, sleepOptions.map(sleepColor))
+            y = section(s, res.getString(R.string.report_mood_valence), sleepBox.bottom + 24f)
+            y = legend(MARGIN, y + 6f, s, listOf(
+                PdfColors.FERTILE to res.getString(R.string.report_positive),
+                PdfColors.OUTLINE to res.getString(R.string.report_neutral),
+                PdfColors.LIGHT to res.getString(R.string.report_negative),
+            )) + 4f
+            val valBox = RectF(MARGIN, y, RIGHT, y + 170f)
+            if (r.moodValence.all { it.positive + it.neutral + it.negative == 0 }) noData(valBox, s, noData) else valenceBars(valBox, s, r.moodValence)
         }
     }
     p.write(out)

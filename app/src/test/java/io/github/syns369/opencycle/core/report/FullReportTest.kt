@@ -110,15 +110,44 @@ class FullReportTest {
         assertEquals(TODAY, r.to)
     }
 
-    @Test fun keepTopMergesTheRestIntoOther() {
-        val data = listOf(
-            2025 to mapOf("a" to 5, "b" to 4, "c" to 1),
-            2026 to mapOf("a" to 1, "b" to 1, "d" to 9, "e" to 2),
+    @Test fun normalAndNoSexAreNotSymptoms() {
+        assertTrue(!isSymptom("hair", "normal"))
+        assertTrue(!isSymptom("sex_life", "no_sex_today"))
+        assertTrue(isSymptom("sex_life", "high_sex_drive"))
+        // Clue categories are stored under their display name.
+        assertTrue(!isSymptom("Sex life", "No sex today"))
+        assertTrue(!isSymptom("Hair", "ok_hair"))
+        assertTrue(!isSymptom("hair", "good_hair"))
+        assertTrue(isSymptom("hair", "bad_hair"))
+    }
+
+    @Test fun yearBoxesQuartiles() {
+        // 2025 cycles: 24, 26, 28, 30, 40 (the 6th start begins the ongoing cycle)
+        val s = starts(LocalDate.parse("2025-01-05"), listOf(24, 26, 28, 30, 40))
+        val box = fullReport(history(s, until = LocalDate.parse("2025-12-31")), TODAY, emptySet()).yearBoxes.single()
+        assertEquals(2025, box.year)
+        assertEquals(24, box.min)
+        assertEquals(26.0, box.q1, 1e-9)
+        assertEquals(28.0, box.median, 1e-9)
+        assertEquals(30.0, box.q3, 1e-9)
+        assertEquals(40, box.max)
+    }
+
+    @Test fun moodValencePerYear() {
+        val e = listOf(
+            DayEntry(LocalDate.parse("2025-03-01").toEpochDay(), tags = mapOf("mood" to listOf("happy", "calm"))),
+            DayEntry(LocalDate.parse("2025-03-02").toEpochDay(), tags = mapOf("mood" to listOf("sad"))),
+            DayEntry(LocalDate.parse("2025-03-03").toEpochDay(), tags = mapOf("mood" to listOf("indifferent", "my_own"))),
+            DayEntry(LocalDate.parse("2026-01-01").toEpochDay(), tags = mapOf("mood" to listOf("irritable"))),
         )
-        // Totals: d 9, a 6, b 5, e 2, c 1 -> keep d, a; b, e, c go to OTHER_OPTION.
-        val kept = keepTop(data, 2)
-        assertEquals(mapOf("a" to 5, OTHER_OPTION to 5), kept[0].second)
-        assertEquals(mapOf("a" to 1, "d" to 9, OTHER_OPTION to 3), kept[1].second)
-        assertEquals(data, keepTop(data, 5))
+        val v = fullReport(e, TODAY, emptySet()).moodValence
+        assertEquals(listOf(Valence(2025, positive = 2, neutral = 1, negative = 1), Valence(2026, 0, 0, 1)), v)
+    }
+
+    @Test fun sleepOptionsInFixedOrder() {
+        val e = listOf("good", "bad", "ok", "good").mapIndexed { i, o ->
+            DayEntry(LocalDate.parse("2025-03-01").plusDays(i.toLong()).toEpochDay(), tags = mapOf("sleep" to listOf(o)))
+        }
+        assertEquals(listOf("bad", "ok", "good"), fullReport(e, TODAY, emptySet()).sleep.single().second.keys.toList())
     }
 }
