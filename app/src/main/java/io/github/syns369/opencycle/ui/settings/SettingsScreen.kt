@@ -12,6 +12,9 @@ import io.github.syns369.opencycle.core.model.AppLanguage
 import io.github.syns369.opencycle.ui.Languages
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
+import io.github.syns369.opencycle.ui.report.ReportKind
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -78,12 +81,20 @@ fun SettingsScreen(
         enableAfterPick = false
     }
     var exportAsked by rememberSaveable { mutableStateOf(false) }
+    var reportAsked by rememberSaveable { mutableStateOf(false) }
+    var reportKind by rememberSaveable { mutableStateOf<ReportKind?>(null) }
+    val reportBusy by sv.reportBusy.collectAsState()
     var confirmChange by rememberSaveable { mutableStateOf(false) }
     var themeAsked by rememberSaveable { mutableStateOf(false) }
     var languageAsked by rememberSaveable { mutableStateOf(false) }
     val language = Languages.current(LocalContext.current)
     val jsonSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.JSON.mime)) { sv.export(it, ExportFormat.JSON) }
     val csvSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.CSV.mime)) { sv.export(it, ExportFormat.CSV) }
+    // The kind survives the system save dialog in reportKind; resources carry the app language into the PDF.
+    val pdfSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        reportKind?.let { sv.exportPdf(uri, it, resources) }
+        reportKind = null
+    }
 
     val clueUi by sv.clueState.collectAsState()
     val clueOpener = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { sv.startClueImport(it) }
@@ -154,6 +165,12 @@ fun SettingsScreen(
                 RowDivider()
                 SettingsRow(stringResource(R.string.settings_export), stringResource(R.string.settings_export_sub), onClick = { if (sv.canExport()) exportAsked = true })
                 RowDivider()
+                SettingsRow(
+                    stringResource(R.string.settings_report), stringResource(R.string.settings_report_sub),
+                    onClick = { if (!reportBusy && sv.canExport()) reportAsked = true },
+                    trailing = if (reportBusy) { { CircularProgressIndicator(Modifier.size(20.dp), color = Palette.Accent, strokeWidth = 2.dp) } } else null,
+                )
+                RowDivider()
                 SettingsRow(stringResource(R.string.settings_categories), onClick = onCategories)
                 RowDivider()
                 SettingsSwitchRow(
@@ -208,6 +225,28 @@ fun SettingsScreen(
             },
         )
     }
+    if (reportAsked) {
+        ReportDialog(
+            onPick = { reportKind = it; reportAsked = false },
+            onDismiss = { reportAsked = false },
+        )
+    }
+    if (reportKind != null && !reportAsked) {
+        // Same warning as the CSV/JSON export, then the save dialog.
+        AlertDialog(
+            onDismissRequest = { reportKind = null },
+            title = { Text(stringResource(R.string.export_warning_title)) },
+            text = { Text(stringResource(R.string.export_warning)) },
+            confirmButton = {
+                Row {
+                    TextButton(onClick = { reportKind = null }) { Text(stringResource(R.string.common_cancel), color = Palette.InkSoft) }
+                    TextButton(onClick = { pdfSaver.launch(resources.getString(R.string.report_file_name, LocalDate.now().toString())) }) {
+                        Text(stringResource(R.string.common_ok), color = Palette.AccentText)
+                    }
+                }
+            },
+        )
+    }
     if (confirmChange) {
         ChangePhraseDialog(
             onConfirm = {
@@ -233,6 +272,35 @@ private fun themeLabel(mode: ThemeMode): Int = when (mode) {
     ThemeMode.SYSTEM -> R.string.settings_theme_system
     ThemeMode.LIGHT -> R.string.settings_theme_light
     ThemeMode.DARK -> R.string.settings_theme_dark
+}
+
+/** The two report formats, each a full-width row with its subtitle. */
+@Composable
+private fun ReportDialog(onPick: (ReportKind) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.report_choice_title)) },
+        text = {
+            Column {
+                for ((kind, title, sub) in listOf(
+                    Triple(ReportKind.MEDICAL, R.string.report_choice_medical, R.string.report_choice_medical_sub),
+                    Triple(ReportKind.FULL, R.string.report_choice_full, R.string.report_choice_full_sub),
+                )) {
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Button) { onPick(kind) }.padding(vertical = 8.dp, horizontal = 4.dp),
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Text(stringResource(title), color = Palette.Ink, fontFamily = BodyFont, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                        Text(stringResource(sub), color = Palette.InkMuted, fontFamily = BodyFont, fontSize = 13.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = Palette.InkSoft) }
+        },
+    )
 }
 
 /** Mockups ReglagesTheme / ReglagesLangue: radio rows (whole row is the 48 dp target), "Close". Picking applies at once. */

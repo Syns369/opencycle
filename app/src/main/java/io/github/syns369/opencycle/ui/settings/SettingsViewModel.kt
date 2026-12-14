@@ -2,6 +2,7 @@
 package io.github.syns369.opencycle.ui.settings
 
 import android.app.Application
+import android.content.res.Resources
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -26,7 +27,12 @@ import io.github.syns369.opencycle.backup.BackupScheduler
 import io.github.syns369.opencycle.backup.ignoring
 import io.github.syns369.opencycle.core.model.CategoryCheck
 import io.github.syns369.opencycle.core.model.validateCustomCategory
+import io.github.syns369.opencycle.core.report.fullReport
+import io.github.syns369.opencycle.core.report.medicalReport
 import io.github.syns369.opencycle.data.Settings
+import io.github.syns369.opencycle.ui.report.ReportKind
+import io.github.syns369.opencycle.ui.report.writeFullPdf
+import io.github.syns369.opencycle.ui.report.writeMedicalPdf
 import io.github.syns369.opencycle.importer.ClueImportResult
 import io.github.syns369.opencycle.importer.ClueNoteLabels
 import io.github.syns369.opencycle.importer.NotAClueExportException
@@ -276,6 +282,51 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         if (!repo.hasUnreadableData) return true
         messages.trySend(R.string.export_refused_unreadable)
         return false
+    }
+
+    private val _reportBusy = MutableStateFlow(false)
+    val reportBusy: StateFlow<Boolean> = _reportBusy
+
+    /**
+     * Writes the PDF report to [uri]. [res] carries the app language (from the screen). Same refusals and cleanup as
+     * [export]: the PDF is not encrypted either.
+     */
+    fun exportPdf(uri: Uri?, kind: ReportKind, res: Resources) {
+        if (uri == null) return
+        if (repo.hasUnreadableData) {
+            ignoring { DocumentsContract.deleteDocument(resolver, uri) }
+            messages.trySend(R.string.export_refused_unreadable)
+            return
+        }
+        _reportBusy.value = true
+        viewModelScope.launch {
+            val ok = try {
+                val entries = repo.entries.value.values
+                val settings = repo.settings.value
+                val confirmed = settings.confirmedCycles.mapTo(HashSet()) { LocalDate.ofEpochDay(it) }
+                val today = LocalDate.now()
+                withContext(Dispatchers.IO) {
+                    val out = resolver.openOutputStream(uri, "w") ?: throw java.io.IOException("no stream")
+                    out.use {
+                        when (kind) {
+                            ReportKind.MEDICAL -> writeMedicalPdf(
+                                it, medicalReport(entries, today, confirmed, settings.alertsDisabled), res, today, settings.alertsDisabled,
+                            )
+                            ReportKind.FULL -> writeFullPdf(it, fullReport(entries, today, confirmed), res, today)
+                        }
+                    }
+                }
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ignoring { DocumentsContract.deleteDocument(resolver, uri) }
+                false
+            } finally {
+                _reportBusy.value = false
+            }
+            messages.trySend(if (ok) R.string.report_done else R.string.report_failed)
+        }
     }
 
     fun export(uri: Uri?, format: ExportFormat) {
