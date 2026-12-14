@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.syns369.opencycle.ui.log
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.syns369.opencycle.R
@@ -158,11 +159,24 @@ val clueOptionLabels: Map<Pair<String, String>, Int> = mapOf(
     ("iud" to "thread_checked") to R.string.clue_opt_iud_thread_checked,
 )
 
+/** String resource for a category id, built-in or Clue; null for a custom category. */
+fun categoryLabelRes(categoryId: String): Int? = categoryLabels[categoryId] ?: clueCategoryLabels[normId(categoryId)]
+
+/** String resource for an option, built-in or Clue; null for a custom option. */
+fun optionLabelRes(categoryId: String, optionId: String): Int? =
+    optionLabels[categoryId to optionId] ?: clueOptionLabels[normId(categoryId) to normId(optionId)]
+
 @Composable
-fun categoryLabel(categoryId: String): String =
-    (categoryLabels[categoryId] ?: clueCategoryLabels[normId(categoryId)])?.let { stringResource(it) } ?: displayName(categoryId)
+fun categoryLabel(categoryId: String): String = categoryLabelRes(categoryId)?.let { stringResource(it) } ?: displayName(categoryId)
 
 @Composable
 fun optionLabel(categoryId: String, optionId: String): String =
-    (optionLabels[categoryId to optionId] ?: clueOptionLabels[normId(categoryId) to normId(optionId)])?.let { stringResource(it) }
-        ?: displayName(optionId)
+    optionLabelRes(categoryId, optionId)?.let { stringResource(it) } ?: displayName(optionId)
+
+/** Same as [categoryLabel], outside Compose (the PDF report). [res] carries the app language. */
+fun categoryLabel(res: Resources, categoryId: String): String =
+    categoryLabelRes(categoryId)?.let { res.getString(it) } ?: displayName(categoryId)
+
+/** Same as [optionLabel], outside Compose. */
+fun optionLabel(res: Resources, categoryId: String, optionId: String): String =
+    optionLabelRes(categoryId, optionId)?.let { res.getString(it) } ?: displayName(optionId)

@@ -132,6 +132,10 @@ Sources and figures: [research report](../reports/cycle-prediction-algorithms.md
 ### Design
 - Mockups v2 for Android: home, daily log, calendar, statistics, first launch (6 words, print/copy), settings and backups. A look of its own, not a copy of Clue.
 
+### PDF report (2026-12-14)
+
+Two formats made on the phone, nothing sent anywhere. Medical: key figures, cycle lengths with the 24–38 day band, alerts (left out when turned off in Settings, said so), each period by flow, symptoms that come back (phase-based, counted in cycles, as on the History screen). Full: summary, cycle lengths with a 6-cycle rolling median, periods per year by flow, most logged options per category, a heatmap of the 10 most logged symptoms by cycle day (3-day blocks, then 31+), a year-by-year period calendar, sleep and mood. "Symptoms" leave out sleep and neutral answers (pain_free, clear skin, normal energy or libido, ok, none, good, fine); pain comes first. Same complete OK/CONFIRMED cycles as the statistics. The PDF is always light and not encrypted. No IUD or weight pages: the app records neither.
+
 ## Left to the developer
 Gradle project structure, Room schema (`days(date, encrypted_content, updated_at)` + `settings`), exact `.opencycle` file format, word lists, tests (encryption round-trip, backup → restore, predictions), `just` recipes (build, tests, install on the phone via adb).
 
