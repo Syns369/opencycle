@@ -15,6 +15,8 @@ import io.github.syns369.opencycle.R
 import io.github.syns369.opencycle.core.model.Flow
 import io.github.syns369.opencycle.core.report.FullReport
 import io.github.syns369.opencycle.core.report.MedicalReport
+import io.github.syns369.opencycle.core.report.OTHER_OPTION
+import io.github.syns369.opencycle.core.report.keepTop
 import io.github.syns369.opencycle.core.report.PeriodBar
 import io.github.syns369.opencycle.core.stats.Alert
 import io.github.syns369.opencycle.core.stats.Phase
@@ -34,6 +36,9 @@ private const val WIDTH = PAGE_W - 2 * MARGIN
 
 /** Minimum days of sleep or mood logs for the full report's last page. */
 internal const val SLEEP_MOOD_MIN_DAYS = 10
+
+/** Options shown per chart on that page, within the 8 series colours (the 8th is "Other"). */
+internal const val SLEEP_MOOD_OPTIONS = 7
 
 /** Collects pages, then writes them with "page n / total" footers. */
 private class Pages(private val res: Resources, val s: PdfStyle, private val period: String) {
@@ -252,7 +257,8 @@ fun writeFullPdf(out: OutputStream, r: FullReport, res: Resources, made: LocalDa
             if (r.categories.isEmpty()) noData(RectF(MARGIN, CONTENT_TOP, RIGHT, CONTENT_TOP + 80f), s, noData)
             for ((idx, box, _) in slice) {
                 val c = boxes[idx].first
-                drawText(categoryLabel(res, c.tag), box.left, box.top + 10f, s.paint(10.5f, face = s.bodyBold))
+                val head = s.paint(10.5f, face = s.bodyBold)
+                drawText(ellipsize(categoryLabel(res, c.tag), head, box.width()), box.left, box.top + 10f, head)
                 hbars(RectF(box.left, box.top + 18f, box.right, box.bottom), s,
                     c.top.map { optionLabel(res, c.tag, it.option) }, c.top.map { it.days }, PdfColors.SERIES[idx % PdfColors.SERIES.size])
             }
@@ -285,10 +291,14 @@ fun writeFullPdf(out: OutputStream, r: FullReport, res: Resources, made: LocalDa
     if (sleepDays + moodDays >= SLEEP_MOOD_MIN_DAYS) {
         p.page(res.getString(R.string.report_sleep_title), res.getString(R.string.report_sleep_sub)) {
             var y = CONTENT_TOP
-            for ((tag, data, label) in listOf(Triple("sleep", r.sleep, R.string.report_sleep), Triple("mood", r.mood, R.string.report_mood))) {
+            // At most SLEEP_MOOD_OPTIONS options each (Clue imports add many moods), the rest as "Other".
+            for ((tag, data, label) in listOf(
+                Triple("sleep", keepTop(r.sleep, SLEEP_MOOD_OPTIONS), R.string.report_sleep),
+                Triple("mood", keepTop(r.mood, SLEEP_MOOD_OPTIONS), R.string.report_mood),
+            )) {
                 y = section(s, res.getString(label), y)
-                val options = data.flatMap { it.second.keys }.distinct()
-                y = legend(MARGIN, y + 6f, s, options.mapIndexed { i, o -> PdfColors.SERIES[i % PdfColors.SERIES.size] to optionLabel(res, tag, o) }) + 4f
+                val options = data.flatMap { it.second.keys }.distinct().sortedBy { it == OTHER_OPTION }
+                y = legend(MARGIN, y + 6f, s, options.mapIndexed { i, o -> PdfColors.SERIES[i % PdfColors.SERIES.size] to (if (o == OTHER_OPTION) res.getString(R.string.report_other) else optionLabel(res, tag, o)) }) + 4f
                 val box = RectF(MARGIN, y, RIGHT, y + 230f)
                 if (data.isEmpty()) noData(box, s, noData)
                 else stacked(box, s, data.map { it.first.toString() }, data.map { (_, m) -> options.map { m[it] ?: 0 }.toIntArray() },

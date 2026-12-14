@@ -251,3 +251,18 @@ fun fullReport(entries: Collection<DayEntry>, today: LocalDate, confirmed: Set<L
         mood = perYear(entries, "mood"),
     )
 }
+
+/** Key standing for the options merged by [keepTop]. */
+const val OTHER_OPTION = "__other"
+
+/** Keeps the [n] options with the most days over all years; the others are summed into [OTHER_OPTION]. */
+fun keepTop(data: List<Pair<Int, Map<String, Int>>>, n: Int): List<Pair<Int, Map<String, Int>>> {
+    val totals = mutableMapOf<String, Int>()
+    for ((_, m) in data) for ((k, v) in m) totals.merge(k, v, Int::plus)
+    if (totals.size <= n) return data
+    val kept = totals.entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).take(n).map { it.key }.toSet()
+    return data.map { (year, m) ->
+        val other = m.filterKeys { it !in kept }.values.sum()
+        year to (m.filterKeys { it in kept } + if (other > 0) mapOf(OTHER_OPTION to other) else emptyMap())
+    }
+}

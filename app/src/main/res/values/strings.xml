@@ -370,6 +370,7 @@
     <string name="report_page">%1$d / %2$d</string>
     <string name="report_range">%1$s – %2$s</string>
     <string name="report_made">Made on %s</string>
+    <string name="report_other">Other</string>
     <string name="report_no_data">Not enough data yet</string>
     <string name="report_days">%d d</string>
     <string name="report_days_range">%1$d–%2$d d</string>

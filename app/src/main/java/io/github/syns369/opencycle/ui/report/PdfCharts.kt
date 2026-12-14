@@ -132,16 +132,21 @@ internal fun Canvas.tiles(box: RectF, s: PdfStyle, items: List<Pair<String, Stri
     }
 }
 
-/** A small coloured square and its label per item, left to right; returns the box bottom. */
-internal fun Canvas.legend(x: Float, y: Float, s: PdfStyle, items: List<Pair<Int, String>>): Float {
+/** A small coloured square and its label per item, wrapped onto new rows before [maxWidth]; returns the bottom. */
+internal fun Canvas.legend(x: Float, y: Float, s: PdfStyle, items: List<Pair<Int, String>>, maxWidth: Float = 515f): Float {
     val p = s.paint(8.5f, PdfColors.INK_SOFT)
-    var cx = x
-    for ((color, label) in items) {
-        drawRoundRect(RectF(cx, y - 7f, cx + 9f, y + 2f), 2f, 2f, fill(color))
-        drawText(label, cx + 13f, y + 1f, p)
-        cx += 13f + p.measureText(label) + 14f
+    val labels = items.map { ellipsize(it.second, p, maxWidth - 13f) }
+    var rowY = y
+    for (row in legendRows(labels.map { 13f + p.measureText(it) }, maxWidth, 14f)) {
+        var cx = x
+        for (i in row) {
+            drawRoundRect(RectF(cx, rowY - 7f, cx + 9f, rowY + 2f), 2f, 2f, fill(items[i].first))
+            drawText(labels[i], cx + 13f, rowY + 1f, p)
+            cx += 13f + p.measureText(labels[i]) + 14f
+        }
+        rowY += 13f
     }
-    return y + 6f
+    return rowY - 7f
 }
 
 private fun Canvas.yAxis(plot: RectF, s: PdfStyle, ticks: List<Int>, from: Int = ticks.first()) {

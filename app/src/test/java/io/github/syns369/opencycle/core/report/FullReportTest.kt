@@ -109,4 +109,16 @@ class FullReportTest {
         assertNull(r.figures.medianCycle)
         assertEquals(TODAY, r.to)
     }
+
+    @Test fun keepTopMergesTheRestIntoOther() {
+        val data = listOf(
+            2025 to mapOf("a" to 5, "b" to 4, "c" to 1),
+            2026 to mapOf("a" to 1, "b" to 1, "d" to 9, "e" to 2),
+        )
+        // Totals: d 9, a 6, b 5, e 2, c 1 -> keep d, a; b, e, c go to OTHER_OPTION.
+        val kept = keepTop(data, 2)
+        assertEquals(mapOf("a" to 5, OTHER_OPTION to 5), kept[0].second)
+        assertEquals(mapOf("a" to 1, "d" to 9, OTHER_OPTION to 3), kept[1].second)
+        assertEquals(data, keepTop(data, 5))
+    }
 }

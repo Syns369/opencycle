@@ -25,3 +25,15 @@ fun rangeTicks(min: Int, max: Int): List<Int> {
     val hi = maxOf(ceil(max.toDouble() / step).toInt() * step, lo + step)
     return (lo..hi step step).toList()
 }
+
+/** Splits legend items of [widths] into rows no wider than [maxWidth], [gap] between items; a too-wide item gets its own row. */
+fun legendRows(widths: List<Float>, maxWidth: Float, gap: Float): List<List<Int>> {
+    val rows = mutableListOf<MutableList<Int>>()
+    var used = 0f
+    widths.forEachIndexed { i, w ->
+        if (rows.isEmpty() || (rows.last().isNotEmpty() && used + gap + w > maxWidth)) { rows += mutableListOf<Int>(); used = 0f }
+        used += if (rows.last().isEmpty()) w else gap + w
+        rows.last() += i
+    }
+    return rows
+}
