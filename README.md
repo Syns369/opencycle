@@ -1,6 +1,19 @@
-# OpenCycle
+<p align="center"><img src="docs/assets/logo.svg" width="96" alt="OpenCycle logo"></p>
 
-**A menstrual cycle tracker for Android where your data stays yours.**
+<h1 align="center">OpenCycle</h1>
+
+<p align="center"><strong>A menstrual cycle tracker for Android where your data stays yours.</strong></p>
+
+<p align="center"><a href="https://syns369.github.io/opencycle/">Website</a> · <a href="../../releases/latest">Download the APK</a> · <a href="docs/privacy-policy.md">Privacy policy</a></p>
+
+<p align="center">
+  <img src="docs/assets/screens/home.png" width="19%" alt="Home: cycle ring, next period and fertile window">
+  <img src="docs/assets/screens/log.png" width="19%" alt="Daily log">
+  <img src="docs/assets/screens/calendar.png" width="19%" alt="Calendar">
+  <img src="docs/assets/screens/stats.png" width="19%" alt="Statistics">
+  <img src="docs/assets/screens/home-dark.png" width="19%" alt="Dark theme">
+</p>
+<p align="center"><sub>Screenshots with sample data.</sub></p>
 
 OpenCycle lets you log your period and how you feel each day. It predicts your next period and shows you your patterns. Everything stays on your phone, encrypted. The app doesn't even have internet access.
 

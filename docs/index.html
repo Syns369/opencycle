@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- OpenCycle presentation page. No external resources, no cookies, no trackers. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCycle: offline period tracker for Android</title>
+<meta name="description" content="A free, open source period tracker for Android. No internet permission, no account, your data encrypted on your phone.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #FBF7F3; --card: #FFFFFF; --ink: #231B22; --muted: #6B5E66; --line: #EDE4DE;
+    --accent: #B23A5B; --accent-dark: #9E2F4F; --accent-soft: #F6E6E4; --green: #4E6B5E; --green-soft: #E6EFEA;
+    --head: "Bricolage Grotesque", "Segoe UI Variable Display", "SF Pro Display", system-ui, sans-serif;
+    --body: "DM Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161416; --card: #221F22; --ink: #F3EEF1; --muted: #B3A8AF; --line: #332E32;
+      --accent: #E0607E; --accent-dark: #EC86A0; --accent-soft: #3A2129; --green: #8CC1AE; --green-soft: #1F2E28; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 20px var(--head); letter-spacing: -0.3px; color: var(--ink); text-decoration: none; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .lang { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .lang button { border: 0; background: none; color: var(--muted); font: 600 14px var(--body); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+
+  .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding: 40px 0 72px; }
+  .hero h1 { font: 700 clamp(40px, 6vw, 64px)/1.02 var(--head); letter-spacing: -1.5px; margin: 0 0 20px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.lead { font-size: 19px; color: var(--muted); margin: 0 0 28px; max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 24px; border-radius: 26px; font-weight: 600; text-decoration: none; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-dark); }
+  .btn.ghost { border: 1.5px solid var(--line); color: var(--ink); background: var(--card); }
+  .btn.ghost:hover { border-color: var(--accent); }
+  .note { font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .phone { justify-self: center; width: min(320px, 80vw); aspect-ratio: 1080 / 2400; border-radius: 40px; overflow: hidden;
+           border: 8px solid var(--ink); box-shadow: 0 30px 60px -20px rgba(35, 27, 34, .35); background: var(--card); }
+  .phone img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 28px; padding: 0; list-style: none; }
+  .badges li { background: var(--green-soft); color: var(--green); font-weight: 600; font-size: 14px; padding: 6px 14px; border-radius: 999px; }
+
+  section.block { padding: 64px 0; border-top: 1px solid var(--line); }
+  h2 { font: 700 clamp(28px, 4vw, 38px)/1.1 var(--head); letter-spacing: -0.8px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 36px; max-width: 40em; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--card); border-radius: 18px; padding: 22px; }
+  .card h3 { font: 700 19px var(--head); margin: 10px 0 6px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+  .dot { width: 12px; height: 12px; border-radius: 6px; background: var(--accent); }
+  .dot.g { background: #6FA493; } .dot.n { background: #DCCFC8; }
+
+  .shots { display: flex; gap: 20px; overflow-x: auto; padding: 4px 4px 20px; scroll-snap-type: x mandatory; }
+  .shots figure { margin: 0; flex: 0 0 230px; scroll-snap-align: start; }
+  .shots img { width: 230px; aspect-ratio: 1080 / 2400; object-fit: cover; border-radius: 22px; border: 1px solid var(--line); display: block; background: var(--card); }
+  .shots figcaption { text-align: center; font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 0; list-style: none; margin: 0; }
+  .steps li { background: var(--card); border-radius: 18px; padding: 22px; counter-increment: s; color: var(--muted); font-size: 16px; }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 16px; background: var(--accent-soft); color: var(--accent); font: 700 16px var(--head); margin-bottom: 10px; }
+  .steps strong { color: var(--ink); display: block; margin-bottom: 4px; }
+
+  .warn { background: var(--accent-soft); border-radius: 18px; padding: 22px 24px; }
+  .warn p { margin: 0 0 8px; } .warn p:last-child { margin: 0; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+  [data-lang="fr"] .en, [data-lang="en"] .fr { display: none; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 16px; }
+    .grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-lang="en">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="">OpenCycle</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set="en" aria-pressed="true">EN</button>
+      <button type="button" data-set="fr" aria-pressed="false">FR</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <ul class="badges">
+        <li class="en">No internet access</li><li class="fr">Aucun accès internet</li>
+        <li class="en">No account</li><li class="fr">Aucun compte</li>
+        <li class="en">Open source</li><li class="fr">Libre et open source</li>
+      </ul>
+      <h1 class="en">Your cycle.<br><em>Your phone.</em><br>Nobody else.</h1>
+      <h1 class="fr">Ton cycle.<br><em>Ton téléphone.</em><br>Personne d'autre.</h1>
+      <p class="lead en">OpenCycle is a period tracker for Android that keeps everything on your phone, encrypted. The app does not even ask for internet access, so your data has no way out.</p>
+      <p class="lead fr">OpenCycle est une appli de suivi des règles pour Android qui garde tout sur ton téléphone, chiffré. Elle ne demande même pas l'accès à internet : tes données n'ont aucun moyen de sortir.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/Syns369/opencycle/releases/latest"><span class="en">Download the APK</span><span class="fr">Télécharger l'APK</span></a>
+        <a class="btn ghost" href="https://github.com/Syns369/opencycle"><span class="en">Read the source code</span><span class="fr">Lire le code source</span></a>
+      </div>
+      <p class="note en">Android 8.0 or later. Google Play version coming soon. English and French.</p>
+      <p class="note fr">Android 8.0 ou plus récent. Version Google Play bientôt disponible. En français et en anglais.</p>
+    </div>
+    <div class="phone"><img src="assets/screens/home.png" alt="OpenCycle home screen: cycle ring showing day 13 and the next period predicted"></div>
+  </section>
+
+  <section class="block">
+    <h2 class="en">Built so your data stays yours</h2>
+    <h2 class="fr">Conçue pour que tes données restent à toi</h2>
+    <p class="sub en">Many period apps send your data to their servers and share it with advertisers. OpenCycle does the opposite.</p>
+    <p class="sub fr">Beaucoup d'applis de règles envoient tes données sur leurs serveurs et les partagent avec des annonceurs. OpenCycle fait l'inverse.</p>
+    <div class="grid">
+      <div class="card"><div class="dot"></div>
+        <h3 class="en">No internet permission</h3><h3 class="fr">Pas de permission internet</h3>
+        <p class="en">The app cannot send anything, anywhere. You can check it in the permissions list on the store.</p>
+        <p class="fr">L'appli ne peut rien envoyer, nulle part. Tu peux le vérifier dans la liste des permissions sur le store.</p></div>
+      <div class="card"><div class="dot g"></div>
+        <h3 class="en">Encrypted on your phone</h3><h3 class="fr">Chiffrée sur ton téléphone</h3>
+        <p class="en">AES-256 encryption with a key protected by the Android Keystore. Not copied by Google's cloud backup.</p>
+        <p class="fr">Chiffrement AES-256, clé protégée par le Keystore Android. Pas copiée par la sauvegarde cloud de Google.</p></div>
+      <div class="card"><div class="dot n"></div>
+        <h3 class="en">No account, no ads, no trackers</h3><h3 class="fr">Ni compte, ni pub, ni traceur</h3>
+        <p class="en">No sign-up, no analytics, no third-party SDK. Free and open source under AGPL-3.0.</p>
+        <p class="fr">Pas d'inscription, pas de statistiques d'usage, aucun SDK tiers. Libre et open source sous licence AGPL-3.0.</p></div>
+      <div class="card"><div class="dot"></div>
+        <h3 class="en">Log your day in a few taps</h3><h3 class="fr">Ta journée en quelques touches</h3>
+        <p class="en">Flow, pain, mood, energy, sleep, skin, libido, notes. Hide what you don't need, add your own categories.</p>
+        <p class="fr">Flux, douleurs, humeur, énergie, sommeil, peau, libido, notes. Masque ce qui ne te sert pas, ajoute tes catégories.</p></div>
+      <div class="card"><div class="dot g"></div>
+        <h3 class="en">Honest predictions</h3><h3 class="fr">Des prévisions honnêtes</h3>
+        <p class="en">Next period shown as a range, based on the median of your last cycles. Fertile window as an estimate, never a promise.</p>
+        <p class="fr">Prochaines règles affichées en fourchette, d'après la médiane de tes derniers cycles. Fenêtre fertile estimée, jamais promise.</p></div>
+      <div class="card"><div class="dot n"></div>
+        <h3 class="en">Leave Clue, keep your history</h3><h3 class="fr">Quitte Clue, garde ton historique</h3>
+        <p class="en">Import your Clue data export in one go. Export your own data as JSON or CSV whenever you want.</p>
+        <p class="fr">Importe ton export de données Clue d'un coup. Exporte tes données en JSON ou CSV quand tu veux.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="en">A look inside</h2><h2 class="fr">Un aperçu</h2>
+    <p class="sub en">Screenshots with sample data. Light and dark themes follow your phone.</p>
+    <p class="sub fr">Captures avec des données d'exemple. Les thèmes clair et sombre suivent ton téléphone.</p>
+    <div class="shots">
+      <figure><img src="assets/screens/home.png" alt="" loading="lazy"><figcaption><span class="en">Home</span><span class="fr">Accueil</span></figcaption></figure>
+      <figure><img src="assets/screens/log.png" alt="" loading="lazy"><figcaption><span class="en">Daily log</span><span class="fr">Saisie du jour</span></figcaption></figure>
+      <figure><img src="assets/screens/calendar.png" alt="" loading="lazy"><figcaption><span class="en">Calendar</span><span class="fr">Calendrier</span></figcaption></figure>
+      <figure><img src="assets/screens/stats.png" alt="" loading="lazy"><figcaption><span class="en">Statistics</span><span class="fr">Statistiques</span></figcaption></figure>
+      <figure><img src="assets/screens/home-dark.png" alt="" loading="lazy"><figcaption><span class="en">Dark theme</span><span class="fr">Thème sombre</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="en">Backups you control</h2><h2 class="fr">Des sauvegardes que tu maîtrises</h2>
+    <p class="sub en">No server means you choose where your backups go. They are encrypted, so they reveal nothing even in the cloud.</p>
+    <p class="sub fr">Pas de serveur : c'est toi qui choisis où vont tes sauvegardes. Elles sont chiffrées, donc illisibles même dans le cloud.</p>
+    <ol class="steps">
+      <li><strong class="en">Keep your 6 words</strong><strong class="fr">Garde tes 6 mots</strong>
+        <span class="en">On first launch you get a recovery phrase. It is the only key to your backups.</span>
+        <span class="fr">Au premier lancement, tu reçois une phrase de récupération. C'est la seule clé de tes sauvegardes.</span></li>
+      <li><strong class="en">Pick a folder</strong><strong class="fr">Choisis un dossier</strong>
+        <span class="en">Phone, USB drive, Nextcloud, Google Drive or a Syncthing folder.</span>
+        <span class="fr">Téléphone, clé USB, Nextcloud, Google Drive ou un dossier Syncthing.</span></li>
+      <li><strong class="en">Back up daily</strong><strong class="fr">Sauvegarde chaque jour</strong>
+        <span class="en">Automatic once a day, or with one tap. A reminder if the last one is over 7 days old.</span>
+        <span class="fr">Automatique une fois par jour, ou en une touche. Un rappel si la dernière date de plus de 7 jours.</span></li>
+      <li><strong class="en">New phone?</strong><strong class="fr">Nouveau téléphone ?</strong>
+        <span class="en">Install OpenCycle, pick your backup file, type your 6 words. Everything is back.</span>
+        <span class="fr">Installe OpenCycle, choisis ton fichier, tape tes 6 mots. Tout revient.</span></li>
+    </ol>
+  </section>
+
+  <section class="block">
+    <div class="warn">
+      <p class="en"><strong>OpenCycle is not a contraceptive and not a medical device.</strong> Predictions and the fertile window are estimates and can be off by several days.</p>
+      <p class="fr"><strong>OpenCycle n'est pas un moyen de contraception ni un dispositif médical.</strong> Les prévisions et la fenêtre fertile sont des estimations et peuvent se tromper de plusieurs jours.</p>
+      <p class="en">Very painful or very heavy periods are not "just normal": talk to a doctor, gynecologist or midwife.</p>
+      <p class="fr">Des règles très douloureuses ou très abondantes, ce n'est pas « normal » : parles-en à un médecin, un·e gynécologue ou une sage-femme.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>OpenCycle · AGPL-3.0 · <span class="en">by</span><span class="fr">par</span> Syns369</span>
+    <nav>
+      <a href="privacy-policy"><span class="en">Privacy policy</span><span class="fr">Politique de confidentialité</span></a>
+      <a href="https://github.com/Syns369/opencycle">GitHub</a>
+      <a href="https://github.com/Syns369/opencycle/issues"><span class="en">Report a problem</span><span class="fr">Signaler un problème</span></a>
+    </nav>
+    <span class="en" style="flex-basis:100%;font-size:13px">Clue is a trademark of BioWink GmbH. OpenCycle is not affiliated with BioWink. This site uses no cookies and loads nothing from other servers.</span>
+    <span class="fr" style="flex-basis:100%;font-size:13px">Clue est une marque de BioWink GmbH. OpenCycle n'est pas affilié à BioWink. Ce site n'utilise aucun cookie et ne charge rien depuis d'autres serveurs.</span>
+  </footer>
+</div>
+<script>
+  (function () {
+    var body = document.body, buttons = document.querySelectorAll('.lang button');
+    function set(l) {
+      body.setAttribute('data-lang', l); document.documentElement.lang = l;
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === l)); });
+      document.title = l === 'fr' ? 'OpenCycle : suivi des règles hors ligne pour Android' : 'OpenCycle: offline period tracker for Android';
+    }
+    buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.set); }); });
+    var q = new URLSearchParams(location.search).get('lang');
+    set(q === 'fr' || q === 'en' ? q : ((navigator.language || 'en').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en'));
+  })();
+</script>
+</body>
+</html>
