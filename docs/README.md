@@ -4,6 +4,12 @@
 
 The root [README](../README.md) is the public page for future users. This file is the project status for development.
 
+## Presentation videos (2026-12-15)
+
+- `docs/assets/video/`: 32 s motion-design films, v1 renders: `promo-fr.mp4`, `promo-en.mp4` (1920x1080) and `promo-fr-telephone.mp4`, `promo-en-telephone.mp4` (1080x1920). Screenshots used are the made-up ones from `docs/assets/screens/` (English UI, also in the French films).
+- Made as code with VideoHub; sources outside the repo in `D:\VideoHub\films\opencycle-promo-{fr,en,fr-telephone,en-telephone}` (each has a STATE.md). Change and re-render there, then copy the new MP4 here.
+- Sound: music "It's Love" by Michael Ramir C. (Mixkit #834, Mixkit Stock Music Free License) and CC0 recordings; full list in `audio/CREDITS.md` of each film folder. Re-read the Mixkit licence before publishing the videos on a store page.
+
 ## PDF report (2026-12-14, branch `pdf-report`)
 
 - Settings › Data › **PDF report**: "For a medical appointment" (2 pages, cycles started in the last 12 months) or "Full report" (whole history, 6 pages, 7 with sleep and mood when logged on 10+ days, more when symptom categories overflow). Same unencrypted warning as the CSV/JSON export, then the system save dialog (`opencycle-report-YYYY-MM-DD.pdf`, FR `opencycle-rapport-…`).
