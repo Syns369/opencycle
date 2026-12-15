@@ -15,6 +15,8 @@
 </p>
 <p align="center"><sub>Screenshots with sample data.</sub></p>
 
+<p align="center"><a href="https://syns369.github.io/opencycle/assets/video/promo-en.mp4"><img src="docs/assets/video/poster-en-play.jpg" width="70%" alt="Watch the 30-second presentation film"></a><br><sub>Watch the 30-second presentation film.</sub></p>
+
 OpenCycle lets you log your period and how you feel each day. It predicts your next period and shows you your patterns. Everything stays on your phone, encrypted. The app doesn't even have internet access.
 
 > **Status: version 1 released as an APK, Play Store version in preparation.** The app was first named OpenClue; it was renamed OpenCycle in 1.1.0.
