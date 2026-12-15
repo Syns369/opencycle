@@ -89,6 +89,7 @@
   footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 
   [data-lang="fr"] .en, [data-lang="en"] .fr { display: none; }
+  .film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 18px; background: var(--card); box-shadow: 0 30px 60px -24px rgba(35, 27, 34, .35); }
 
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; padding-top: 16px; }
@@ -127,6 +128,14 @@
       <p class="note fr">Android 8.0 ou plus récent. Version Google Play bientôt disponible. En français et en anglais.</p>
     </div>
     <div class="phone"><img src="assets/screens/home.png" alt="OpenCycle home screen: cycle ring showing day 13 and the next period predicted"></div>
+  </section>
+
+  <section class="block film" id="video">
+    <h2 class="en">OpenCycle in 30 seconds</h2><h2 class="fr">OpenCycle en 30 secondes</h2>
+    <p class="sub en">A short presentation film, made with sample data.</p>
+    <p class="sub fr">Un petit film de présentation, fait avec des données d'exemple.</p>
+    <video class="en" src="assets/video/promo-en.mp4" poster="assets/video/poster-en.jpg" controls playsinline preload="none" aria-label="OpenCycle presentation film"></video>
+    <video class="fr" src="assets/video/promo-fr.mp4" poster="assets/video/poster-fr.jpg" controls playsinline preload="none" aria-label="Film de présentation d'OpenCycle"></video>
   </section>
 
   <section class="block">

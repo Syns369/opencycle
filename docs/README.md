@@ -7,6 +7,7 @@ The root [README](../README.md) is the public page for future users. This file i
 ## Presentation videos (2026-12-15)
 
 - `docs/assets/video/`: 32 s motion-design films, v1 renders: `promo-fr.mp4`, `promo-en.mp4` (1920x1080) and `promo-fr-telephone.mp4`, `promo-en-telephone.mp4` (1080x1920). Screenshots used are the made-up ones from `docs/assets/screens/` (English UI, also in the French films).
+- Shown on the site (section `#video`, after the hero: EN film in English, FR film in French, `preload="none"` with a poster `poster-<lang>.jpg`, frame at 7.5 s) and in the root README (`poster-en-play.jpg` linking to the EN film on GitHub Pages).
 - Made as code with VideoHub; sources outside the repo in `D:\VideoHub\films\opencycle-promo-{fr,en,fr-telephone,en-telephone}` (each has a STATE.md). Change and re-render there, then copy the new MP4 here.
 - Sound: music "It's Love" by Michael Ramir C. (Mixkit #834, Mixkit Stock Music Free License) and CC0 recordings; full list in `audio/CREDITS.md` of each film folder. Re-read the Mixkit licence before publishing the videos on a store page.
 
