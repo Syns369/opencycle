@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.syns369.opencycle"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.1.1"
     }
 
     // Upload key for the Play Store, kept OUTSIDE the repo: OPENCYCLE_SIGNING names a .properties file with
